@@ -35,6 +35,7 @@ Usage:
 
     # answer + judge (reuses the saved contexts)
     OPENAI_API_KEY=... python benchmarks/qa_bench.py --systems nomem,nomem-search,mem0,full,none
+    OPENROUTER_API_KEY=... python benchmarks/qa_bench.py --provider openrouter   # openai/gpt-4o-mini
     ANTHROPIC_API_KEY=... python benchmarks/qa_bench.py --provider anthropic
 
     # offline smoke test of the whole pipeline (a fake LLM; the score means nothing)
@@ -289,6 +290,12 @@ class LLM:
         if provider == "openai":
             from openai import OpenAI
             self._client = OpenAI(max_retries=8, timeout=120)
+        elif provider == "openrouter":
+            # OpenRouter speaks the OpenAI API; same model, billed at OpenAI's price.
+            from openai import OpenAI
+            self._client = OpenAI(base_url="https://openrouter.ai/api/v1",
+                                  api_key=os.environ["OPENROUTER_API_KEY"],
+                                  max_retries=8, timeout=120)
         elif provider == "anthropic":
             import anthropic
             self._client = anthropic.Anthropic(max_retries=8, timeout=120)
@@ -313,7 +320,7 @@ class LLM:
     def _call(self, prompt, role, json_mode) -> str:
         if self.provider == "mock":
             return _mock(prompt)
-        if self.provider == "openai":
+        if self.provider in ("openai", "openrouter"):
             kw = {"response_format": {"type": "json_object"}} if json_mode else {}
             r = self._client.chat.completions.create(
                 model=self.model, temperature=0.0,
@@ -445,7 +452,7 @@ def main() -> None:
                     help=f"comma list from {','.join(SYSTEMS)}")
     ap.add_argument("--budget", type=int, default=1000, help="context tokens (ApproxCounter)")
     ap.add_argument("--embedder", default="potion", choices=["potion", "none"])
-    ap.add_argument("--provider", default="openai", choices=["openai", "anthropic", "mock"])
+    ap.add_argument("--provider", default="openai", choices=["openai", "openrouter", "anthropic", "mock"])
     ap.add_argument("--answer-model")
     ap.add_argument("--judge-model")
     ap.add_argument("--workers", type=int, default=8)
@@ -483,9 +490,11 @@ def main() -> None:
 
     if args.provider == "openai" and not os.environ.get("OPENAI_API_KEY"):
         sys.exit("set OPENAI_API_KEY (or use --provider anthropic / mock)")
+    if args.provider == "openrouter" and not os.environ.get("OPENROUTER_API_KEY"):
+        sys.exit("set OPENROUTER_API_KEY (or use --provider openai / mock)")
     if args.provider == "anthropic" and not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("set ANTHROPIC_API_KEY (or use --provider openai / mock)")
-    default = {"openai": "gpt-4o-mini", "anthropic": "claude-haiku-5-5", "mock": "mock"}[args.provider]
+    default = {"openai": "gpt-4o-mini", "openrouter": "openai/gpt-4o-mini", "anthropic": "claude-haiku-5-5", "mock": "mock"}[args.provider]
     am, jm = args.answer_model or default, args.judge_model or default
     cache = RESULTS / "qa_cache.jsonl"
     answerer = LLM(args.provider, am, cache)
@@ -500,7 +509,7 @@ def main() -> None:
         "llm_usage": {"answer": dict(answerer.usage)} | ({"judge": dict(judge.usage)} if judge is not answerer else {}),
         "seconds": round(time.perf_counter() - t0, 1),
     }
-    stem = f"qa_{args.provider}_{am}_{tag}"
+    stem = f"qa_{args.provider}_{am.replace('/', '-')}_{tag}"
     (RESULTS / f"{stem}_rows.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     out = args.json or RESULTS / f"{stem}.json"
     out.write_text(json.dumps(summary, indent=2))
