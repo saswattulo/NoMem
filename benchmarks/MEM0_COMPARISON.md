@@ -15,8 +15,8 @@ A number like 92.5 needs an LLM to answer and another to judge. That LLM
 sits in the evaluation, never in NoMem: `benchmarks/qa_bench.py` (section
 [End-to-end answer accuracy](#end-to-end-answer-accuracy-llm-judged-j) below)
 runs NoMem, Mem0 OSS and two reference contexts through Mem0's own LoCoMo
-answer and judge prompts. Until that has been run with an API key, the
-measured comparison is the retrieval one: both systems on the same questions.
+answer and judge prompts. With gpt-4o-mini at 1,000 tokens, NoMem's packed
+search scores J 72.1 and Mem0 OSS (`infer=False`) 60.9.
 
 ## Measured: Mem0 with `infer=False` vs NoMem
 
@@ -122,15 +122,43 @@ Contexts compared:
 | `full` | The whole conversation with session dates (~20k tokens): Mem0's "full-context" reference |
 | `none` | No memory: the floor |
 
-### Measured so far (no LLM yet)
+### Measured J (gpt-4o-mini, 1,000 tokens)
 
-The answer and judge stage needs an `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`,
-which this environment did not have, so **no J score has been measured
-yet**. The context stage has been run for all five systems. As a rough,
-LLM-free signal, the table shows how often every word of the gold answer
-appears somewhere in the context. It undercounts temporal questions, whose
-gold answers are usually worked out from a date ("the day before 8 May"),
-and it is not a substitute for J.
+Run 2026-11-29: all 1,540 questions, `gpt-4o-mini-2024-07-18` answering and
+judging at temperature 0, one run, contexts from potion-base-8M. 9.2M input
+and 58k output tokens, about $1.45 in total. `full` was not re-run to save
+cost; its row is Mem0's published number.
+
+| Context, 1,000 tokens | **J** | single-hop | multi-hop | temporal | open-domain | F1 | Gold answer in context |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `nomem-search` (packed) | **72.1** | **81.6** | **58.2** | **68.5** | 41.7 | **52.8** | 48.8% |
+| `nomem` (`build_context`) | 62.5 | 72.3 | 42.2 | 60.1 | **44.8** | 45.8 | 35.5% |
+| `mem0` (OSS 2.2.1, `infer=False`) | 60.9 | 67.5 | 48.6 | 61.1 | 38.5 | 44.7 | 40.8% |
+| `none` | 3.3 | | | | | 1.8 | 0.5% |
+| `full`, Mem0's paper (not run here) | 72.9 | | | | | | |
+
+What it shows:
+
+* With the same answer model, prompts and 1,000-token budget, NoMem's packed
+  search beats Mem0 OSS with `infer=False` by 11 points (72.1 vs 60.9). It
+  ties the whole-conversation reference from Mem0's paper (72.9, ~26k
+  tokens) and is above the paper's Mem0 (66.88). That last comparison is not
+  like for like: the paper's Mem0 extracts facts with an LLM on every write,
+  which was not run here, and the paper averages 10 runs where this is one.
+* NoMem's own `build_context` scores 62.5, 9.6 points behind its packed
+  search. The gap is the one the gold-in-context column predicted: recent,
+  undated turns take part of the budget. It is still above Mem0 OSS here.
+* Mem0's gold-in-context is 40.8% in this run against 45.0% in the earlier
+  context-only run below. This run had `mem0ai[nlp]` and `en_core_web_sm`
+  installed, so Mem0's BM25 used spaCy lemmas. The earlier run's setup was
+  not recorded. The J row uses this run's contexts.
+
+### Gold answer in context (no LLM)
+
+As a rough, LLM-free signal, the table shows how often every word of the
+gold answer appears somewhere in the context. It undercounts temporal
+questions, whose gold answers are usually worked out from a date ("the day
+before 8 May"), and it is not a substitute for J.
 
 | Context (potion-base-8M) | Tokens | Gold answer in context | single-hop | multi-hop | temporal | open-domain | Retrieval p50 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -149,8 +177,8 @@ answer more often than Mem0's at both budgets. And NoMem's own
 most of all on temporal and multi-hop questions: it spends part of the
 budget on the latest turns, which rarely hold the answer to a question about
 months ago, and those recent turns carry no date. That is the same gap the
-retrieval tables show (63.4% vs 79.0% context recall), and the J run will
-show how much of it reaches the final answer.
+retrieval tables show (63.4% vs 79.0% context recall). In the J run it
+costs 9.6 points of answer accuracy.
 
 ### Published LoCoMo J scores, for reference
 

@@ -49,19 +49,24 @@ measure something different from the retrieval recall above.
 `benchmarks/qa_bench.py` measures the same thing for NoMem, with Mem0's own
 answer and judge prompts and model (gpt-4o-mini), and runs Mem0 OSS, the
 whole conversation and no memory through the identical pipeline. The LLM
-sits only in the benchmark, never in NoMem. The J scores have not been run
-yet (they need an API key). The context stage has, and as an LLM-free
-signal it already shows NoMem's packed context holding the gold answer more
-often than Mem0's:
+sits only in the benchmark, never in NoMem. Measured on all 1,540 LoCoMo
+questions with gpt-4o-mini and a 1,000-token context (one run, 2026-11-29):
 
-| LoCoMo, 1,540 questions | Gold answer in context, 1,000 tokens | 2,000 tokens |
+| LoCoMo, 1,540 questions, 1,000 tokens | **J** | Gold answer in context |
 | --- | --- | --- |
-| NoMem search, packed | **48.8%** | **55.2%** |
-| Mem0 OSS (`infer=False`), packed | 45.0% | 52.3% |
-| NoMem `build_context()` | 35.5% | 39.1% |
-| Whole conversation (~20k tokens) | 75.8% | |
+| NoMem search, packed | **72.1** | **48.8%** |
+| NoMem `build_context()` | 62.5 | 35.5% |
+| Mem0 OSS (`infer=False`), packed | 60.9 | 40.8% |
+| No memory | 3.3 | 0.5% |
+| Whole conversation, from Mem0's paper (~26k tokens) | 72.9 | |
+| Mem0 with LLM extraction, from Mem0's paper | 66.88 | |
 
-`build_context()` trails because it keeps the latest turns in the budget,
+The two paper rows were measured by Mem0, not here, and averaged over 10 runs.
+Mem0's LLM extraction was not run here, so 72.1 against 66.88 is not a like
+for like comparison. Against Mem0 OSS with the same text, prompts, model and
+budget, NoMem's packed search leads by 11 points.
+
+`build_context()` trails by 9.6 points because it keeps the latest turns in the budget,
 which helps a live agent but rarely holds the answer to a LoCoMo question.
 Details, the published J table and the run commands are in
 [`MEM0_COMPARISON.md`](https://github.com/saswattulo/NoMem/blob/main/benchmarks/MEM0_COMPARISON.md#end-to-end-answer-accuracy-llm-judged-j).
