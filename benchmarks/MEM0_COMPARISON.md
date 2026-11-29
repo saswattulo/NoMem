@@ -225,6 +225,39 @@ at 1,000 tokens are about 1,540 x 4 x ~2.5k tokens ≈ 15M input tokens
 (`qa_<provider>_<model>_<setup>_rows.jsonl`) keeps the context, answer and
 verdict, so any score can be checked question by question.
 
+### LongMemEval answer accuracy (gpt-4o-mini, 1,000 tokens)
+
+`benchmarks/lme_qa_bench.py` runs the same comparison on LongMemEval
+(`longmemeval_s`): all 500 questions, the 30 abstention ones included, as
+the official `evaluate_qa.py` scores them. Each question has its own
+~500-turn history, loaded fresh and asked at the question's date. The answer
+prompt is LongMemEval's own chain-of-thought reader prompt, and the judge
+uses its per-type prompts (`get_anscheck_prompt`), both verbatim.
+`gpt-4o-mini-2024-07-18` answers and judges. The paper judges with gpt-4o,
+so these numbers sit close to the official metric but are not identical to
+it. One run, 2026-11-29: 2.1M input and 0.45M output tokens, about $0.60.
+
+| Context, 1,000 tokens | **Accuracy** | single-session user | single-session assistant | preference | multi-session | knowledge update | temporal | abstention (30) | Evidence turns in context |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nomem-search` (packed) | **76.0** | **90.6** | **92.9** | **63.3** | **64.5** | 75.0 | **74.8** | 80.0 | **85.3%** |
+| `mem0` (OSS 2.2.1, `infer=False`) | 70.4 | 89.1 | 78.6 | 53.3 | 57.9 | 77.8 | 67.7 | 76.7 | 78.0% |
+| `nomem` (`build_context`) | 70.0 | 92.2 | 80.4 | 56.7 | 56.2 | **81.9** | 63.8 | 70.0 | 77.2% |
+| `none` | 9.2 | 0.0 | 23.2 | 0.0 | 0.8 | 0.0 | 2.4 | 96.7 | 0% |
+
+Packed the same way, NoMem's search leads Mem0 OSS by 5.6 points overall and
+on five of the six question types. Mem0 is ahead only on knowledge updates.
+`build_context` scores about the same as Mem0 overall, and it does best of all
+on knowledge updates (81.9), where the latest turns it keeps hold the newer
+value. It uses only 776 of the 1,000 tokens on average. Without memory the
+model refuses almost every question, which is why `none` scores 96.7 on
+abstention and 9.2 overall. Mem0's published 94.4 on LongMemEval is its
+managed platform with LLM extraction, so it is not comparable.
+
+```bash
+python benchmarks/lme_qa_bench.py --stage contexts --systems nomem,nomem-search,mem0,none  # no LLM
+OPENAI_API_KEY=... python benchmarks/lme_qa_bench.py --systems nomem,nomem-search,mem0,none
+```
+
 ## Cost and latency
 
 | | NoMem | Mem0 OSS, `infer=False` (as measured) | Mem0 as normally used (`infer=True`) |
