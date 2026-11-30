@@ -36,7 +36,7 @@ pip install nomem-ai
 <div class="nm-stats" markdown>
 <div markdown><strong>0</strong><span>model calls per write</span></div>
 <div markdown><strong>&lt;1 ms</strong><span>to store a message</span></div>
-<div markdown><strong>92.1%</strong><span>LongMemEval session recall@5</span></div>
+<div markdown><strong>76.0</strong><span>LongMemEval answer accuracy (Mem0 OSS: 70.4)</span></div>
 <div markdown><strong>0</strong><span>budget overruns in 500 random trials</span></div>
 </div>
 
