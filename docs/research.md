@@ -26,6 +26,25 @@ time.**
 - **Extractive only.** Compaction quotes sentences; it never paraphrases.
   There is no `LLMCompactor`, and there won't be one.
 
+## Results
+
+Measured 2026-11-30 at a 1,000-token
+context; full tables and method in [Benchmarks](benchmarks.md) and
+[Latency, footprint and cost](performance.md).
+
+| | LoCoMo | LongMemEval |
+| --- | --- | --- |
+| Answer accuracy (gpt-4o-mini J), NoMem search, packed | **72.1** | **76.0** |
+| Answer accuracy, NoMem `build_context()` | 70.7 | 74.2 |
+| Answer accuracy, Mem0 OSS (`infer=False`), packed | 60.9 | 70.4 |
+| Search recall@5 (LoCoMo turns, LME sessions) | 62.3% | 93.3% |
+| Context recall, `build_context()` | 76.2% | 83.8% |
+
+Retrieval rows use Model2Vec; rules only gives 59.6 / 89.7 and 73.5 / 78.2.
+The LLM is in the benchmark only. On one LoCoMo conversation, `add` takes
+2.7 ms and `build_context()` 8.8 ms (p50, on disk), against 6.5 ms and
+18.3 ms for Mem0 without its LLM and 1.4 s per `add` with it.
+
 ## What the measurements taught us
 
 Every change is followed by `python benchmarks/run_all.py`. The full step
