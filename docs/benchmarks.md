@@ -27,22 +27,19 @@ are not comparable.
 
 ## Retrieval
 
-Current defaults, rules only and with Model2Vec (`potion-base-8M`):
+Current defaults, rules only and with Model2Vec (`potion-base-8M`), all
+questions (2026-11-30):
 
 | | Rules only | + Model2Vec |
 | --- | --- | --- |
 | LoCoMo search recall@5 (1,531 q) | 59.6% | **62.3%** |
 | LoCoMo context recall, 1,000 tokens | 73.5% | **76.2%** |
 | LongMemEval session recall@5 (470 q) | 89.7% | **93.3%** |
-| LongMemEval turn recall@5 | 72.4% | **78.5%** |
-| LongMemEval context recall, 1,000 tokens | 70.3%* | 76.5%* |
-| Query latency at 50k messages, p50 | 3 ms | 5-7 ms |
-| Write throughput | ~3,000 msg/s | ~2,200 msg/s |
+| LongMemEval turn recall@5 | 72.9% | **79.3%** |
+| LongMemEval context recall, 1,000 tokens | 78.2% | **83.8%** |
+| Query latency at 50k messages, p50 | 3 ms | 9 ms |
+| Write throughput | ~3,000 msg/s | ~2,000 msg/s |
 | Model calls per write | 0 | 1 embedding |
-
-\* Measured before `build_context()` moved from 5 to 30 candidate matches. On
-an even 100-question spread that change took it from 77.7% to 82.6% (Model2Vec);
-the full 470 was not re-run.
 
 For reference, v0.1 (FTS5 only) had 50.9% LoCoMo recall@5 and 190 ms
 queries at 50k messages.

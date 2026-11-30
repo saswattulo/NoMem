@@ -344,3 +344,7 @@ Keyword only (no embedder), after: LoCoMo ctx 73.5, LME ctx 77.2. Search
 R@k is unchanged. Answer accuracy (gpt-4o-mini, 1,000 tokens): LoCoMo J
 62.5 -> 70.7 (packed search 72.1), LongMemEval 70.0 -> 74.2 (packed 76.0).
 
+All 470 LongMemEval questions after the retune (`run_all.py
+--longmemeval-limit 0`): context recall 83.8 with Model2Vec (76.5 before),
+78.2 rules only (70.3 before). Turn R@5 79.3 / 72.9, session R@5 93.3 / 89.7.
+Query p50 at 50k messages is 9 ms with Model2Vec, 3 ms rules only.
