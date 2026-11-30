@@ -60,6 +60,7 @@ nav:
   - Benchmarks:
       - Results: benchmarks.md
       - NoMem vs Mem0: comparison.md
+      - Latency, footprint and cost: performance.md
   - Project:
       - Design and research: research.md
       - FAQ: faq.md
