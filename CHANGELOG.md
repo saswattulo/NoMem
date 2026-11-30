@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Real Mem0 measured:** `qa_bench.py` and `lme_qa_bench.py` add a
+  `mem0-infer` system (Mem0 OSS with `infer=True`, gpt-4o-mini fact
+  extraction on every `add`) and `--batch` (OpenAI Batch API for answering and
+  judging). LoCoMo J: real Mem0 69.4 vs NoMem 72.1 (packed search) and 70.7
+  (`build_context`); Mem0's ingest cost $2.34. Earlier Mem0 rows are now
+  labeled `infer=False`.
 - **build_context retrieves more:** it now considers 30 matches instead of 5
   (`retrieval_top_k`), retrieval may stretch to 90% of the budget
   (`archival_max_ratio`, was 0.8), and dates read "9 June 2023" instead of

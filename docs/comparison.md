@@ -27,8 +27,18 @@ candidate matches).
 | --- | --- | --- |
 | NoMem search, packed | **72.1** | **76.0** |
 | NoMem `build_context()` | 70.7 | 74.2 |
-| Mem0 OSS (`infer=False`), packed | 60.9 | 70.4 |
+| Mem0 OSS (`infer=True`, real LLM extraction), packed | 69.4 | not run |
+| Mem0 OSS (`infer=False`, raw turns, no LLM), packed | 60.9 | 70.4 |
 | No memory | 3.3 | 9.2 |
+
+`infer=True` is Mem0's normal pipeline: gpt-4o-mini extracts facts on every
+`add` (2 turns per call, as Mem0's own LoCoMo evaluation does; each turn's
+date is given as Mem0's observation date). Measured 2026-11-30: 3,011
+extraction calls, 6,364 facts, $2.34. Real Mem0 beats NoMem on temporal
+questions (75.4 vs 68.5) and open-domain (49.0 vs 41.7); NoMem leads on
+single-hop (81.6 vs 73.8) and multi-hop (58.2 vs 56.4). LongMemEval with
+`infer=True` would cost about $210 (one LLM call per turn over 247k turns),
+so that column still compares against `infer=False` only.
 
 ## Mem0's published numbers
 
@@ -36,8 +46,9 @@ Mem0 reports 92.5 (LoCoMo) and 94.4 (LongMemEval) for its managed platform,
 and its paper reports LoCoMo J 66.88 for the open algorithm with LLM
 extraction (full conversation: 72.9, averaged over 10 runs). Those were
 measured by Mem0 with different budgets (~7k tokens per query on the
-platform), and its LLM extraction was not run here, so they are not like for
-like with the tables above.
+platform), so they are not like for like with the tables above. Mem0's LLM
+extraction (`infer=True`) was run here on LoCoMo: 69.4, a little above the
+paper's 66.88 for the same open algorithm.
 
 ## Reproduce
 

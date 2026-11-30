@@ -73,8 +73,10 @@ LlamaIndex and CrewAI. See [Framework adapters](https://saswattulo.github.io/NoM
 ## Results
 
 Answer accuracy with gpt-4o-mini and a 1,000-token context (the LLM is in the
-benchmark only): **72.1 on LoCoMo** and **76.0 on LongMemEval**, against
-60.9 and 70.4 for Mem0 OSS on the same pipeline. Details in
+benchmark only): **72.1 on LoCoMo** and **76.0 on LongMemEval**. Mem0 OSS on
+the same pipeline scores 69.4 on LoCoMo with its LLM fact extraction
+(`infer=True`, $2.34 of gpt-4o-mini calls to ingest), and 60.9 and 70.4
+without it (`infer=False`). NoMem makes no LLM calls. Details in
 [Design and research](https://saswattulo.github.io/NoMem/research/#results), [Benchmarks](https://saswattulo.github.io/NoMem/benchmarks/) and [NoMem vs Mem0](https://saswattulo.github.io/NoMem/comparison/).
 
 ## Development
