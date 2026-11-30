@@ -58,6 +58,31 @@ Also measured: all 8 planted facts recalled at 50k messages, 0 budget
 overruns in 500 randomised trials, and 19 of 25 held-out fact updates caught
 with 0 of 25 false flags.
 
+## Cross-session recall
+
+The runs above keep a whole history in one session. `cross_session_bench.py`
+stores each LoCoMo session (27 per conversation on average) and each
+LongMemEval haystack session (48 per question) as its own NoMem session of
+the same user, then asks every question from a new, empty session with
+`scope="user"`. LongMemEval is the 100-question spread (2026-11-30).
+
+| | One session | `scope="user"` from a new session | Old scope, asked from the last session |
+| --- | --- | --- | --- |
+| LoCoMo search recall@5, rules only | 59.6% | 59.7% | 2.0% |
+| LoCoMo context recall, rules only | 73.5% | 72.7% | 2.6% |
+| LoCoMo search recall@5, + Model2Vec | 62.3% | 62.2% | 2.1% |
+| LoCoMo context recall, + Model2Vec | 76.2% | 75.4% | 2.6% |
+| LongMemEval turn recall@5, rules only | 72.0% | 72.0% | 1.0% |
+| LongMemEval context recall, rules only | 77.2% | 76.2% | 1.0% |
+| LongMemEval turn recall@5, + Model2Vec | 78.7% | 78.7% | 2.0% |
+| LongMemEval context recall, + Model2Vec | 82.6% | 82.7% | 2.0% |
+
+Splitting a history into sessions costs nothing with `scope="user"`; the
+small context-recall differences come from the new session's empty recent
+window and from neighbouring turns no longer crossing session boundaries.
+With the default `scope="session"`, only the current session's evidence can
+be found.
+
 ## Datasets
 
 - **[LoCoMo](https://github.com/snap-research/locomo):** 10 long multi-session
@@ -83,6 +108,7 @@ curl -L -o benchmarks/data/longmemeval_s_cleaned.json \
 python benchmarks/run_all.py                         # ~1-2 minutes
 python benchmarks/run_all.py --embedder model2vec    # with vectors
 python benchmarks/run_all.py --longmemeval-limit 0   # all 470 LongMemEval questions
+python benchmarks/cross_session_bench.py             # one session per source session
 
 # answer accuracy (needs OPENAI_API_KEY)
 python benchmarks/qa_bench.py --systems nomem,nomem-search,mem0,none

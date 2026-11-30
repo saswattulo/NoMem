@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS entities (
     entity     TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_entities ON entities(user_id, session_id, entity);
+CREATE INDEX IF NOT EXISTS idx_entities_user ON entities(user_id, entity);  -- scope="user"
 
 CREATE TABLE IF NOT EXISTS times (
     message_id INTEGER NOT NULL,
@@ -74,6 +75,8 @@ CREATE TABLE IF NOT EXISTS times (
     t_end      REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_times ON times(user_id, session_id, t_start);
+CREATE INDEX IF NOT EXISTS idx_times_user ON times(user_id, t_start);
+CREATE INDEX IF NOT EXISTS idx_messages_time ON messages(user_id, created_at);
 
 CREATE TABLE IF NOT EXISTS slots (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
