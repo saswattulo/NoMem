@@ -315,17 +315,24 @@ def _mem0_infer_contexts(data, budget, embedder, limit_q, llm, workers, turns_pe
                 group.clear()
                 return
             ts = group[0][0]
-            for attempt in range(6):
+            attempt = 0
+            while True:
                 try:
                     ids = runner.add_many(m, [("user", t) for _, t in group], ts, uid)
                     break
-                except Exception as e:  # rate limit / transient API error: back off
-                    if "insufficient_quota" in str(e) or attempt == 5:
-                        print(f"  conv {ci}: giving up ({e}); stopping all ingest", file=sys.stderr)
+                except Exception as e:
+                    # Rate limits (429 TPM) are expected with parallel conversations:
+                    # wait and retry the same add, never skip it. Only a dead key
+                    # or exhausted credit, or 20 straight failures, stops the run.
+                    attempt += 1
+                    msg = str(e)
+                    if "insufficient_quota" in msg or "invalid_api_key" in msg or attempt >= 20:
+                        print(f"  conv {ci}: giving up ({msg[:200]}); stopping all ingest",
+                              file=sys.stderr)
                         stop.set()
                         group.clear()
                         return
-                    time.sleep(10 * 2 ** attempt)
+                    time.sleep(min(60, 5 * attempt))
             for mid in ids:
                 born[mid] = ts
             n += 1
@@ -345,7 +352,8 @@ def _mem0_infer_contexts(data, budget, embedder, limit_q, llm, workers, turns_pe
             items = [(born.get(h["id"], 0.0), h["memory"]) for h in hits]
             text, used = _pack(items, budget, counter)
             res[(ci, qi)] = (text, used, time.perf_counter() - t0)
-        print(f"  mem0-infer conv {ci}: {n} adds, {len(born)} facts "
+        print(f"  mem0-infer conv {ci}: {n} adds, {len(born)} facts"
+              f"{' (STOPPED EARLY, partial)' if stop.is_set() else ''} "
               f"({time.perf_counter() - t_start:.0f}s, ${runner.cost_usd()} so far)", file=sys.stderr)
         return res
 
@@ -672,7 +680,7 @@ def main() -> None:
                     help="answer and judge through the OpenAI Batch API (half price, slower)")
     ap.add_argument("--llm", default="openai:gpt-4o-mini",
                     help="Mem0's own extraction model for mem0-infer (provider:model)")
-    ap.add_argument("--ingest-workers", type=int, default=10,
+    ap.add_argument("--ingest-workers", type=int, default=5,
                     help="mem0-infer: conversations ingested in parallel")
     ap.add_argument("--turns-per-add", type=int, default=1,
                     help="mem0-infer: consecutive turns per Mem0 add call (Mem0's own eval uses 2)")
