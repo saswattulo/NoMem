@@ -55,8 +55,8 @@ facts first, using at most `facts_ratio` of the budget:
 
 ```text
 Known facts:
-- location: Bangalore (since 20 Mar 2026; before that Pune, said 1 Mar 2026)
-- job: backend engineer (since 2 Feb 2026)
+- location: Bangalore (since 20 March 2026; before that Pune, said 1 March 2026)
+- job: backend engineer (since 2 February 2026)
 - preferred name: Sas
 ```
 
@@ -82,7 +82,7 @@ Recency only decides direction: the later memory is marked as the update.
 A retrieved memory then reads:
 
 ```text
-- [5 Jan 2026] user: My flight leaves at 9am on Friday. [CONFLICT: changed on 25 Jan 2026 (flight: 09:00 -> 11:00); user said "Actually my flight got moved to 11am."]
+- [5 January 2026] user: My flight leaves at 9am on Friday. [CONFLICT: changed on 25 January 2026 (flight: 09:00 -> 11:00); user said "Actually my flight got moved to 11am."]
 ```
 
 `mem.conflicts()` lists every pair:

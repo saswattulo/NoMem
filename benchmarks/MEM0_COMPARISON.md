@@ -132,7 +132,8 @@ cost; its row is Mem0's published number.
 | Context, 1,000 tokens | **J** | single-hop | multi-hop | temporal | open-domain | F1 | Gold answer in context |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `nomem-search` (packed) | **72.1** | **81.6** | **58.2** | **68.5** | 41.7 | **52.8** | 48.8% |
-| `nomem` (`build_context`) | 62.5 | 72.3 | 42.2 | 60.1 | **44.8** | 45.8 | 35.5% |
+| `nomem` (`build_context`) | 62.5 | 72.3 | 42.2 | 60.1 | 44.8 | 45.8 | 35.5% |
+| `nomem` (`build_context`), retuned 2026-11-30 | 70.7 | 79.4 | 55.3 | 68.2 | **47.9** | 51.4 | 47.5% |
 | `mem0` (OSS 2.2.1, `infer=False`) | 60.9 | 67.5 | 48.6 | 61.1 | 38.5 | 44.7 | 40.8% |
 | `none` | 3.3 | | | | | 1.8 | 0.5% |
 | `full`, Mem0's paper (not run here) | 72.9 | | | | | | |
@@ -148,6 +149,11 @@ What it shows:
 * NoMem's own `build_context` scores 62.5, 9.6 points behind its packed
   search. The gap is the one the gold-in-context column predicted: recent,
   undated turns take part of the budget. It is still above Mem0 OSS here.
+* Retuned on 2026-11-30, `build_context` scores 70.7 (same contexts setup,
+  answers and judge): it now considers 30 matches instead of 5, may stretch
+  retrieval to 90% of the budget, and dates memories with the full month
+  name ("7 May 2023", "9 June 2023", matching how answers are written). It
+  trails packed search by 1.4 points and leads Mem0 OSS by 9.8.
 * Mem0's gold-in-context is 40.8% in this run against 45.0% in the earlier
   context-only run below. This run had `mem0ai[nlp]` and `en_core_web_sm`
   installed, so Mem0's BM25 used spaCy lemmas. The earlier run's setup was
@@ -239,9 +245,10 @@ it. One run, 2026-11-29: 2.1M input and 0.45M output tokens, about $0.60.
 
 | Context, 1,000 tokens | **Accuracy** | single-session user | single-session assistant | preference | multi-session | knowledge update | temporal | abstention (30) | Evidence turns in context |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `nomem-search` (packed) | **76.0** | **90.6** | **92.9** | **63.3** | **64.5** | 75.0 | **74.8** | 80.0 | **85.3%** |
+| `nomem-search` (packed) | **76.0** | **90.6** | **92.9** | **63.3** | 64.5 | 75.0 | **74.8** | 80.0 | **85.3%** |
 | `mem0` (OSS 2.2.1, `infer=False`) | 70.4 | 89.1 | 78.6 | 53.3 | 57.9 | 77.8 | 67.7 | 76.7 | 78.0% |
 | `nomem` (`build_context`) | 70.0 | 92.2 | 80.4 | 56.7 | 56.2 | **81.9** | 63.8 | 70.0 | 77.2% |
+| `nomem` (`build_context`), retuned 2026-11-30 | 74.2 | 92.2 | 80.4 | 60.0 | **65.3** | 79.2 | 72.4 | 70.0 | 84.1% |
 | `none` | 9.2 | 0.0 | 23.2 | 0.0 | 0.8 | 0.0 | 2.4 | 96.7 | 0% |
 
 Packed the same way, NoMem's search leads Mem0 OSS by 5.6 points overall and

@@ -61,9 +61,9 @@ curl -s localhost:8420/v1/context \
 
 ```json
 {
-  "text": "system: Known facts:\n- allergy: peanuts (since 28 Nov 2026)\nuser: I am allergic to peanuts.",
+  "text": "system: Known facts:\n- allergy: peanuts (since 28 November 2026)\nuser: I am allergic to peanuts.",
   "messages": [
-    {"role": "system", "content": "Known facts:\n- allergy: peanuts (since 28 Nov 2026)"},
+    {"role": "system", "content": "Known facts:\n- allergy: peanuts (since 28 November 2026)"},
     {"role": "user", "content": "I am allergic to peanuts."}
   ],
   "tokens_used": 31,

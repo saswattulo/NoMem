@@ -327,3 +327,20 @@ turns that now rank higher are longer and fewer fit in 1,000 tokens.
 Mem0 (OSS 2.2.1, `infer=False`, potion) on all 56 single-session-assistant
 questions through `mem0_bench.py`'s harness: turn R@5 85.7, context 78.6;
 NoMem on the same harness: 89.3 and 85.7.
+
+## build_context retune (2026-11-30)
+
+`build_context` used only the top 5 matches, so on LoCoMo it trailed its own
+packed search. Now `retrieval_top_k=30`, `archival_max_ratio=0.9`, and
+retrieved memories are dated with the full month name. `run_all.py
+--embedder model2vec`, before -> after:
+
+| | LoCoMo ctx | multi-hop | temporal | open-dom | single-hop | LME (100 q) ctx | build p50 LoCoMo | build p50 LME | invariants |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before | 63.4 | 31.0 | 67.7 | 32.1 | 75.9 | 77.7 | 3.8 ms | 5.1 ms | 500/500 |
+| after | **76.2** | **53.0** | **81.1** | **42.8** | **85.7** | **82.6** | 8.7 ms | 12.2 ms | 500/500 |
+
+Keyword only (no embedder), after: LoCoMo ctx 73.5, LME ctx 77.2. Search
+R@k is unchanged. Answer accuracy (gpt-4o-mini, 1,000 tokens): LoCoMo J
+62.5 -> 70.7 (packed search 72.1), LongMemEval 70.0 -> 74.2 (packed 76.0).
+

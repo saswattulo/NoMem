@@ -151,9 +151,9 @@ memory (`matched by keyword#1, entity#1, slot#1`).
 
 | Knob | Default | What it does |
 | --- | --- | --- |
-| `retrieval_top_k` | 5 | Memories considered per query |
+| `retrieval_top_k` | 30 | Matches `build_context` considers per query, packed best first |
 | `archival_ratio` | 0.3 | Budget share reserved for retrieved memories (unused rolls over) |
-| `archival_max_ratio` | 0.8 | How far that share may stretch for a direct match that doesn't fit, taking tokens from the oldest recent turns; never past `max_tokens`. Set to `archival_ratio` for a fixed slice |
+| `archival_max_ratio` | 0.9 | How far that share may stretch for a direct match that doesn't fit, taking tokens from the oldest recent turns; never past `max_tokens`. Set to `archival_ratio` for a fixed slice |
 | `facts_ratio` | 0.1 | Most the Known-facts card may use (unused rolls over) |
 | `summary_ratio` | 0.0 | Budget share for the extractive summary (off by default) |
 | `retrieval` | `RetrievalConfig()` | Fusion, ranker weights, importance, recency and length priors |
@@ -188,11 +188,11 @@ Recency only decides direction: the later memory is marked as the update.
 Retrieved memories then read:
 
 ```
-- [5 Jan 2026] user: My flight leaves at 9am on Friday. [CONFLICT: changed on 25 Jan 2026 (flight: 09:00 -> 11:00); user said "Actually my flight got moved to 11am."]
+- [5 January 2026] user: My flight leaves at 9am on Friday. [CONFLICT: changed on 25 January 2026 (flight: 09:00 -> 11:00); user said "Actually my flight got moved to 11am."]
 ```
 
-and the Known-facts card says `location: Bangalore (since 20 Mar 2026; before
-that Pune, said 1 Mar 2026)`. `mem.conflicts()` lists every pair with both
+and the Known-facts card says `location: Bangalore (since 20 March 2026; before
+that Pune, said 1 March 2026)`. `mem.conflicts()` lists every pair with both
 texts, dates, the detector and a confidence. With an embedder, vector
 neighbours add candidates and raise confidence. Tune or turn it off with
 `NoMem(conflicts=ConflictConfig(...))`.

@@ -69,7 +69,7 @@ No step calls a model, and none of them changes what was said.
    is about first. Uses at most `facts_ratio` (10%) of the budget.
 3. **Retrieved memories**: the best matches for the query, each shown with
    its date and any conflict marker. They get `archival_ratio` (30%) of the
-   remaining budget, and may stretch to `archival_max_ratio` (80%) for a
+   remaining budget, and may stretch to `archival_max_ratio` (90%) for a
    direct match that does not fit, taking tokens from the oldest recent turns.
 4. **Recent conversation**: newest first, as a contiguous window, until the
    budget runs out.

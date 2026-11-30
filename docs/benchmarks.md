@@ -69,9 +69,6 @@ All runs use the deterministic `ApproxCounter`, so numbers are reproducible.
 
 ## Where it is weak
 
-- **Context recall is below turn recall@10** (50.0% vs 74.5% on
-  LongMemEval): `retrieval_top_k=5` caps how many matches are considered for
-  the context.
 - **Preference and multi-session questions** on LongMemEval (about 35-40%
   context recall) need evidence from several turns that share few words with
   the question.

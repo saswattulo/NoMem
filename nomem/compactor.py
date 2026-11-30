@@ -120,4 +120,4 @@ def _jaccard(a: set, b: set) -> float:
 
 
 def _date(ts: float) -> str:
-    return datetime.fromtimestamp(ts).strftime("%d %b %Y").lstrip("0")
+    return datetime.fromtimestamp(ts).strftime("%d %B %Y").lstrip("0")

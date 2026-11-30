@@ -55,7 +55,7 @@ questions with gpt-4o-mini and a 1,000-token context (one run, 2026-11-29):
 | LoCoMo, 1,540 questions, 1,000 tokens | **J** | Gold answer in context |
 | --- | --- | --- |
 | NoMem search, packed | **72.1** | **48.8%** |
-| NoMem `build_context()` | 62.5 | 35.5% |
+| NoMem `build_context()` | 70.7 | 47.5% |
 | Mem0 OSS (`infer=False`), packed | 60.9 | 40.8% |
 | No memory | 3.3 | 0.5% |
 | Whole conversation, from Mem0's paper (~26k tokens) | 72.9 | |
@@ -66,8 +66,11 @@ Mem0's LLM extraction was not run here, so 72.1 against 66.88 is not a like
 for like comparison. Against Mem0 OSS with the same text, prompts, model and
 budget, NoMem's packed search leads by 11 points.
 
-`build_context()` trails by 9.6 points because it keeps the latest turns in the budget,
-which helps a live agent but rarely holds the answer to a LoCoMo question.
+`build_context()` scored 62.5 here on 2026-11-29. Since then it considers 30
+matches instead of 5, lets them stretch to 90% of the budget, and dates them
+with the full month name; it now trails packed search by 1.4 points, the cost
+of keeping the latest turns, which help a live agent but rarely hold the
+answer to a LoCoMo question (re-measured 2026-11-30, same setup).
 The same check on LongMemEval (`benchmarks/lme_qa_bench.py`) used all 500
 questions, LongMemEval's own reader and judge prompts, gpt-4o-mini, and a
 1,000-token context (one run, 2026-11-29):
@@ -75,8 +78,8 @@ questions, LongMemEval's own reader and judge prompts, gpt-4o-mini, and a
 | LongMemEval, 500 questions, 1,000 tokens | **Accuracy** | Evidence turns in context |
 | --- | --- | --- |
 | NoMem search, packed | **76.0** | **85.3%** |
+| NoMem `build_context()` (re-measured 2026-11-30) | 74.2 | 84.1% |
 | Mem0 OSS (`infer=False`), packed | 70.4 | 78.0% |
-| NoMem `build_context()` | 70.0 | 77.2% |
 | No memory | 9.2 | 0% |
 
 The paper judges with gpt-4o, not gpt-4o-mini. Mem0's 94.4 is its managed
