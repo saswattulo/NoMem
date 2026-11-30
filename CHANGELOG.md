@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **build_context retrieves more:** it now considers 30 matches instead of 5
+  (`retrieval_top_k`), retrieval may stretch to 90% of the budget
+  (`archival_max_ratio`, was 0.8), and dates read "9 June 2023" instead of
+  "9 Jun 2023". `search()` still returns 5 by default. LoCoMo J 62.5 -> 70.7
+  (packed search 72.1), LongMemEval 70.0 -> 74.2 (76.0), gpt-4o-mini, 1,000
+  tokens. `build_context` p50 roughly doubles, to about 9-12 ms.
 - **Docs:** a short README; benchmarks, the Mem0 comparison and the design
   rationale and roadmap now live in their own pages (`docs/benchmarks.md`,
   `docs/comparison.md`, `docs/research.md`), with the measured answer

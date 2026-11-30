@@ -147,7 +147,7 @@ def test_retrieving_the_newer_memory_quotes_the_older_one_with_its_date():
     res = mem.build_context(query="when does my flight leave?")
     assert "CONFLICT" in res.text
     assert "9am" in res.text and "11am" in res.text
-    assert "5 Jan 2026" in res.text and "25 Jan 2026" in res.text
+    assert "5 January 2026" in res.text and "25 January 2026" in res.text
     assert any(e.action == "conflict" for e in res.log)
 
 
@@ -157,15 +157,15 @@ def test_both_sides_retrieved_point_at_each_other_without_requoting():
     mem = mk(facts_ratio=0)
     chat(mem, "The wedding is on June 5th.", "The wedding has been postponed to August 12th.")
     text = mem.build_context(query="when is the wedding?").text
-    assert "see the 25 Jan 2026 memory in this list" in text
-    assert "see the 5 Jan 2026 memory in this list" in text
+    assert "see the 25 January 2026 memory in this list" in text
+    assert "see the 5 January 2026 memory in this list" in text
 
 
 def test_state_card_shows_the_value_it_replaced():
     mem = mk()
     chat(mem, "I live in Pune.", "I moved to Bangalore last week!")
     text = mem.build_context(query="where do I live?").text
-    assert "location: Bangalore (since 25 Jan 2026; before that Pune, said 5 Jan 2026)" in text
+    assert "location: Bangalore (since 25 January 2026; before that Pune, said 5 January 2026)" in text
 
 
 def test_conflict_markers_respect_the_budget():

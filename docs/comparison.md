@@ -19,12 +19,14 @@ search results best-first into 1,000 tokens.
 ## Answer accuracy
 
 gpt-4o-mini answers and judges, using Mem0's own prompts on LoCoMo and
-LongMemEval's own prompts on LongMemEval. One run, 1,000 tokens.
+LongMemEval's own prompts on LongMemEval. One run, 1,000 tokens
+(`build_context()` re-measured 2026-11-30, after it moved from 5 to 30
+candidate matches).
 
 | | LoCoMo J (1,540 q) | LongMemEval (500 q) |
 | --- | --- | --- |
 | NoMem search, packed | **72.1** | **76.0** |
-| NoMem `build_context()` | 62.5 | 70.0 |
+| NoMem `build_context()` | 70.7 | 74.2 |
 | Mem0 OSS (`infer=False`), packed | 60.9 | 70.4 |
 | No memory | 3.3 | 9.2 |
 

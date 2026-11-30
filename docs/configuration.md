@@ -11,9 +11,9 @@ NoMem(
     session_id="default",
     db=":memory:",
     counter=None,
-    retrieval_top_k=5,
+    retrieval_top_k=30,
     archival_ratio=0.3,
-    archival_max_ratio=0.8,
+    archival_max_ratio=0.9,
     retrieval=None,
     embedder=None,
     annotate=True,
@@ -32,9 +32,9 @@ NoMem(
 | `session_id` | `"default"` | Scope for messages. |
 | `db` | `":memory:"` | SQLite path, `":memory:"`, or a shared `SQLiteStore`. |
 | `counter` | best available | A `TokenCounter`. `OpenAICounter` if `tiktoken` is installed, else `ApproxCounter`. |
-| `retrieval_top_k` | `5` | Memories considered per query. |
+| `retrieval_top_k` | `30` | Matches `build_context` considers per query, packed best first until the archival share is full. (`search()` returns 5 unless you pass `k`.) |
 | `archival_ratio` | `0.3` | Budget share (after core) reserved for retrieved memories. Unused share rolls over. |
-| `archival_max_ratio` | `0.8` | How far that share may stretch for a direct match that does not fit, taking tokens from the oldest recent turns. Set it to `archival_ratio` for a fixed slice. At 0.8 a long match can leave 20% for recent conversation; use 0.6 to keep more. |
+| `archival_max_ratio` | `0.9` | How far that share may stretch for a direct match that does not fit, taking tokens from the oldest recent turns. Set it to `archival_ratio` for a fixed slice. At 0.9 retrieval can leave 10% for recent conversation; use 0.6 to keep more. |
 | `retrieval` | `RetrievalConfig()` | Ranker weights and priors (below). |
 | `embedder` | `None` | Optional vector ranker. `None` keeps NoMem model-free. |
 | `annotate` | `True` | Rule-based annotation on write (entities, dates, facts). Turning it off also turns off facts and conflicts. |

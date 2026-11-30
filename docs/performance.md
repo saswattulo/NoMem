@@ -18,13 +18,17 @@ On one LoCoMo conversation (419 turns, 152 questions), every system writing to d
 | --- | --- | --- | --- | --- |
 | `add` p50 / p95 | **2.7 / 5.0 ms** | 2.6 / 4.4 ms | 6.5 / 10.9 ms | 1,385 / 2,486 ms |
 | `search(k=10)` p50 / p95 | 2.8 / 4.4 ms | **2.0 / 2.8 ms** | 12.7 / 17.8 ms | 24.2 / 37.1 ms |
-| Question to 1,000-token context, p50 / p95 | 4.0 / 6.4 ms (`build_context`) | 3.1 / 4.4 ms (`build_context`) | 18.3 / 23.4 ms (search + pack) | 30.3 / 41.6 ms (search + pack) |
+| Question to 1,000-token context, p50 / p95 | 8.8 / 12.5 ms (`build_context`)\* | 7.6 / 9.2 ms (`build_context`)\* | 18.3 / 23.4 ms (search + pack) | 30.3 / 41.6 ms (search + pack) |
 | Time to ingest the conversation | 1.3 s | 1.1 s | 3.5 s | **10.2 min** |
 | RSS after start-up / after the run | 125 / 137 MB | **35 / 45 MB** | 185 / 330 MB | 184 / 333 MB |
 | Disk per stored turn | 2.5 KB | **1.1 KB** | 4.7 KB | 8.1 KB |
 | Start-up (imports + model load) | 0.49 s | 0.06 s | 1.25 s | 1.33 s |
 | LLM calls | 0 | 0 | 0 | 419 (one per `add`) |
 | API cost per 1,000 `add`s | $0 | $0 | $0 | **$0.77** ($1.30 without prompt caching) |
+
+\* `build_context` re-measured on 2026-11-30, after it moved from 5 to 30
+candidate matches (LoCoMo J 62.5 -> 70.7). It was about 4 ms before. The other
+rows and `perf_results.json` are from the earlier run.
 
 In short: NoMem writes about 2.5x faster than Mem0 without its LLM and
 about 500x faster than Mem0 with it, searches 4-6x faster, needs a quarter
@@ -42,7 +46,7 @@ only, to keep the API spend small.
 | `add` p50 / p95 / mean | 2.7 / 5.3 / 3.1 ms | 2.4 / 4.2 / 2.6 ms | 6.7 / 10.6 / 7.3 ms |
 | `search(k=10)` p50 / p95 | 3.4 / 5.0 ms | 2.4 / 3.8 ms | 15.1 / 23.1 ms |
 | Search + pack 1,000 tokens, p50 / p95 | 6.1 / 8.7 ms | 5.2 / 7.5 ms | 20.9 / 30.8 ms |
-| `build_context` p50 / p95 | 4.6 / 6.6 ms | 3.6 / 5.4 ms | |
+| `build_context` p50 / p95\* | 8.9 / 12.6 ms | 7.8 / 10.7 ms | |
 | Peak RSS (10 stores open at once) | 227 MB | 56 MB | 332 MB |
 | Disk, all 10 stores | 13.8 MB (2.3 KB/turn) | 5.7 MB (1.0 KB/turn) | 27.2 MB (4.6 KB/turn) |
 | CPU time for the whole run | 31 s | 25 s | 84 s |

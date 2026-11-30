@@ -403,7 +403,7 @@ def test_no_stretch_for_a_turn_found_only_as_a_neighbour():
     if not _fts_available():
         pytest.skip("FTS5 not available in this SQLite build")
     from nomem import ApproxCounter
-    mem = NoMem(max_tokens=120, core="You are a concise travel assistant.", counter=ApproxCounter())
+    mem = NoMem(max_tokens=122, core="You are a concise travel assistant.", counter=ApproxCounter())  # room for a long month name
     for role, text in [
         ("user", "Hi! I'm planning a trip to Tokyo."),
         ("assistant", "Exciting! When are you thinking of going?"),

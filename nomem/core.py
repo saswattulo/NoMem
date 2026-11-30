@@ -36,6 +36,9 @@ from .store import SQLiteStore
 from .tokens import TokenCounter, default_counter
 
 
+SEARCH_K = 5  # default k for search() / search_hits()
+
+
 class NoMem:
     """Token-budgeted, transparent memory for one ``user_id`` + ``session_id``.
 
@@ -45,7 +48,9 @@ class NoMem:
         db: SQLite path, ``":memory:"``, or a shared ``SQLiteStore``.
         counter: How tokens are counted (pluggable). Defaults to the best
             available local counter.
-        retrieval_top_k: How many archival matches to consider per query.
+        retrieval_top_k: How many archival matches ``build_context`` considers
+            per query. They are packed best first until the archival share of
+            the budget is full, so a deep pool costs nothing when only a few fit.
         archival_ratio: Fraction of the post-core budget reserved for
             retrieved memories when a ``query`` is given (the rest goes to
             recent conversation; unused reservation rolls over to it).
@@ -84,9 +89,9 @@ class NoMem:
         session_id: str = "default",
         db: Union[str, SQLiteStore] = ":memory:",
         counter: Optional[TokenCounter] = None,
-        retrieval_top_k: int = 5,
+        retrieval_top_k: int = 30,
         archival_ratio: float = 0.3,
-        archival_max_ratio: float = 0.8,
+        archival_max_ratio: float = 0.9,
         retrieval: Optional[RetrievalConfig] = None,
         embedder=None,
         annotate: bool = True,
@@ -227,8 +232,12 @@ class NoMem:
         return [h.message for h in self.search_hits(query, k)]
 
     def search_hits(self, query: str, k: Optional[int] = None) -> list[Hit]:
-        """Like :meth:`search`, with scores and the rankers that found each hit."""
-        k = self.retrieval_top_k if k is None else k
+        """Like :meth:`search`, with scores and the rankers that found each hit.
+
+        ``k`` defaults to 5. (``build_context`` considers ``retrieval_top_k``
+        candidates, a deeper pool, since it packs as many as the budget holds.)
+        """
+        k = SEARCH_K if k is None else k
         if not getattr(self.store, "fts_enabled", True) and self.embedder is None:
             return []
         return self.retriever.search(query, k, time.time())
@@ -713,4 +722,4 @@ class NoMem:
 
 
 def _date(ts: float) -> str:
-    return datetime.fromtimestamp(ts).strftime("%d %b %Y").lstrip("0")
+    return datetime.fromtimestamp(ts).strftime("%d %B %Y").lstrip("0")

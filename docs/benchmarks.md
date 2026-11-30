@@ -8,17 +8,20 @@ context and judge the answer. The step-by-step history is in
 
 ## Answer accuracy
 
-gpt-4o-mini answers and judges, 1,000-token context, one run (2026-11-29).
+gpt-4o-mini answers and judges, 1,000-token context, one run (2026-11-29;
+`build_context()` re-measured 2026-11-30).
 
 | | LoCoMo J (1,540 q) | LongMemEval (500 q) |
 | --- | --- | --- |
 | NoMem search, packed | **72.1** | **76.0** |
-| NoMem `build_context()` | 62.5 | 70.0 |
+| NoMem `build_context()` | 70.7 | 74.2 |
 | Mem0 OSS (`infer=False`), packed | 60.9 | 70.4 |
 | No memory | 3.3 | 9.2 |
 
-`build_context()` scores lower because it spends budget on recent turns,
-which a live agent needs but a benchmark question rarely does. See
+`build_context()` scores a little lower because it keeps about 10% of the
+budget for recent turns, which a live agent needs but a benchmark question
+rarely does. It scored 62.5 and 70.0 before it considered 30 matches instead
+of 5. See
 [NoMem vs Mem0](comparison.md) for the published Mem0 numbers and why they
 are not comparable.
 
@@ -29,13 +32,17 @@ Current defaults, rules only and with Model2Vec (`potion-base-8M`):
 | | Rules only | + Model2Vec |
 | --- | --- | --- |
 | LoCoMo search recall@5 (1,531 q) | 59.6% | **62.3%** |
-| LoCoMo context recall, 1,000 tokens | 60.8% | 63.4% |
+| LoCoMo context recall, 1,000 tokens | 73.5% | **76.2%** |
 | LongMemEval session recall@5 (470 q) | 89.7% | **93.3%** |
 | LongMemEval turn recall@5 | 72.4% | **78.5%** |
-| LongMemEval context recall, 1,000 tokens | 70.3% | 76.5% |
+| LongMemEval context recall, 1,000 tokens | 70.3%* | 76.5%* |
 | Query latency at 50k messages, p50 | 3 ms | 5-7 ms |
 | Write throughput | ~3,000 msg/s | ~2,200 msg/s |
 | Model calls per write | 0 | 1 embedding |
+
+\* Measured before `build_context()` moved from 5 to 30 candidate matches. On
+an even 100-question spread that change took it from 77.7% to 82.6% (Model2Vec);
+the full 470 was not re-run.
 
 For reference, v0.1 (FTS5 only) had 50.9% LoCoMo recall@5 and 190 ms
 queries at 50k messages.

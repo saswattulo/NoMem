@@ -60,10 +60,10 @@ print(ctx.explain())  # why every line is there, and what was dropped
 
 ```text
 system: Known facts:
-- location: Bangalore (since 20 Mar 2026; before that Pune, said 1 Mar 2026)
+- location: Bangalore (since 20 March 2026; before that Pune, said 1 March 2026)
 system: Relevant earlier context:
-- [1 Mar 2026] user: I live in Pune and work as a backend engineer. [CONFLICT: changed on 20 Mar 2026 (location: Pune -> Bangalore); user said "I moved to Bangalore last week!"]
-- [2 Mar 2026] user: My flight to Tokyo leaves at 9am on Friday. [CONFLICT: changed on 25 Mar 2026 (flight: 09:00 -> 11:00); user said "Actually my flight got moved to 11am."]
+- [1 March 2026] user: I live in Pune and work as a backend engineer. [CONFLICT: changed on 20 March 2026 (location: Pune -> Bangalore); user said "I moved to Bangalore last week!"]
+- [2 March 2026] user: My flight to Tokyo leaves at 9am on Friday. [CONFLICT: changed on 25 March 2026 (flight: 09:00 -> 11:00); user said "Actually my flight got moved to 11am."]
 ...
 user: I moved to Bangalore last week!
 user: Actually my flight got moved to 11am.

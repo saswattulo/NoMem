@@ -50,9 +50,8 @@ flags, and 2 pairs flagged in 5,882 real LoCoMo turns.
 ## Known gaps
 
 - `build_context()` keeps recent turns in the budget, which helps a live
-  agent but trails packed search by about 10 points of answer accuracy on
-  LoCoMo. Temporal and multi-hop questions suffer most, because recent turns
-  carry no date.
+  agent but trails packed search by 1.4 points of answer accuracy on LoCoMo
+  and 1.8 on LongMemEval. Recent turns carry no date.
 - Preference and multi-session questions need evidence spread over turns
   that share few words with the question.
 - Contradiction rules miss numbers written as words, ordinals and some brand
