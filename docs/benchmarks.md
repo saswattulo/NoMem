@@ -15,8 +15,18 @@ gpt-4o-mini answers and judges, 1,000-token context, one run (2026-11-29;
 | --- | --- | --- |
 | NoMem search, packed | **72.1** | **76.0** |
 | NoMem `build_context()` | 70.7 | 74.2 |
-| Mem0 OSS (`infer=False`), packed | 60.9 | 70.4 |
+| Mem0 OSS (`infer=True`, real LLM extraction), packed | 69.4 | not run |
+| Mem0 OSS (`infer=False`, raw turns, no LLM), packed | 60.9 | 70.4 |
 | No memory | 3.3 | 9.2 |
+
+`infer=True` is Mem0's normal pipeline: gpt-4o-mini extracts facts on every
+`add` (2 turns per call, as Mem0's own LoCoMo evaluation does; each turn's
+date is given as Mem0's observation date). Measured 2026-11-30: 3,011
+extraction calls, 6,364 facts, $2.34. Real Mem0 beats NoMem on temporal
+questions (75.4 vs 68.5) and open-domain (49.0 vs 41.7); NoMem leads on
+single-hop (81.6 vs 73.8) and multi-hop (58.2 vs 56.4). LongMemEval with
+`infer=True` would cost about $210 (one LLM call per turn over 247k turns),
+so that column still compares against `infer=False` only.
 
 `build_context()` scores a little lower because it keeps about 10% of the
 budget for recent turns, which a live agent needs but a benchmark question
@@ -76,6 +86,8 @@ python benchmarks/run_all.py --longmemeval-limit 0   # all 470 LongMemEval quest
 
 # answer accuracy (needs OPENAI_API_KEY)
 python benchmarks/qa_bench.py --systems nomem,nomem-search,mem0,none
+# real Mem0, LLM extraction on every add (paid, ~$2.55 with --batch)
+python benchmarks/qa_bench.py --systems mem0-infer --turns-per-add 2 --max-usd 2.9 --batch
 python benchmarks/lme_qa_bench.py --systems nomem,nomem-search,mem0,none
 ```
 

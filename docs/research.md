@@ -36,7 +36,8 @@ context; full tables and method in [Benchmarks](benchmarks.md) and
 | --- | --- | --- |
 | Answer accuracy (gpt-4o-mini J), NoMem search, packed | **72.1** | **76.0** |
 | Answer accuracy, NoMem `build_context()` | 70.7 | 74.2 |
-| Answer accuracy, Mem0 OSS (`infer=False`), packed | 60.9 | 70.4 |
+| Answer accuracy, Mem0 OSS (`infer=True`, LLM extraction), packed | 69.4 | not run |
+| Answer accuracy, Mem0 OSS (`infer=False`, no LLM), packed | 60.9 | 70.4 |
 | Search recall@5 (LoCoMo turns, LME sessions) | 62.3% | 93.3% |
 | Context recall, `build_context()` | 76.2% | 83.8% |
 

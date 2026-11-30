@@ -16,7 +16,8 @@ sits in the evaluation, never in NoMem: `benchmarks/qa_bench.py` (section
 [End-to-end answer accuracy](#end-to-end-answer-accuracy-llm-judged-j) below)
 runs NoMem, Mem0 OSS and two reference contexts through Mem0's own LoCoMo
 answer and judge prompts. With gpt-4o-mini at 1,000 tokens, NoMem's packed
-search scores J 72.1 and Mem0 OSS (`infer=False`) 60.9.
+search scores J 72.1, real Mem0 OSS with its LLM extraction (`infer=True`)
+69.4, and Mem0 OSS without it (`infer=False`) 60.9.
 
 ## Measured: Mem0 with `infer=False` vs NoMem
 
@@ -118,7 +119,8 @@ Contexts compared:
 | --- | --- |
 | `nomem` | `NoMem.build_context(query=q)`, the real API: facts card, retrieved memories and the recent turns, in one budget |
 | `nomem-search` | `NoMem.search` results packed best-first into the budget |
-| `mem0` | Mem0 OSS 2.2.1, `infer=False`, its own hybrid search, packed the same way |
+| `mem0` | Mem0 OSS 2.2.1, `infer=False` (raw turns, no LLM), its own hybrid search, packed the same way |
+| `mem0-infer` | Mem0 OSS 2.2.1, `infer=True`: gpt-4o-mini extracts facts on every `add`, its own search over those facts, packed the same way (each fact dated by its source turn) |
 | `full` | The whole conversation with session dates (~20k tokens): Mem0's "full-context" reference |
 | `none` | No memory: the floor |
 
@@ -134,12 +136,27 @@ cost; its row is Mem0's published number.
 | `nomem-search` (packed) | **72.1** | **81.6** | **58.2** | **68.5** | 41.7 | **52.8** | 48.8% |
 | `nomem` (`build_context`) | 62.5 | 72.3 | 42.2 | 60.1 | 44.8 | 45.8 | 35.5% |
 | `nomem` (`build_context`), retuned 2026-11-30 | 70.7 | 79.4 | 55.3 | 68.2 | **47.9** | 51.4 | 47.5% |
+| `mem0-infer` (OSS 2.2.1, `infer=True`), 2026-11-30 | 69.4 | 73.8 | 56.4 | **75.4** | **49.0** | 48.0 | **50.0%** |
 | `mem0` (OSS 2.2.1, `infer=False`) | 60.9 | 67.5 | 48.6 | 61.1 | 38.5 | 44.7 | 40.8% |
 | `none` | 3.3 | | | | | 1.8 | 0.5% |
 | `full`, Mem0's paper (not run here) | 72.9 | | | | | | |
 
 What it shows:
 
+* **Real Mem0** (`infer=True`, run 2026-11-30) scores 69.4: 2.7 points behind
+  NoMem's packed search and 1.3 behind `build_context`, and 8.5 above Mem0
+  without its LLM. Setup: gpt-4o-mini (temperature 0) extracts facts with
+  Mem0's own additive prompt, 2 consecutive turns of a session per `add` (as
+  Mem0's LoCoMo evaluation does), 5 conversations in parallel. Mem0 OSS
+  ignores `add(timestamp=...)` (platform only), so the harness passes each
+  turn's date as the prompt's "Observation Date"; otherwise "yesterday" would
+  resolve against 2026. Ingest: 3,011 LLM calls, 25.2M prompt tokens (86%
+  cached), 314k completion, 6,364 facts, **$2.34** and ~28 min under a 2M
+  TPM limit. Answers and judges for it went through the OpenAI Batch API
+  (~$0.20). Its facts carry resolved dates, which is why it leads on temporal
+  questions (75.4 vs 68.5) and gets the most gold answers into context
+  (50.0%). NoMem stays ahead on single-hop (81.6 vs 73.8) with no LLM at all.
+  One run; the paper's 66.88 averages 10.
 * With the same answer model, prompts and 1,000-token budget, NoMem's packed
   search beats Mem0 OSS with `infer=False` by 11 points (72.1 vs 60.9). It
   ties the whole-conversation reference from Mem0's paper (72.9, ~26k
@@ -262,6 +279,8 @@ managed platform with LLM extraction, so it is not comparable.
 
 ```bash
 python benchmarks/lme_qa_bench.py --stage contexts --systems nomem,nomem-search,mem0,none  # no LLM
+# real Mem0 (paid; --first N for a pilot, --max-usd caps the extraction spend)
+OPENAI_API_KEY=... python benchmarks/lme_qa_bench.py --systems mem0-infer --limit 100 --first 2 --max-usd 5
 OPENAI_API_KEY=... python benchmarks/lme_qa_bench.py --systems nomem,nomem-search,mem0,none
 ```
 
@@ -275,12 +294,13 @@ OPENAI_API_KEY=... python benchmarks/lme_qa_bench.py --systems nomem,nomem-searc
 | API cost | $0 | $0 | Extraction system prompt alone is ~8.4k tokens per call |
 | Context per query | ≤ 1,000 tokens (configurable) | same budget here | Vendor reports ~7k tokens per query |
 
-Rough `infer=True` bill to reproduce here (estimate, not run): LoCoMo is
-5,882 writes x ~10k input tokens ≈ 60M tokens; full `longmemeval_s` is
-231,606 writes ≈ 2.3B tokens. At about $0.40 per million input tokens (a
-small GPT-4.1-mini-class model; check current pricing) that is roughly $25
-for LoCoMo and $900 for LongMemEval before prompt caching, plus hours of
-wall time.
+Measured `infer=True` bill (2026-11-30, gpt-4o-mini, prompt caching on):
+LoCoMo at 2 turns per `add` cost **$2.34** to ingest (3,011 calls, ~8.4k
+prompt tokens each, 86% cached). One turn per `add` measures $0.76 per 1,000
+writes, so about $4.50 for LoCoMo. Ingest cannot use the Batch API: every
+`add` puts the 10 closest existing memories and the last 10 messages into its
+prompt, so each call depends on the one before. Full `longmemeval_s` is
+246,750 turns, about $210 at one turn per `add`; it was not run.
 
 ## Reproduce
 
@@ -290,8 +310,10 @@ python -m spacy download en_core_web_sm
 python benchmarks/mem0_bench.py --system mem0  --embedder potion
 python benchmarks/mem0_bench.py --system nomem --embedder potion
 python benchmarks/mem0_bench.py --system mem0  --embedder bge-small --skip-longmemeval
-# real Mem0 with LLM extraction (paid):
-OPENAI_API_KEY=... python benchmarks/mem0_bench.py --system mem0 --infer on --embedder openai
+# real Mem0 with LLM extraction (paid), J on LoCoMo as measured above (~$2.55):
+OPENAI_API_KEY=... python benchmarks/qa_bench.py --stage contexts --systems mem0-infer \
+    --turns-per-add 2 --max-usd 2.9 --ingest-workers 5
+OPENAI_API_KEY=... python benchmarks/qa_bench.py --systems mem0-infer --turns-per-add 2 --batch
 ```
 
 LongMemEval runs the same 100-question spread as `run_all.py`

@@ -11,6 +11,9 @@ all 500 questions including the 30 abstention ones, as the official
    * ``nomem``        - ``NoMem.build_context(query=q)``, the real API.
    * ``nomem-search`` - ``NoMem.search`` results packed best-first, each dated.
    * ``mem0``         - Mem0 OSS with ``infer=False``, packed the same way.
+   * ``mem0-infer``   - Mem0 OSS with ``infer=True`` (gpt-4o-mini extracts facts
+                        on every ``add``; ~490 paid LLM calls per question).
+                        Facts are packed the same way, dated by their turn.
    * ``none``         - no memory: the floor.
 
 2. **Answer** (LLM). LongMemEval's own reader prompt, verbatim from
@@ -53,9 +56,9 @@ sys.path.insert(0, str(ROOT / "benchmarks"))
 
 from nomem import ApproxCounter, NoMem  # noqa: E402
 from longmemeval_bench import DEFAULT_DATA, TYPES, _clock, _parse_date  # noqa: E402
-from qa_bench import LLM, RESULTS, SEARCH_POOL, _nomem_embedder  # noqa: E402
+from qa_bench import LLM, RESULTS, SEARCH_POOL, _nomem_embedder, run_batches  # noqa: E402
 
-SYSTEMS = ("nomem", "nomem-search", "mem0", "none")
+SYSTEMS = ("nomem", "nomem-search", "mem0", "mem0-infer", "none")
 
 # Verbatim from LongMemEval src/generation/run_generation.py (cot=True, no facts).
 ANSWER_PROMPT = 'I will give you several history chats between you and a user. Please answer the question based on the relevant chat history. Answer the question step by step: first extract all the relevant information, and then reason over the information to get the answer.\n\n\nHistory Chats:\n\n{}\n\nCurrent Date: {}\nQuestion: {}\nAnswer (step by step):'  # noqa: E501
@@ -120,8 +123,11 @@ def _select(data, limit):
     return data
 
 
-def build_contexts(system, items, budget, embedder, path: Path):
+def build_contexts(system, items, budget, embedder, path: Path, llm="openai:gpt-4o-mini",
+                   ingest_workers=1, max_usd=None):
     """Append one context record per question to ``path``; skip questions already there."""
+    if system == "mem0-infer":
+        return _build_mem0_infer(items, budget, embedder, path, llm, ingest_workers, max_usd)
     done = set()
     if path.exists():
         for line in path.read_text().splitlines():
@@ -190,14 +196,110 @@ def build_contexts(system, items, budget, embedder, path: Path):
             mem0.close()
 
 
-def answer_and_judge(records, answerer: LLM, judge: LLM, workers=8):
+def _build_mem0_infer(items, budget, embedder, path, llm, workers, max_usd):
+    """Mem0 ``infer=True``: questions in parallel threads, turns in order within one.
+
+    Stops taking new questions once the extraction spend passes ``max_usd``.
+    Usage per question is appended to ``<path>.usage.jsonl``.
+    """
+    import logging
+    import threading
+    from concurrent.futures import as_completed
+    from mem0_bench import Mem0Runner
+    logging.getLogger("mem0").setLevel(logging.ERROR)
+    done = set()
+    if path.exists():
+        for line in path.read_text().splitlines():
+            try:
+                done.add(json.loads(line)["qid"])
+            except (json.JSONDecodeError, KeyError):
+                continue
+    todo = [x for x in items if x["question_id"] not in done]
+    if not todo:
+        return
+    usage_path = path.with_suffix(".usage.jsonl")
+    spent0 = 0.0
+    if usage_path.exists():
+        spent0 = sum(json.loads(x).get("usd") or 0 for x in usage_path.read_text().splitlines())
+    from mem0_bench import _Embed
+    shared_embed = _Embed(embedder if embedder != "none" else "potion")
+    counter = ApproxCounter()
+    lock = threading.Lock()
+    stop = threading.Event()
+    t_start = time.perf_counter()
+
+    def one(item):
+        if stop.is_set():
+            return
+        runner = Mem0Runner(embedder if embedder != "none" else "potion", infer=True, llm=llm,
+                            embed=shared_embed)
+        try:
+            q, now = item["question"], _parse_date(item["question_date"])
+            m, uid, born = runner.fresh(), item["question_id"], {}
+            n = 0
+            for _, ts, turn in _turns(item):
+                for mid in runner.add(m, turn["role"], turn["content"], ts, uid):
+                    born[mid] = ts
+                n += 1
+            t0 = time.perf_counter()
+            hits = runner.search(m, q, SEARCH_POOL, uid)
+            text, used = _pack([(born.get(h["id"], now), "memory", h["memory"]) for h in hits],
+                               budget, counter)
+            secs = time.perf_counter() - t0
+            ev = _evidence(item)
+            rec = {
+                "system": "mem0-infer", "budget": budget, "qid": item["question_id"],
+                "type": item["question_type"], "abstention": item["question_id"].endswith("_abs"),
+                "question": q, "question_date": item["question_date"],
+                "gold": str(item["answer"]), "context": text, "context_tokens": used,
+                # facts are rewritten, so verbatim evidence matching does not apply
+                "evidence_in_context": None, "facts": len(born),
+                "retrieval_ms": round(1000 * secs, 2),
+            }
+            u = {"qid": item["question_id"], "adds": n, "calls": runner.llm_calls,
+                 **runner.usage, "usd": runner.cost_usd()}
+            with lock:
+                with path.open("a") as f:
+                    f.write(json.dumps(rec) + "\n")
+                with usage_path.open("a") as f:
+                    f.write(json.dumps(u) + "\n")
+                spent[0] += u["usd"] or 0
+                spent_all = spent0 + spent[0]
+                done.add(item["question_id"])
+                print(f"  mem0-infer {len(done)}/{len(items)}: {n} adds, {len(born)} facts, "
+                      f"${u['usd']} (total ${spent_all:.2f}, {time.perf_counter() - t_start:.0f}s)",
+                      file=sys.stderr)
+                if max_usd is not None and spent_all >= max_usd:
+                    print(f"  spend cap ${max_usd} reached; finishing questions in flight",
+                          file=sys.stderr)
+                    stop.set()
+        finally:
+            runner.close()
+
+    spent = [0.0]
+    with ThreadPoolExecutor(max(1, workers)) as pool:
+        for fut in as_completed([pool.submit(one, x) for x in todo]):
+            fut.result()
+
+
+def _answer_req(r):
+    return ANSWER_PROMPT.format(r["context"], r["question_date"], r["question"]), "user", False
+
+
+def _judge_req(r, ans):
+    return get_anscheck_prompt(r["type"], r["question"], r["gold"], ans,
+                               abstention=r["abstention"]), "user", False
+
+
+def answer_and_judge(records, answerer: LLM, judge: LLM, workers=8, batch=False):
     done = [0]
     t0 = time.perf_counter()
+    if batch:
+        run_batches(records, answerer, judge, _answer_req, _judge_req)
 
     def one(r):
-        ans = answerer(ANSWER_PROMPT.format(r["context"], r["question_date"], r["question"]))
-        verdict = judge(get_anscheck_prompt(r["type"], r["question"], r["gold"], ans,
-                                            abstention=r["abstention"]))
+        ans = answerer(*_answer_req(r))
+        verdict = judge(*_judge_req(r, ans))
         done[0] += 1
         if done[0] % 200 == 0:
             print(f"  answered {done[0]}/{len(records)} ({time.perf_counter() - t0:.0f}s)",
@@ -242,6 +344,17 @@ def main() -> None:
     ap.add_argument("--judge-model")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, help="even spread of N questions (quick runs)")
+    ap.add_argument("--batch", action="store_true",
+                    help="answer and judge through the OpenAI Batch API (half price, slower)")
+    ap.add_argument("--llm", default="openai:gpt-4o-mini",
+                    help="Mem0's own extraction model for mem0-infer (provider:model)")
+    ap.add_argument("--ingest-workers", type=int, default=8,
+                    help="mem0-infer: questions ingested in parallel")
+    ap.add_argument("--first", type=int,
+                    help="mem0-infer: build contexts for only the first N selected questions "
+                         "(a pilot); the rest are left for a later run")
+    ap.add_argument("--max-usd", type=float,
+                    help="mem0-infer: stop starting new questions once extraction spend reaches this")
     args = ap.parse_args()
 
     systems = [s for s in args.systems.split(",") if s]
@@ -257,7 +370,8 @@ def main() -> None:
     records = []
     for s in systems:
         path = RESULTS / f"lme_contexts_{s}_{tag}.jsonl"
-        build_contexts(s, items, args.budget, args.embedder, path)
+        build_contexts(s, items[:args.first] if s == "mem0-infer" and args.first else items,
+                       args.budget, args.embedder, path, args.llm, args.ingest_workers, args.max_usd)
         seen = {}
         for line in path.read_text().splitlines():
             try:
@@ -266,7 +380,12 @@ def main() -> None:
                 continue
             if r["qid"] in keep:
                 seen[r["qid"]] = r
-        records += [seen[x["question_id"]] for x in items]
+        missing = [x["question_id"] for x in items if x["question_id"] not in seen]
+        if missing:
+            print(f"  {s}: {len(missing)} questions have no context yet; "
+                  "scoring stops at the contexts stage", file=sys.stderr)
+            args.stage = "contexts"
+        records += [seen[x["question_id"]] for x in items if x["question_id"] in seen]
     print(f"{len(records)} contexts for {', '.join(systems)}", file=sys.stderr)
     if args.stage == "contexts":
         print(json.dumps(summarise(records, contexts_only=True), indent=2))
@@ -282,7 +401,7 @@ def main() -> None:
     judge = answerer if jm == am else LLM(args.provider, jm, cache)
 
     t0 = time.perf_counter()
-    rows = answer_and_judge(records, answerer, judge, args.workers)
+    rows = answer_and_judge(records, answerer, judge, args.workers, args.batch)
     summary = {
         "benchmark": "longmemeval_s", "provider": args.provider, "answer_model": am,
         "judge_model": jm, "budget": args.budget, "embedder": args.embedder,
