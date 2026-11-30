@@ -57,6 +57,7 @@ import shutil
 import statistics
 import sys
 import tempfile
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
@@ -102,31 +103,66 @@ class _Embed:
         return self._encode([t.replace("\n", " ") for t in texts])
 
 
+_OBS = threading.local()
+
+
+def _install_observation_date():
+    """Give Mem0's extraction prompt the turn's own date, not today's.
+
+    Mem0 OSS 2.x builds its extraction prompt with an "Observation Date" that
+    anchors "yesterday", "last week" and so on, but ``add(timestamp=...)`` is
+    platform-only, so OSS always uses today's date. Benchmark conversations
+    are dated years ago, which would make every relative date Mem0 resolves
+    wrong. This passes the date of the turn being added as the observation
+    date (current date stays today), as Mem0's
+    managed platform does. It changes only that one prompt field.
+    """
+    import mem0.memory.main as mm
+    if getattr(mm.generate_additive_extraction_prompt, "_nomem_patched", False):
+        return
+    orig = mm.generate_additive_extraction_prompt
+
+    def patched(*a, **kw):
+        d = getattr(_OBS, "date", None)
+        if d and kw.get("timestamp") is None:
+            kw["timestamp"] = d
+        return orig(*a, **kw)
+    patched._nomem_patched = True
+    mm.generate_additive_extraction_prompt = patched
+
+
 class Mem0Runner:
     """One fresh Mem0 instance per conversation / haystack."""
 
-    def __init__(self, embedder: str, infer: bool, llm: str):
+    def __init__(self, embedder: str, infer: bool, llm: str, embed: "_Embed | None" = None):
         from mem0 import Memory  # imported lazily: optional dependency
 
         self._Memory = Memory
         self.infer = infer
         self.llm = llm
         self.embedder_name = embedder
-        self.custom = None if embedder == "openai" else _Embed(embedder)
+        self.custom = embed or (None if embedder == "openai" else _Embed(embedder))
         self.dims = self.custom.dims if self.custom else 1536
         self.tmp = Path(tempfile.mkdtemp(prefix="mem0bench-"))
         self.n = 0
         self.llm_calls = 0
+        # token usage of Mem0's own extraction calls (infer=True only)
+        self.usage = {"prompt": 0, "cached": 0, "completion": 0}
+        self._lock = threading.Lock()
+        if infer:
+            _install_observation_date()
 
     def fresh(self):
-        self.n += 1
+        with self._lock:
+            self.n += 1
+            n = self.n
         if not self.infer:
             os.environ.setdefault("OPENAI_API_KEY", "unused-infer-off")
         cfg = {
             "vector_store": {"provider": "qdrant", "config": {
-                "collection_name": f"c{self.n}", "embedding_model_dims": self.dims,
-                "path": str(self.tmp / f"q{self.n}"), "on_disk": False}},
-            "history_db_path": str(self.tmp / f"h{self.n}.db"),
+                "collection_name": f"c{n}", "embedding_model_dims": self.dims,
+                "path": str(self.tmp / f"q{n}"), "on_disk": False}},
+            "history_db_path": str(self.tmp / f"h{n}.db"),
         }
         if self.custom is None:
             cfg["embedder"] = {"provider": "openai", "config": {"model": "text-embedding-3-small"}}
@@ -139,18 +175,39 @@ class Mem0Runner:
         if self.custom is not None:
             m.embedding_model = self.custom
         if self.infer:
-            gen = m.llm.generate_response
+            create = m.llm.client.chat.completions.create
 
             def counted(*a, **kw):
-                self.llm_calls += 1
-                return gen(*a, **kw)
-            m.llm.generate_response = counted
+                r = create(*a, **kw)
+                u = getattr(r, "usage", None)
+                det = getattr(u, "prompt_tokens_details", None) if u else None
+                with self._lock:
+                    self.llm_calls += 1
+                    if u is not None:
+                        self.usage["prompt"] += u.prompt_tokens or 0
+                        self.usage["completion"] += u.completion_tokens or 0
+                        self.usage["cached"] += (getattr(det, "cached_tokens", 0) or 0) if det else 0
+                return r
+            m.llm.client.chat.completions.create = counted
         return m
+
+    def cost_usd(self) -> float | None:
+        """Extraction cost at OpenAI list prices (gpt-4o-mini only)."""
+        if not self.llm.endswith("gpt-4o-mini"):
+            return None
+        u = self.usage
+        return round(((u["prompt"] - u["cached"]) * 0.15 + u["cached"] * 0.075
+                      + u["completion"] * 0.60) / 1e6, 4)
 
     def add(self, m, role, text, ts, uid):
         """Store one turn; return the ids of the memories it produced."""
         meta = {"ts": ts}
-        res = m.add([{"role": role, "content": text}], user_id=uid, metadata=meta, infer=self.infer)
+        _OBS.date = datetime.fromtimestamp(ts).date().isoformat() if self.infer else None
+        try:
+            res = m.add([{"role": role, "content": text}], user_id=uid, metadata=meta,
+                        infer=self.infer)
+        finally:
+            _OBS.date = None
         return [r["id"] for r in res.get("results", []) if r.get("event") in ("ADD", "UPDATE")]
 
     def search(self, m, q, k, uid):
@@ -200,7 +257,9 @@ class NoMemRunner:
         self.n = 0
 
     def fresh(self):
-        self.n += 1
+        with self._lock:
+            self.n += 1
+            n = self.n
         return self._NoMem(counter=ApproxCounter(), session_id=f"s{self.n}", **self.kw)
 
     def add(self, m, role, text, ts, uid):

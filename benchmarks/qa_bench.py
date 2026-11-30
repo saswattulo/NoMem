@@ -13,6 +13,10 @@ LoCoMo results:
                         budget, each with its date. Same packing as ``mem0``.
    * ``mem0``         - Mem0 OSS with ``infer=False`` (verbatim turns, its own
                         hybrid search), packed the same way. Needs ``mem0ai``.
+   * ``mem0-infer``   - Mem0 OSS with ``infer=True``: its real pipeline, where
+                        gpt-4o-mini extracts facts on every ``add`` (one LLM
+                        call per turn, costs money). Facts are packed the same
+                        way, each dated with the turn it came from.
    * ``full``         - the whole conversation with session dates (~20k
                         tokens): the "full-context" reference from Mem0's paper.
    * ``none``         - no memory at all: the floor.
@@ -67,7 +71,7 @@ from nomem import ApproxCounter  # noqa: E402
 LOCOMO = ROOT / "benchmarks" / "data" / "locomo10.json"
 RESULTS = ROOT / "benchmarks" / "results"
 CATEGORIES = {1: "multi-hop", 2: "temporal", 3: "open-domain", 4: "single-hop"}
-SYSTEMS = ("nomem", "nomem-search", "mem0", "full", "none")
+SYSTEMS = ("nomem", "nomem-search", "mem0", "mem0-infer", "full", "none")
 SEARCH_POOL = 100
 TIME_FMT = "%I:%M %p on %d %B, %Y"
 
@@ -195,8 +199,10 @@ def _nomem_embedder(name: str | None):
     raise SystemExit(f"unknown --embedder {name}")
 
 
-def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, limit_q=None):
-    """Return context records for every (system, question). Pure retrieval, no LLM."""
+def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, limit_q=None,
+                   llm="openai:gpt-4o-mini", ingest_workers=10):
+    """Return context records for every (system, question). Retrieval only; the
+    one exception is ``mem0-infer``, whose ``add`` calls an LLM (Mem0's own)."""
     from nomem import NoMem
 
     data = json.loads(LOCOMO.read_text())[:limit_convs]
@@ -209,6 +215,9 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
         import logging
         logging.getLogger("mem0").setLevel(logging.ERROR)
         mem0 = Mem0Runner(embedder if embedder != "none" else "potion", infer=False, llm="")
+    infer_ctx = {}
+    if "mem0-infer" in systems:
+        infer_ctx = _mem0_infer_contexts(data, budget, embedder, limit_q, llm, ingest_workers)
 
     def rec(system, ci, qi, qa, context, tokens, seconds):
         return {"system": system, "budget": budget, "conv": ci, "qid": f"{ci}-{qi}",
@@ -251,6 +260,9 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
                     items = [meta.get(h["id"], (0.0, h["memory"])) for h in hits]
                     text, used = _pack(items, budget, counter)
                     out.append(rec("mem0", ci, qi, qa, text, used, time.perf_counter() - t0))
+            for qi, qa in (qs if "mem0-infer" in systems else []):
+                text, used, secs = infer_ctx[(ci, qi)]
+                out.append(rec("mem0-infer", ci, qi, qa, text, used, secs))
             if "full" in systems:
                 text, used = _full_context(conv, counter)
                 for qi, qa in qs:
@@ -264,6 +276,55 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
         if mem0 is not None:
             mem0.close()
     return out
+
+
+def _mem0_infer_contexts(data, budget, embedder, limit_q, llm, workers):
+    """Mem0 with ``infer=True``: one conversation per thread (each add depends on
+    the memories before it, so turns within a conversation stay in order)."""
+    import logging
+    from mem0_bench import Mem0Runner
+    logging.getLogger("mem0").setLevel(logging.ERROR)
+    runner = Mem0Runner(embedder if embedder != "none" else "potion", infer=True, llm=llm)
+    counter = ApproxCounter()
+    t_start = time.perf_counter()
+
+    def one(ci):
+        sample = data[ci]
+        conv = sample["conversation"]
+        m, uid, born = runner.fresh(), f"conv{ci}", {}
+        n = 0
+        for _, base, i, turn in _turns(conv):
+            ts = base + i * 30
+            for mid in runner.add(m, "user", f"{turn['speaker']}: {turn['text']}", ts, uid):
+                born[mid] = ts
+            n += 1
+        res = {}
+        for qi, qa in list(_questions(sample))[:limit_q]:
+            t0 = time.perf_counter()
+            hits = runner.search(m, qa["question"], SEARCH_POOL, uid)
+            # a fact is dated with the turn it was extracted from
+            items = [(born.get(h["id"], 0.0), h["memory"]) for h in hits]
+            text, used = _pack(items, budget, counter)
+            res[(ci, qi)] = (text, used, time.perf_counter() - t0)
+        print(f"  mem0-infer conv {ci}: {n} adds, {len(born)} facts "
+              f"({time.perf_counter() - t_start:.0f}s, ${runner.cost_usd()} so far)", file=sys.stderr)
+        return res
+
+    out = {}
+    try:
+        with ThreadPoolExecutor(max(1, workers)) as pool:
+            for r in pool.map(one, range(len(data))):
+                out.update(r)
+    finally:
+        print(f"  mem0-infer ingest: {runner.llm_calls} LLM calls, usage {runner.usage}, "
+              f"${runner.cost_usd()}", file=sys.stderr)
+        INGEST_USAGE["mem0-infer"] = {"calls": runner.llm_calls, **runner.usage,
+                                      "usd": runner.cost_usd()}
+        runner.close()
+    return out
+
+
+INGEST_USAGE: dict = {}
 
 
 # --------------------------------------------------------------------------
@@ -295,19 +356,116 @@ class LLM:
         elif provider != "mock":
             raise SystemExit(f"unknown provider {provider}")
 
-    def __call__(self, prompt: str, role: str = "user", json_mode: bool = False) -> str:
-        key = hashlib.sha256(json.dumps([self.provider, self.model, role, json_mode, prompt])
-                             .encode()).hexdigest()
-        with self._lock:
-            if key in self._cache:
-                self.usage["cached"] += 1
-                return self._cache[key]
-        text = self._call(prompt, role, json_mode)
+    def key(self, prompt: str, role: str = "user", json_mode: bool = False) -> str:
+        return hashlib.sha256(json.dumps([self.provider, self.model, role, json_mode, prompt])
+                              .encode()).hexdigest()
+
+    def cached(self, prompt: str, role: str = "user", json_mode: bool = False) -> bool:
+        return self.key(prompt, role, json_mode) in self._cache
+
+    def _store(self, key: str, text: str) -> None:
         with self._lock:
             self._cache[key] = text
             if self._cache_path and self.provider != "mock":
                 with self._cache_path.open("a") as f:
                     f.write(json.dumps({"k": key, "v": text}) + "\n")
+
+    def prefill_batch(self, requests, poll_s: int = 30, max_per_batch: int = 40000) -> None:
+        """Fill the cache for ``requests`` [(prompt, role, json_mode)] through the
+        OpenAI Batch API (half the price of live calls, results within 24 h).
+
+        Submitted batch ids are logged in ``results/openai_batches.jsonl`` so an
+        interrupted run picks them up again instead of paying twice. Requests a
+        batch fails on are left uncached; the normal pass then makes them live.
+        """
+        if self.provider != "openai":
+            return
+        log = RESULTS / "openai_batches.jsonl"
+        self._resume_batches(log, poll_s)
+        todo = {}
+        for prompt, role, json_mode in requests:
+            k = self.key(prompt, role, json_mode)
+            if k not in self._cache:
+                todo[k] = (prompt, role, json_mode)
+        if not todo:
+            return
+        items = list(todo.items())
+        ids = []
+        for start in range(0, len(items), max_per_batch):
+            chunk = items[start:start + max_per_batch]
+            lines = []
+            for k, (prompt, role, json_mode) in chunk:
+                body = {"model": self.model, "temperature": 0.0,
+                        "messages": [{"role": role, "content": prompt}]}
+                if json_mode:
+                    body["response_format"] = {"type": "json_object"}
+                lines.append(json.dumps({"custom_id": k, "method": "POST",
+                                         "url": "/v1/chat/completions", "body": body}))
+            path = RESULTS / f"batch_in_{int(time.time())}_{start}.jsonl"
+            path.write_text("\n".join(lines) + "\n")
+            with path.open("rb") as fh:
+                up = self._client.files.create(file=fh, purpose="batch")
+            b = self._client.batches.create(input_file_id=up.id, endpoint="/v1/chat/completions",
+                                            completion_window="24h")
+            path.unlink()
+            with log.open("a") as f:
+                f.write(json.dumps({"id": b.id, "model": self.model, "n": len(chunk),
+                                    "state": "submitted", "at": time.time()}) + "\n")
+            print(f"  batch {b.id}: {len(chunk)} requests submitted", file=sys.stderr)
+            ids.append(b.id)
+        for bid in ids:
+            self._wait_and_ingest(bid, log, poll_s)
+
+    def _resume_batches(self, log: Path, poll_s: int) -> None:
+        if not log.exists():
+            return
+        state = {}
+        for line in log.read_text().splitlines():
+            row = json.loads(line)
+            if row.get("model") == self.model:
+                state[row["id"]] = row["state"]
+        for bid, st in state.items():
+            if st == "submitted":
+                print(f"  resuming batch {bid}", file=sys.stderr)
+                self._wait_and_ingest(bid, log, poll_s)
+
+    def _wait_and_ingest(self, bid: str, log: Path, poll_s: int) -> None:
+        t0 = time.perf_counter()
+        while True:
+            b = self._client.batches.retrieve(bid)
+            if b.status in ("completed", "failed", "expired", "cancelled"):
+                break
+            rc = b.request_counts
+            print(f"  batch {bid}: {b.status} {rc.completed if rc else 0}/{rc.total if rc else '?'} "
+                  f"({time.perf_counter() - t0:.0f}s)", file=sys.stderr)
+            time.sleep(poll_s)
+        got = 0
+        if b.output_file_id:
+            for line in self._client.files.content(b.output_file_id).text.splitlines():
+                row = json.loads(line)
+                resp = row.get("response") or {}
+                if resp.get("status_code") != 200:
+                    continue
+                body = resp["body"]
+                self._store(row["custom_id"], body["choices"][0]["message"]["content"] or "")
+                with self._lock:
+                    self.usage["batch_calls"] += 1
+                    self.usage["batch_input_tokens"] += body["usage"]["prompt_tokens"]
+                    self.usage["batch_output_tokens"] += body["usage"]["completion_tokens"]
+                got += 1
+        print(f"  batch {bid}: {b.status}, {got} results cached", file=sys.stderr)
+        with log.open("a") as f:
+            f.write(json.dumps({"id": bid, "model": self.model, "state": b.status,
+                                "cached": got, "at": time.time()}) + "\n")
+
+    def __call__(self, prompt: str, role: str = "user", json_mode: bool = False) -> str:
+        key = self.key(prompt, role, json_mode)
+        with self._lock:
+            if key in self._cache:
+                self.usage["cached"] += 1
+                return self._cache[key]
+        text = self._call(prompt, role, json_mode)
+        self._store(key, text)
         return text
 
     def _call(self, prompt, role, json_mode) -> str:
@@ -377,15 +535,36 @@ def token_f1(pred: str, gold: str) -> float:
     return 2 * prec * rec / (prec + rec)
 
 
-def answer_and_judge(records, answerer: LLM, judge: LLM, workers=8):
+def _answer_req(r):
+    return ANSWER_PROMPT.format(context=r["context"], question=r["question"]), "system", False
+
+
+def _judge_req(r, ans):
+    return JUDGE_PROMPT.format(question=r["question"], gold_answer=r["gold"],
+                               generated_answer=ans), "user", True
+
+
+def run_batches(records, answerer: LLM, judge: LLM, answer_req, judge_req) -> None:
+    """Batch API pre-pass: answers first, then judges of those answers. Fills the
+    cache only; the normal pass afterwards reads it (and makes any misses live)."""
+    answerer.prefill_batch([answer_req(r) for r in records])
+    reqs = []
+    for r in records:
+        a = answer_req(r)
+        if answerer.cached(*a):
+            reqs.append(judge_req(r, answerer(*a)))
+    judge.prefill_batch(reqs)
+
+
+def answer_and_judge(records, answerer: LLM, judge: LLM, workers=8, batch=False):
     done = [0]
     t0 = time.perf_counter()
+    if batch:
+        run_batches(records, answerer, judge, _answer_req, _judge_req)
 
     def one(r):
-        prompt = ANSWER_PROMPT.format(context=r["context"], question=r["question"])
-        ans = answerer(prompt, role="system")
-        verdict = judge(JUDGE_PROMPT.format(question=r["question"], gold_answer=r["gold"],
-                                            generated_answer=ans), json_mode=True)
+        ans = answerer(*_answer_req(r))
+        verdict = judge(*_judge_req(r, ans))
         done[0] += 1
         if done[0] % 200 == 0:
             print(f"  answered {done[0]}/{len(records)} ({time.perf_counter() - t0:.0f}s)",
@@ -449,6 +628,12 @@ def main() -> None:
     ap.add_argument("--answer-model")
     ap.add_argument("--judge-model")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--batch", action="store_true",
+                    help="answer and judge through the OpenAI Batch API (half price, slower)")
+    ap.add_argument("--llm", default="openai:gpt-4o-mini",
+                    help="Mem0's own extraction model for mem0-infer (provider:model)")
+    ap.add_argument("--ingest-workers", type=int, default=10,
+                    help="mem0-infer: conversations ingested in parallel")
     ap.add_argument("--limit", type=int, help="questions per conversation (quick runs)")
     ap.add_argument("--convs", type=int, help="first N conversations only")
     ap.add_argument("--rebuild", action="store_true", help="ignore saved contexts")
@@ -473,8 +658,11 @@ def main() -> None:
         if path.exists() and not args.rebuild:
             records += [json.loads(x) for x in path.read_text().splitlines()]
             continue
-        recs = build_contexts([s], args.budget, args.embedder, args.convs, args.limit)
+        recs = build_contexts([s], args.budget, args.embedder, args.convs, args.limit,
+                              args.llm, args.ingest_workers)
         path.write_text("".join(json.dumps(r) + "\n" for r in recs))
+        if s in INGEST_USAGE:
+            (RESULTS / f"qa_ingest_{s}_{tag}.json").write_text(json.dumps(INGEST_USAGE[s], indent=2))
         records += recs
     print(f"{len(records)} contexts for {', '.join(systems)}", file=sys.stderr)
     if args.stage == "contexts":
@@ -492,7 +680,7 @@ def main() -> None:
     judge = answerer if jm == am else LLM(args.provider, jm, cache)
 
     t0 = time.perf_counter()
-    rows = answer_and_judge(records, answerer, judge, args.workers)
+    rows = answer_and_judge(records, answerer, judge, args.workers, args.batch)
     summary = {
         "provider": args.provider, "answer_model": am, "judge_model": jm,
         "budget": args.budget, "embedder": args.embedder,
@@ -500,6 +688,10 @@ def main() -> None:
         "llm_usage": {"answer": dict(answerer.usage)} | ({"judge": dict(judge.usage)} if judge is not answerer else {}),
         "seconds": round(time.perf_counter() - t0, 1),
     }
+    ingest = {s: json.loads(f.read_text()) for s in systems
+              if (f := RESULTS / f"qa_ingest_{s}_{tag}.json").exists()}
+    if ingest:
+        summary["ingest_usage"] = ingest
     stem = f"qa_{args.provider}_{am}_{tag}"
     (RESULTS / f"{stem}_rows.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     out = args.json or RESULTS / f"{stem}.json"
