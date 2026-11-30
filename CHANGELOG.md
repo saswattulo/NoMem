@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Docs:** a short README; benchmarks, the Mem0 comparison and the design
+  rationale and roadmap now live in their own pages (`docs/benchmarks.md`,
+  `docs/comparison.md`, `docs/research.md`), with the measured answer
+  accuracy added.
 - **Assistant cue:** a question about what the assistant said ("the
   restaurant you recommended", "in our previous conversation") now favours
   assistant turns (x1.6) and lifts the reply next to a matching user turn.

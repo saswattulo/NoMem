@@ -61,6 +61,7 @@ nav:
       - Results: benchmarks.md
       - NoMem vs Mem0: comparison.md
   - Project:
+      - Design and research: research.md
       - FAQ: faq.md
       - Changelog: changelog.md
       - Releasing: releasing.md
