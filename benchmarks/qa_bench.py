@@ -200,7 +200,7 @@ def _nomem_embedder(name: str | None):
 
 
 def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, limit_q=None,
-                   llm="openai:gpt-4o-mini", ingest_workers=10):
+                   llm="openai:gpt-4o-mini", ingest_workers=10, turns_per_add=1, max_usd=None):
     """Return context records for every (system, question). Retrieval only; the
     one exception is ``mem0-infer``, whose ``add`` calls an LLM (Mem0's own)."""
     from nomem import NoMem
@@ -217,7 +217,8 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
         mem0 = Mem0Runner(embedder if embedder != "none" else "potion", infer=False, llm="")
     infer_ctx = {}
     if "mem0-infer" in systems:
-        infer_ctx = _mem0_infer_contexts(data, budget, embedder, limit_q, llm, ingest_workers)
+        infer_ctx = _mem0_infer_contexts(data, budget, embedder, limit_q, llm, ingest_workers,
+                                         turns_per_add, max_usd)
 
     def rec(system, ci, qi, qa, context, tokens, seconds):
         return {"system": system, "budget": budget, "conv": ci, "qid": f"{ci}-{qi}",
@@ -278,9 +279,17 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
     return out
 
 
-def _mem0_infer_contexts(data, budget, embedder, limit_q, llm, workers):
+def _mem0_infer_contexts(data, budget, embedder, limit_q, llm, workers, turns_per_add=1,
+                        max_usd=None):
     """Mem0 with ``infer=True``: one conversation per thread (each add depends on
-    the memories before it, so turns within a conversation stay in order)."""
+    the memories before it, so turns within a conversation stay in order).
+
+    ``turns_per_add`` > 1 sends consecutive turns of the same session in one
+    ``add`` (Mem0's own LoCoMo evaluation adds 2 messages per call). Once the
+    extraction spend reaches ``max_usd`` every conversation stops adding; the
+    run is then marked ``stopped_early`` and its contexts are partial."""
+    import threading
+    stop = threading.Event()
     import logging
     from mem0_bench import Mem0Runner
     logging.getLogger("mem0").setLevel(logging.ERROR)
@@ -293,11 +302,41 @@ def _mem0_infer_contexts(data, budget, embedder, limit_q, llm, workers):
         conv = sample["conversation"]
         m, uid, born = runner.fresh(), f"conv{ci}", {}
         n = 0
-        for _, base, i, turn in _turns(conv):
-            ts = base + i * 30
-            for mid in runner.add(m, "user", f"{turn['speaker']}: {turn['text']}", ts, uid):
+        group, gkey = [], None
+
+        def flush():
+            nonlocal n
+            if not group or stop.is_set():
+                group.clear()
+                return
+            if max_usd is not None and (runner.cost_usd() or 0) >= max_usd:
+                stop.set()
+                print(f"  spend cap ${max_usd} reached; stopping all ingest", file=sys.stderr)
+                group.clear()
+                return
+            ts = group[0][0]
+            for attempt in range(6):
+                try:
+                    ids = runner.add_many(m, [("user", t) for _, t in group], ts, uid)
+                    break
+                except Exception as e:  # rate limit / transient API error: back off
+                    if "insufficient_quota" in str(e) or attempt == 5:
+                        print(f"  conv {ci}: giving up ({e}); stopping all ingest", file=sys.stderr)
+                        stop.set()
+                        group.clear()
+                        return
+                    time.sleep(10 * 2 ** attempt)
+            for mid in ids:
                 born[mid] = ts
             n += 1
+            group.clear()
+
+        for sess, base, i, turn in _turns(conv):
+            if sess != gkey or len(group) >= turns_per_add:
+                flush()
+                gkey = sess
+            group.append((base + i * 30, f"{turn['speaker']}: {turn['text']}"))
+        flush()
         res = {}
         for qi, qa in list(_questions(sample))[:limit_q]:
             t0 = time.perf_counter()
@@ -319,7 +358,8 @@ def _mem0_infer_contexts(data, budget, embedder, limit_q, llm, workers):
         print(f"  mem0-infer ingest: {runner.llm_calls} LLM calls, usage {runner.usage}, "
               f"${runner.cost_usd()}", file=sys.stderr)
         INGEST_USAGE["mem0-infer"] = {"calls": runner.llm_calls, **runner.usage,
-                                      "usd": runner.cost_usd()}
+                                      "usd": runner.cost_usd(), "turns_per_add": turns_per_add,
+                                      "stopped_early": stop.is_set()}
         runner.close()
     return out
 
@@ -634,6 +674,10 @@ def main() -> None:
                     help="Mem0's own extraction model for mem0-infer (provider:model)")
     ap.add_argument("--ingest-workers", type=int, default=10,
                     help="mem0-infer: conversations ingested in parallel")
+    ap.add_argument("--turns-per-add", type=int, default=1,
+                    help="mem0-infer: consecutive turns per Mem0 add call (Mem0's own eval uses 2)")
+    ap.add_argument("--max-usd", type=float,
+                    help="mem0-infer: stop all ingest once extraction spend reaches this")
     ap.add_argument("--limit", type=int, help="questions per conversation (quick runs)")
     ap.add_argument("--convs", type=int, help="first N conversations only")
     ap.add_argument("--rebuild", action="store_true", help="ignore saved contexts")
@@ -654,15 +698,16 @@ def main() -> None:
         + (f"-l{args.limit}" if args.limit else "")
     records = []
     for s in systems:
-        path = RESULTS / f"qa_contexts_{s}_{tag}.jsonl"
+        fs = s + (f"-p{args.turns_per_add}" if s == "mem0-infer" and args.turns_per_add > 1 else "")
+        path = RESULTS / f"qa_contexts_{fs}_{tag}.jsonl"
         if path.exists() and not args.rebuild:
             records += [json.loads(x) for x in path.read_text().splitlines()]
             continue
         recs = build_contexts([s], args.budget, args.embedder, args.convs, args.limit,
-                              args.llm, args.ingest_workers)
+                              args.llm, args.ingest_workers, args.turns_per_add, args.max_usd)
         path.write_text("".join(json.dumps(r) + "\n" for r in recs))
         if s in INGEST_USAGE:
-            (RESULTS / f"qa_ingest_{s}_{tag}.json").write_text(json.dumps(INGEST_USAGE[s], indent=2))
+            (RESULTS / f"qa_ingest_{fs}_{tag}.json").write_text(json.dumps(INGEST_USAGE[s], indent=2))
         records += recs
     print(f"{len(records)} contexts for {', '.join(systems)}", file=sys.stderr)
     if args.stage == "contexts":
@@ -689,7 +734,7 @@ def main() -> None:
         "seconds": round(time.perf_counter() - t0, 1),
     }
     ingest = {s: json.loads(f.read_text()) for s in systems
-              if (f := RESULTS / f"qa_ingest_{s}_{tag}.json").exists()}
+              if (f := RESULTS / f"qa_ingest_{s}{'-p%d' % args.turns_per_add if s == 'mem0-infer' and args.turns_per_add > 1 else ''}_{tag}.json").exists()}
     if ingest:
         summary["ingest_usage"] = ingest
     stem = f"qa_{args.provider}_{am}_{tag}"

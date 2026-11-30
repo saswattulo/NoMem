@@ -210,6 +210,18 @@ class Mem0Runner:
             _OBS.date = None
         return [r["id"] for r in res.get("results", []) if r.get("event") in ("ADD", "UPDATE")]
 
+    def add_many(self, m, msgs, ts, uid):
+        """Store several turns in one ``add`` call (one LLM call with infer=True).
+        ``msgs`` is [(role, text)]; ``ts`` is the first turn's time."""
+        meta = {"ts": ts}
+        _OBS.date = datetime.fromtimestamp(ts).date().isoformat() if self.infer else None
+        try:
+            res = m.add([{"role": r, "content": t} for r, t in msgs], user_id=uid,
+                        metadata=meta, infer=self.infer)
+        finally:
+            _OBS.date = None
+        return [r["id"] for r in res.get("results", []) if r.get("event") in ("ADD", "UPDATE")]
+
     def search(self, m, q, k, uid):
         res = m.search(q, top_k=k, filters={"user_id": uid}, threshold=0.0)
         return res["results"] if isinstance(res, dict) else res
