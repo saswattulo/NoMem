@@ -15,6 +15,10 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--embedder", default=os.environ.get("NOMEM_EMBEDDER", "none"),
                    choices=["none", "model2vec", "hashing"],
                    help="optional vector ranker (model2vec needs nomem[embed])")
+    p.add_argument("--scope", default=os.environ.get("NOMEM_SCOPE", "session"),
+                   choices=["session", "user"],
+                   help="what search/recall read by default: this session, or every session "
+                        "of the user (cross-session recall); default session, or $NOMEM_SCOPE")
     p.add_argument("--quiet", action="store_true", help="don't print the startup banner")
 
 
@@ -53,7 +57,7 @@ def main(argv=None) -> int:
     from .service import MemoryService
 
     service = MemoryService(args.db, max_tokens=args.max_tokens, core=args.core,
-                            embedder=args.embedder)
+                            embedder=args.embedder, scope=args.scope)
     if not args.quiet:
         from .banner import print_banner
 
