@@ -68,6 +68,20 @@ budget, NoMem's packed search leads by 11 points.
 
 `build_context()` trails by 9.6 points because it keeps the latest turns in the budget,
 which helps a live agent but rarely holds the answer to a LoCoMo question.
+The same check on LongMemEval (`benchmarks/lme_qa_bench.py`) used all 500
+questions, LongMemEval's own reader and judge prompts, gpt-4o-mini, and a
+1,000-token context (one run, 2026-11-29):
+
+| LongMemEval, 500 questions, 1,000 tokens | **Accuracy** | Evidence turns in context |
+| --- | --- | --- |
+| NoMem search, packed | **76.0** | **85.3%** |
+| Mem0 OSS (`infer=False`), packed | 70.4 | 78.0% |
+| NoMem `build_context()` | 70.0 | 77.2% |
+| No memory | 9.2 | 0% |
+
+The paper judges with gpt-4o, not gpt-4o-mini. Mem0's 94.4 is its managed
+platform, so it is not comparable here.
+
 Details, the published J table and the run commands are in
 [`MEM0_COMPARISON.md`](https://github.com/saswattulo/NoMem/blob/main/benchmarks/MEM0_COMPARISON.md#end-to-end-answer-accuracy-llm-judged-j).
 
@@ -81,4 +95,5 @@ python benchmarks/mem0_bench.py --system nomem --embedder potion
 
 # answer accuracy (LLM in the benchmark only; needs OPENAI_API_KEY)
 python benchmarks/qa_bench.py --systems nomem,nomem-search,mem0,full,none
+python benchmarks/lme_qa_bench.py --systems nomem,nomem-search,mem0,none
 ```
