@@ -6,26 +6,11 @@ until a question is asked.
 
 ## Why no LLM
 
-Memory layers such as Mem0, Zep and Letta call a language model on every
-write: to extract "memories" from a conversation, merge them with old ones,
-and summarise. That has three costs:
-
-1. **Money and latency on every message.** Each write is one or more model
-   calls.
-2. **Lossy, unverifiable memory.** What is stored is the model's paraphrase.
-   If the extraction misses a detail or invents one, the original is gone.
-3. **Decisions made too early.** At write time nobody knows what will be
-   asked later, so the model has to guess what matters.
-
-NoMem replaces each of those jobs with rules, hashes and ranking. Writes take
-well under a millisecond and cost nothing, and every line that reaches the
-prompt is something that was actually said, with its date. The agent's own
-model, which you are already paying for, does the reasoning at answer time,
-with the evidence in front of it.
-
-"No LLM" here means no generative model anywhere in the pipeline. An
-optional small *embedding* model (Model2Vec, 8M parameters) can add a vector
-ranker; the core works without it.
+LLM-based memory layers pay a model call per write, store a paraphrase, and
+decide what matters before the question is known. NoMem uses rules, hashes
+and ranking instead, and leaves the reasoning to your agent's own model at
+answer time. An optional small embedding model can add a vector ranker. The
+full rationale is in [Design and research](research.md).
 
 ## The three tiers
 
