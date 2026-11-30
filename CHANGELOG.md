@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Dates resolved, with rules:** a new `nomem.temporal` module resolves
+  relative time expressions ("yesterday", "last Friday", "two weeks ago", "a
+  few days ago", "last August", "last summer", "earlier this month", "in two
+  weeks", "between August 11 and 15") against each message's own timestamp.
+  Retrieved memories now show the date next to the words: "I went to the
+  support group yesterday (7 May 2023)". The stored text is unchanged
+  (`Message.dated_content` gives the labelled text; `NoMem(resolve_dates=False)`
+  turns it off). The same rules feed the time index. A question that asks for a
+  time ("When did ...") multiplies the score of turns that name one by 2
+  (`RetrievalConfig.when_time_boost`). No model is involved. LoCoMo temporal
+  questions with the gold answer in the 1,000-token context (LLM-free proxy):
+  `build_context` 35.5% -> 59.8%, packed search 36.1% -> 60.4%; other
+  categories unchanged. Temporal evidence R@5 65.0 -> 70.7 (keyword) and
+  66.2 -> 72.3 (Model2Vec).
 - **Real Mem0 measured:** `qa_bench.py` and `lme_qa_bench.py` add a
   `mem0-infer` system (Mem0 OSS with `infer=True`, gpt-4o-mini fact
   extraction on every `add`) and `--batch` (OpenAI Batch API for answering and

@@ -25,6 +25,14 @@ class Message:
     def as_dict(self) -> dict:
         return {"role": self.role, "content": self.content}
 
+    @property
+    def dated_content(self) -> str:
+        """``content`` with relative dates resolved against ``created_at``:
+        ``"yesterday"`` said on 8 May 2023 reads ``"yesterday (7 May 2023)"``.
+        Rule-based (:func:`nomem.temporal.dated`); ``content`` stays verbatim."""
+        from .temporal import dated
+        return dated(self.content, self.created_at)
+
 
 @dataclass
 class LogEntry:

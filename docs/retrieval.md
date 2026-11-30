@@ -55,6 +55,12 @@ Then:
   is a regex on past-tense verbs after "you" and on "our last/previous
   conversation"; "remind me" or "we talked about" alone don't fire it, since
   they also ask for the user's own facts;
+- a **"when" cue**: when the question asks for a time ("When did ...",
+  "What year ...", "How long ago ..."), turns that name a time ("yesterday",
+  "last Friday", "in 2019"; see [Dates](concepts.md#dates)) have their scores
+  multiplied by 2 (`when_time_boost`). The answer to a "when" question is
+  usually the turn that says when, not the one that repeats the question's
+  words most;
 - **near-duplicates** (SimHash within 3 bits) are collapsed to one;
 - the **context** ranker adds the turns either side of the top 5 hits, so an
   answer that spans two turns comes in whole. Only neighbours said in the

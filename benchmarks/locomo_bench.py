@@ -100,7 +100,7 @@ def run(data_path: Path = DEFAULT_DATA, budget: int = 1000, ks=(5, 10), mem_kwar
             build_lat.append(time.perf_counter() - t0)
             ctx_tokens.append(res.tokens_used)
             assert res.tokens_used <= budget, "budget exceeded"
-            found = sum(1 for m in ev if m.content in res.text)
+            found = sum(1 for m in ev if m.content in res.text or m.dated_content in res.text)
             per_cat[cat]["ctx"].append(found / len(ev))
         mem.close()
 

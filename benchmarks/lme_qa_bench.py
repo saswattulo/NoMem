@@ -166,7 +166,7 @@ def build_contexts(system, items, budget, embedder, path: Path, llm="openai:gpt-
                             text, used = res.text, res.tokens_used
                         else:
                             hits = mem.search(q, SEARCH_POOL)
-                            text, used = _pack([(h.created_at, h.role, h.content) for h in hits],
+                            text, used = _pack([(h.created_at, h.role, h.dated_content) for h in hits],
                                                budget, counter)
                     mem.close()
                 else:

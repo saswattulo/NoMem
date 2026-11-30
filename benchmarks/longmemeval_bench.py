@@ -144,7 +144,7 @@ def run(data_path: Path = DEFAULT_DATA, budget: int = 1000, ks=(5, 10),
             ev_ids = {m.id for m in evidence}
             for k in ks:
                 row[f"turn r@{k}"].append(len(ev_ids & set(hit_ids[:k])) / len(ev_ids))
-            row["ctx"].append(sum(1 for m in evidence if m.content in res.text) / len(evidence))
+            row["ctx"].append(sum(1 for m in evidence if m.content in res.text or m.dated_content in res.text) / len(evidence))
         mem.close()
         if progress and (qi + 1) % 50 == 0:
             print(f"  longmemeval {qi + 1}/{len(items)} "

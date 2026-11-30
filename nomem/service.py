@@ -32,6 +32,7 @@ def _message(m) -> dict:
         "id": m.id,
         "role": m.role,
         "content": m.content,
+        "dated_content": m.dated_content,
         "created_at": _iso(m.created_at),
         "tokens": m.tokens,
         "metadata": m.metadata or {},

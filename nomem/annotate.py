@@ -18,7 +18,6 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta
 from typing import Optional
 
 # ---------------------------------------------------------------------------
@@ -144,105 +143,23 @@ def keyphrases(text: str, max_words: int = 3, limit: int = 8) -> list[str]:
 # ---------------------------------------------------------------------------
 # Time expressions -> (start, end) epoch ranges, anchored to the message time
 
-_MONTHS = {m: i for i, m in enumerate(
-    "january february march april may june july august september october november december".split(), 1)}
-_MONTHS.update({m[:3]: i for m, i in list(_MONTHS.items())})
-_MONTHS["sept"] = 9
-_WEEKDAYS = {d: i for i, d in enumerate("monday tuesday wednesday thursday friday saturday sunday".split())}
-_NUMWORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
-             "seven": 7, "eight": 8, "nine": 9, "ten": 10, "few": 3, "couple of": 2, "couple": 2,
-             "several": 4}
 _MONTH_RE = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
-_UNIT_RE = r"(day|week|month|year|weekend)s?"
-
-
-def _day(dt: datetime) -> tuple[float, float]:
-    start = dt.replace(hour=0, minute=0, second=0, microsecond=0)
-    return start.timestamp(), (start + timedelta(days=1)).timestamp() - 1
-
-
-def _month(y: int, m: int) -> tuple[float, float]:
-    start = datetime(y, m, 1)
-    end = datetime(y + (m == 12), m % 12 + 1, 1)
-    return start.timestamp(), end.timestamp() - 1
-
-
-def _span(unit: str, anchor: datetime) -> tuple[float, float]:
-    if unit == "day":
-        return _day(anchor)
-    if unit in ("week", "weekend"):
-        start = anchor - timedelta(days=anchor.weekday())
-        if unit == "weekend":
-            start += timedelta(days=5)
-            return _day(start)[0], _day(start + timedelta(days=1))[1]
-        return _day(start)[0], _day(start + timedelta(days=6))[1]
-    if unit == "month":
-        return _month(anchor.year, anchor.month)
-    return datetime(anchor.year, 1, 1).timestamp(), datetime(anchor.year + 1, 1, 1).timestamp() - 1
-
-
-def _shift(anchor: datetime, unit: str, n: int) -> datetime:
-    if unit in ("day",):
-        return anchor + timedelta(days=n)
-    if unit in ("week", "weekend"):
-        return anchor + timedelta(weeks=n)
-    if unit == "month":
-        m = anchor.month - 1 + n
-        return anchor.replace(year=anchor.year + m // 12, month=m % 12 + 1, day=1)
-    return anchor.replace(year=anchor.year + n, month=1, day=1)
 
 
 def parse_times(text: str, ref: float) -> list[tuple[float, float]]:
-    """Time ranges a message talks about, resolved against its timestamp ``ref``."""
-    t = text.lower()
-    now = datetime.fromtimestamp(ref)
-    out: list[tuple[float, float]] = []
+    """Time ranges a message talks about, resolved against its timestamp ``ref``.
 
-    for word, delta in (("yesterday", -1), ("last night", -1), ("today", 0), ("tonight", 0),
-                        ("this morning", 0), ("tomorrow", 1)):
-        if re.search(rf"\b{word}\b", t):
-            out.append(_day(now + timedelta(days=delta)))
-
-    num = r"(\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|few|couple of|couple|several)"
-    for n, unit in re.findall(rf"\b{num}\s+{_UNIT_RE}\s+ago\b", t):
-        k = int(n) if n.isdigit() else _NUMWORDS[n]
-        try:
-            out.append(_span(unit, _shift(now, unit, -k)))
-        except (ValueError, OverflowError, OSError):
-            continue  # "4000 years ago": outside what datetime can represent
-
-    for which, unit in re.findall(rf"\b(last|this|next|past)\s+{_UNIT_RE}\b", t):
-        k = {"last": -1, "past": -1, "this": 0, "next": 1}[which]
-        out.append(_span(unit, _shift(now, unit, k)))
-
-    for which, day in re.findall(r"\b(last|this|next|on)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", t):
-        diff = _WEEKDAYS[day] - now.weekday()
-        if which in ("last", "on"):
-            diff = diff - 7 if diff >= 0 else diff
-        elif which == "next":
-            diff = diff + 7 if diff <= 0 else diff
-        out.append(_day(now + timedelta(days=diff)))
-
-    # "7 May 2023", "7th of May", "May 7, 2023", "May 7th"
-    for d, m, y in re.findall(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH_RE}\b,?\s*(\d{{4}})?", t):
-        out.append(_safe_day(y or now.year, _MONTHS[m[:4] if m.startswith("sept") else m[:3]], d))
-    for m, d, y in re.findall(rf"\b{_MONTH_RE}\s+(\d{{1,2}})(?:st|nd|rd|th)?\b,?\s*(\d{{4}})?", t):
-        out.append(_safe_day(y or now.year, _MONTHS[m[:4] if m.startswith("sept") else m[:3]], d))
-    # "in May 2023", "in May", "May 2023"
-    for m, y in re.findall(rf"\b(?:in|during|since|until)\s+{_MONTH_RE}\b(?:\s+(\d{{4}}))?", t):
-        out.append(_month(int(y) if y else now.year, _MONTHS[m[:4] if m.startswith("sept") else m[:3]]))
-    for y in re.findall(r"\b(?:in|since|during)\s+((?:19|20)\d{2})\b", t):
-        out.append((datetime(int(y), 1, 1).timestamp(), datetime(int(y) + 1, 1, 1).timestamp() - 1))
-
+    The rules live in :mod:`nomem.temporal`, which also writes the resolved
+    dates into rendered memories, so the time index and the text agree.
+    """
+    from .temporal import find
     seen: set = set()
-    return [r for r in out if r and not (r in seen or seen.add(r))]
-
-
-def _safe_day(y, m: int, d) -> Optional[tuple[float, float]]:
-    try:
-        return _day(datetime(int(y), m, int(d)))
-    except ValueError:
-        return None
+    out = []
+    for t in find(text, ref):
+        r = (t.t_start, t.t_end)
+        if not (r in seen or seen.add(r)):
+            out.append(r)
+    return out
 
 
 # ---------------------------------------------------------------------------

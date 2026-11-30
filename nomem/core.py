@@ -78,6 +78,11 @@ class NoMem:
             changes an older one, both are kept and linked, and retrieved
             memories carry a ``[CONFLICT: ...]`` marker quoting the other
             side with its date. Requires ``annotate``.
+        resolve_dates: Write the date a relative time expression refers to
+            next to it in retrieved memories: "yesterday" said on 8 May 2023
+            is shown as "yesterday (7 May 2023)" (rules in
+            :mod:`nomem.temporal`, no model). The stored text is untouched.
+            Default ``True``.
     """
 
     def __init__(
@@ -99,6 +104,7 @@ class NoMem:
         summary_ratio: float = 0.0,
         compactor: Optional[Compactor] = None,
         conflicts: Optional[ConflictConfig] = None,
+        resolve_dates: bool = True,
     ):
         if max_tokens < 1:
             raise ValueError(f"max_tokens must be >= 1, got {max_tokens}")
@@ -130,6 +136,7 @@ class NoMem:
         self.compactor = compactor if compactor is not None else ExtractiveCompactor()
         self.embedder = embedder
         self.conflict_config = conflicts or ConflictConfig()
+        self.resolve_dates = resolve_dates
         self.retriever = Retriever(self.store, user_id, session_id, retrieval, embedder)
 
     # -- writing ---------------------------------------------------------
@@ -409,6 +416,8 @@ class NoMem:
         hits = self.search_hits(query, self.retrieval_top_k)
         self._why = {h.message.id: ", ".join(h.reasons) for h in hits}
         candidates = [h.message for h in hits]
+        # Only turns that name a time can gain a date label; skip the rest.
+        self._timed = self.store.timed_ids([m.id for m in candidates]) if self.annotate else None
 
         # Turns the window shows when only the fixed slice is reserved.
         # Stretching for one of those would just move it out of the window.
@@ -642,9 +651,16 @@ class NoMem:
         """
         notes = self._conflict_notes(items) if items else {}
         lines = ["Relevant earlier context:"] + [
-            f"- [{_date(m.created_at)}] {m.role}: {m.content}{notes.get(m.id, '')}" for m in items
+            f"- [{_date(m.created_at)}] {m.role}: {self._shown(m)}{notes.get(m.id, '')}" for m in items
         ]
         return {"role": "system", "content": "\n".join(lines)}
+
+    def _shown(self, m: Message) -> str:
+        """A retrieved memory's text as the agent sees it (dates resolved)."""
+        if not self.resolve_dates:
+            return m.content
+        timed = getattr(self, "_timed", None)
+        return m.content if timed is not None and m.id not in timed else m.dated_content
 
     def _conflict_notes(self, items: list[Message]) -> dict[int, str]:
         cc = self.conflict_config

@@ -44,6 +44,29 @@ scoped to the session.
 
 No step calls a model, and none of them changes what was said.
 
+## Dates
+
+A memory read weeks later loses the moment it was said in: "I went to the
+support group yesterday" doesn't say which day. Mem0 asks an LLM to rewrite
+such facts with absolute dates. NoMem resolves them with rules
+(`nomem.temporal`) against the message's own timestamp and shows the result
+next to the original words in retrieved memories:
+
+```text
+- [8 May 2023] user: Caroline: I went to a LGBTQ support group yesterday (7 May 2023) ...
+- [25 May 2023] user: Melanie: I ran a charity race last Sunday (Sunday 21 May 2023) ...
+- [11 August 2023] user: Maria: I got a puppy two weeks ago (week of 24 July 2023) ...
+```
+
+It covers "yesterday", "last Friday", "two weeks ago", "a few days ago",
+"last weekend", "last August", "last summer", "next month", "earlier this
+month", "in two weeks" and the like. The same rules feed the time index, so a
+question about "August 2023" finds a turn that said "last August" in
+September. Expressions anchored to another event ("two days later") and
+months named without a year ("in March") are not labelled: the anchor or
+the year would be a guess. `m.dated_content` gives the labelled text of any
+`Message`; `NoMem(resolve_dates=False)` shows memories exactly as stored.
+
 ## Read path
 
 `mem.build_context(query=...)` assembles one prompt under a hard budget of
