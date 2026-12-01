@@ -109,6 +109,9 @@ pytest
 python benchmarks/run_all.py   # retrieval and stress benchmarks, no LLM
 ```
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the code map, the complexity
+check and what a pull request needs.
+
 ## License
 
 [Apache-2.0](LICENSE)

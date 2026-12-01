@@ -205,11 +205,32 @@ def values_conflict(old: Values, new: Values, strong: bool = False) -> Optional[
 _MASK = re.compile(r"\x00+(?:\s+\x00+)*")
 
 
+_FILLER = frozenset({"so", "well", "oh", "hey", "btw", "just", "also", "still"})
+
+
 def frame(sent: str) -> Optional[str]:
-    """A hashable frame for a stative sentence that carries a value, else None."""
+    """A hashable frame for a stative sentence that carries a value, else None.
+
+    "The meeting is at 3pm" and "The meeting is at 5pm" share the frame
+    ``the meeting is at <v>``; a sentence with no value or no stative verb has none.
+    """
     body = A._SPEAKER_PREFIX.sub("", sent).strip()
-    if not body or body.rstrip().endswith("?"):
+    if not body or body.endswith("?"):
         return None
+    toks = _frame_tokens(body)
+    if toks is None:
+        return None
+    words = [t for t in toks if t != "\x00"]
+    if len(toks) < 3 or not (set(words) & _STATIVE):
+        return None
+    if not any(w not in A.STOPWORDS and w not in _STATIVE for w in words):
+        return None  # nothing but function words around the value
+    key = " ".join("<v>" if t == "\x00" else t for t in toks)
+    return hashlib.blake2b(key.encode(), digest_size=8).hexdigest()
+
+
+def _frame_tokens(body: str) -> Optional[list[str]]:
+    """Stemmed words with each run of values masked to one ``\\x00``; None without a value."""
     masked = _TIME_OF_DAY.sub("\x00", body)
     masked = _DATE_WORDS.sub("\x00", masked)
     masked = _MONEY_OR_NUM.sub("\x00", masked)
@@ -217,22 +238,15 @@ def frame(sent: str) -> Optional[str]:
     masked = re.sub(r"(?<=[\w,;:] )[A-Z][a-zA-Z'\-]+(?:\s+[A-Z][a-zA-Z'\-]+)*", "\x00", masked)
     if "\x00" not in masked:
         return None
-    toks = [t if t == "\x00" else stem(t) for t in re.findall(r"\x00|[a-z][a-z']*", masked.lower())
-            if t not in _CUE_WORDS]
-    toks = [t for t in toks if t not in {"so", "well", "oh", "hey", "btw", "just", "also", "still"}]
     collapsed: list[str] = []
-    for t in toks:
-        if t == "\x00" and collapsed and collapsed[-1] == "\x00":
+    for t in re.findall(r"\x00|[a-z][a-z']*", masked.lower()):
+        if t in _CUE_WORDS:
+            continue
+        t = t if t == "\x00" else stem(t)
+        if t in _FILLER or (t == "\x00" and collapsed and collapsed[-1] == "\x00"):
             continue
         collapsed.append(t)
-    words = [t for t in collapsed if t != "\x00"]
-    if len(collapsed) < 3 or not (set(words) & _STATIVE):
-        return None
-    content = [w for w in words if w not in A.STOPWORDS and w not in _STATIVE]
-    if not content:
-        return None
-    key = " ".join("<v>" if t == "\x00" else t for t in collapsed)
-    return hashlib.blake2b(key.encode(), digest_size=8).hexdigest()
+    return collapsed
 
 
 _PEOPLE = frozenset("""
@@ -366,107 +380,158 @@ def detect(store, user_id: str, session_id: str, msg, speaker: str,
            config: ConflictConfig, embedder=None) -> list[Conflict]:
     """Frame and update-cue conflicts between ``msg`` and earlier messages."""
     out: list[Conflict] = []
-    seen: set[int] = set()
-    sents = A.sentences(A._SPEAKER_PREFIX.sub("", msg.content))
+    seen: set[int] = set()  # older messages already linked to this one
     frames_to_add: list[tuple[str, str]] = []
-    for sent in sents:
+    for sent in A.sentences(A._SPEAKER_PREFIX.sub("", msg.content)):
         if sent.rstrip().endswith("?"):
             continue
         vals = sentence_values(sent, msg.created_at)
         if not vals.any() and not STRONG_CUE.search(sent):
             continue
-        # -- frame: identical frame, different value --------------------
-        # Frames are per clause: "I have 3 kids now, the baby arrived!"
-        # still matches "I have 2 kids".
-        for part in (clauses(sent) if config.frame else []):
-            fh = frame(part)
-            if not fh:
-                continue
-            frames_to_add.append((fh, part))
-            pvals = sentence_values(part, msg.created_at)
-            for row in store.frames_like(user_id, fh, speaker, msg.id):
-                if row["message_id"] in seen:
-                    continue
-                old = sentence_values(row["sentence"], row["created_at"])
-                diff = values_conflict(old, pvals)
-                if diff:
-                    conf = 0.7 + (0.15 if UPDATE_CUE.search(sent) else 0.0)
-                    out.append(Conflict(row["message_id"], msg.id, "frame",
-                                        f"{diff[1]} -> {diff[2]}", round(conf, 2)))
-                    seen.add(row["message_id"])
-                    break  # the most recent earlier statement is the one updated
-        # -- update cue: shared topic, different value ------------------
+        if config.frame:
+            out += _frame_conflicts(store, user_id, msg, speaker, sent, seen, frames_to_add)
         if config.update and UPDATE_CUE.search(sent):
-            strong = bool(STRONG_CUE.search(sent))
-            # The changed value must sit in the clause that carries the cue:
-            # "the party starts at 9pm instead", not "Wow Dave, ... now".
-            new_vals = Values()
-            cue_clauses = [c for c in clauses(sent) if UPDATE_CUE.search(c)]
-            for c in cue_clauses:
-                new_vals.update(clause_values(c, msg.created_at))
-            anc = anchors(sent, vals)
-            # With no value at all, only a strong cue can carry a change of
-            # wording ("I commute by train now instead").
-            if not anc or not (new_vals.any() or strong):
-                continue
-            who = people(sent)
-            cand = store.fts_ranked(user_id, session_id, " ".join(sorted(anc)), config.candidates)
-            sims: dict[int, float] = {}
-            if embedder is not None:
-                try:
-                    near = embedder.similar(store, user_id, session_id, sent, config.candidates)
-                except Exception:  # keyword candidates still work without the model
-                    near = []
-                for i, s in near:
-                    sims[i] = s
-                    if i not in cand:
-                        cand.append(i)
-            cand = [i for i in cand if i != msg.id and i not in seen]
-            if not cand:
-                continue
-            msgs = store.get_messages(cand)
-            best: Optional[tuple[float, float, Conflict]] = None
-            for i in cand:
-                m = msgs.get(i)
-                if m is None or m.created_at > msg.created_at or (m.created_at == msg.created_at and m.id > msg.id):
-                    continue
-                if speaker_key(m.role, m.content, m.metadata) != speaker:
-                    continue
-                for osent in A.sentences(A._SPEAKER_PREFIX.sub("", m.content)):
-                    if osent.rstrip().endswith("?"):
-                        continue
-                    ovals = sentence_values(osent, m.created_at)
-                    shared = anc & anchors(osent, ovals)
-                    if not shared or people(osent) != who:
-                        continue
-                    diff = values_conflict(ovals, new_vals, strong)
-                    if diff:
-                        conf = 0.4 + 0.1 * min(3, len(shared)) + (0.1 if strong else 0.0)
-                    elif strong:
-                        diff = term_swap(osent, cue_clauses, shared)
-                        if not diff:
-                            continue
-                        conf = 0.6
-                    else:
-                        continue
-                    sim = sims.get(i)
-                    if sim is not None:
-                        conf += 0.1 if sim >= config.vector_min_similarity else 0.0
-                    conf = round(min(conf, 0.95), 2)
-                    if conf < config.min_confidence:
-                        continue
-                    c = Conflict(i, msg.id, "update",
-                                 f"{'/'.join(sorted(shared))}: {diff[1]} -> {diff[2]}", conf)
-                    key = (conf, m.created_at)  # ties go to the latest earlier statement
-                    if best is None or key > best[:2]:
-                        best = (conf, m.created_at, c)
-            if best is not None:
-                out.append(best[2])
-                seen.add(best[2].older_id)
+            found = _update_conflict(store, user_id, session_id, msg, speaker, sent, vals,
+                                     seen, config, embedder)
+            if found is not None:
+                out.append(found)
+                seen.add(found.older_id)
     for fh, sent in frames_to_add:
         store.add_frame(user_id, session_id, fh, msg.id, speaker, sent, msg.created_at)
     out.sort(key=lambda c: -c.confidence)
     return out[: config.max_per_message]
+
+
+def _frame_conflicts(store, user_id: str, msg, speaker: str, sent: str,
+                     seen: set[int], frames_to_add: list[tuple[str, str]]) -> list[Conflict]:
+    """Frame detector: an earlier clause with the identical frame and a different value.
+
+    Frames are per clause: "I have 3 kids now, the baby arrived!" still
+    matches "I have 2 kids". Each frame found is queued in ``frames_to_add``
+    so later messages can match it; ``seen`` collects the linked messages.
+    """
+    out: list[Conflict] = []
+    for part in clauses(sent):
+        fh = frame(part)
+        if not fh:
+            continue
+        frames_to_add.append((fh, part))
+        pvals = sentence_values(part, msg.created_at)
+        for row in store.frames_like(user_id, fh, speaker, msg.id):
+            if row["message_id"] in seen:
+                continue
+            diff = values_conflict(sentence_values(row["sentence"], row["created_at"]), pvals)
+            if diff:
+                conf = 0.7 + (0.15 if UPDATE_CUE.search(sent) else 0.0)
+                out.append(Conflict(row["message_id"], msg.id, "frame",
+                                    f"{diff[1]} -> {diff[2]}", round(conf, 2)))
+                seen.add(row["message_id"])
+                break  # the most recent earlier statement is the one updated
+    return out
+
+
+@dataclass
+class _UpdateCue:
+    """What an update-cue sentence says, compared against each earlier sentence."""
+
+    anchors: set[str]          # topic words that must be shared
+    who: set[str]              # other people the sentence is about
+    values: Values             # values in the clauses that carry the cue
+    strong: bool               # "correction", "instead": a new value alone is enough
+    cue_clauses: list[str]
+
+
+def _update_conflict(store, user_id: str, session_id: str, msg, speaker: str, sent: str,
+                     vals: Values, seen: set[int], config: ConflictConfig,
+                     embedder=None) -> Optional[Conflict]:
+    """Update-cue detector: the best earlier sentence on the same topic with a different value."""
+    cue = _read_cue(sent, msg.created_at, vals)
+    if cue is None:
+        return None
+    cand, sims = _update_candidates(store, user_id, session_id, sent, cue.anchors, config, embedder)
+    cand = [i for i in cand if i != msg.id and i not in seen]
+    if not cand:
+        return None
+    msgs = store.get_messages(cand)
+    best: Optional[tuple[float, float, Conflict]] = None
+    for i in cand:
+        m = msgs.get(i)
+        if m is None or not _said_before(m, msg) or speaker_key(m.role, m.content, m.metadata) != speaker:
+            continue
+        for osent in A.sentences(A._SPEAKER_PREFIX.sub("", m.content)):
+            c = _update_pair(osent, m, msg.id, cue, sims.get(i), config)
+            if c is None:
+                continue
+            key = (c.confidence, m.created_at)  # ties go to the latest earlier statement
+            if best is None or key > best[:2]:
+                best = (c.confidence, m.created_at, c)
+    return best[2] if best is not None else None
+
+
+def _read_cue(sent: str, ref: float, vals: Values) -> Optional[_UpdateCue]:
+    """The parts of an update-cue sentence the detector compares, or None if it can't change anything."""
+    strong = bool(STRONG_CUE.search(sent))
+    # The changed value must sit in the clause that carries the cue:
+    # "the party starts at 9pm instead", not "Wow Dave, ... now".
+    cue_clauses = [c for c in clauses(sent) if UPDATE_CUE.search(c)]
+    new_vals = Values()
+    for c in cue_clauses:
+        new_vals.update(clause_values(c, ref))
+    anc = anchors(sent, vals)
+    # With no value at all, only a strong cue can carry a change of
+    # wording ("I commute by train now instead").
+    if not anc or not (new_vals.any() or strong):
+        return None
+    return _UpdateCue(anc, people(sent), new_vals, strong, cue_clauses)
+
+
+def _update_candidates(store, user_id: str, session_id: str, sent: str, anc: set[str],
+                       config: ConflictConfig, embedder=None) -> tuple[list[int], dict[int, float]]:
+    """Earlier messages sharing the topic words, plus vector neighbours and their similarity."""
+    cand = store.fts_ranked(user_id, session_id, " ".join(sorted(anc)), config.candidates)
+    sims: dict[int, float] = {}
+    if embedder is not None:
+        try:
+            near = embedder.similar(store, user_id, session_id, sent, config.candidates)
+        except Exception:  # keyword candidates still work without the model
+            near = []
+        for i, s in near:
+            sims[i] = s
+            if i not in cand:
+                cand.append(i)
+    return cand, sims
+
+
+def _said_before(m, msg) -> bool:
+    """``m`` was said before ``msg`` (same timestamp: the lower id came first)."""
+    return m.created_at < msg.created_at or (m.created_at == msg.created_at and m.id < msg.id)
+
+
+def _update_pair(osent: str, m, newer_id: int, cue: _UpdateCue, sim: Optional[float],
+                 config: ConflictConfig) -> Optional[Conflict]:
+    """A conflict between one earlier sentence ``osent`` (of message ``m``) and the cue, if any."""
+    if osent.rstrip().endswith("?"):
+        return None
+    ovals = sentence_values(osent, m.created_at)
+    shared = cue.anchors & anchors(osent, ovals)
+    if not shared or people(osent) != cue.who:
+        return None
+    diff = values_conflict(ovals, cue.values, cue.strong)
+    if diff:
+        conf = 0.4 + 0.1 * min(3, len(shared)) + (0.1 if cue.strong else 0.0)
+    elif cue.strong:
+        diff = term_swap(osent, cue.cue_clauses, shared)
+        if not diff:
+            return None
+        conf = 0.6
+    else:
+        return None
+    if sim is not None and sim >= config.vector_min_similarity:
+        conf += 0.1
+    conf = round(min(conf, 0.95), 2)
+    if conf < config.min_confidence:
+        return None
+    return Conflict(m.id, newer_id, "update", f"{'/'.join(sorted(shared))}: {diff[1]} -> {diff[2]}", conf)
 
 
 # Attributes with their own extraction rule; any other attribute comes from

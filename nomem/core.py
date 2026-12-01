@@ -326,28 +326,16 @@ class NoMem:
         scope = self._scope(scope)
         log: list[LogEntry] = []
         messages: list[dict] = []
-        budget = self.max_tokens
-        used = 0
 
-        # 1. Core memory — always included, even if it alone blows the budget
+        # 1. Core memory: always included, even if it alone blows the budget
         #    (we surface that rather than silently dropping the persona).
-        if self.core:
-            core_tokens = self.counter.count_message("system", self.core)
-            used += core_tokens
-            budget -= core_tokens
-            messages.append({"role": "system", "content": self.core})
-            if budget < 0:
-                log.append(LogEntry("budget_exhausted", "core",
-                    f"core memory ({core_tokens} tok) alone exceeds max_tokens ({self.max_tokens})",
-                    core_tokens, budget))
-            else:
-                log.append(LogEntry("core", "core", "included fixed core memory", core_tokens, budget))
+        used = self._add_core(messages, log)
+        budget = self.max_tokens - used
 
-        # 1b. State card — current facts, query-relevant first, from slots
+        # 1b. State card: current facts, query-relevant first, from slots
         #     the rules extracted and facts pinned with remember().
         if self.facts_ratio > 0 and budget > 0:
-            cap = int(budget * self.facts_ratio)
-            card, cost = self._state_card(query, cap, log)
+            card, cost = self._state_card(query, int(budget * self.facts_ratio), log)
             if card:
                 messages.append(card)
                 used += cost
@@ -359,36 +347,22 @@ class NoMem:
         budget -= s_cap
 
         # One read of the session's messages serves both the retrieval
-        # exclusion probe and the final window fill.
-        # Only the newest messages can ever fit, so never read more than the
-        # most the budget could hold (+1 to see the first one that doesn't).
-        # With a summary slice, also read a stretch before the window for
-        # the compactor to quote from.
+        # exclusion probe and the final window fill. Only the newest messages
+        # can ever fit, so never read more than the most the budget could
+        # hold (+1 to see the first one that doesn't). With a summary slice,
+        # also read a stretch before the window for the compactor to quote.
         read_limit = self._window_limit() + (self.summary_lookback if s_cap else 0)
-        recent = self.store.recent_messages(
-            self.user_id, self.session_id, limit=read_limit
-        )
+        recent = self.store.recent_messages(self.user_id, self.session_id, limit=read_limit)
 
-        # 2. Archival retrieval — pull older, relevant messages back into
+        # 2. Archival retrieval: pull older, relevant messages back into
         #    context, up to a reserved slice of the remaining budget.
-        retrieved: list[Message] = []
-        retrieved_ids: set[int] = set()
-        if query and self.retrieval_top_k > 0 and self.archival_ratio > 0 and budget > 0:
-            cap = int(budget * self.archival_ratio)
-            flex = max(cap, int(budget * self.archival_max_ratio))
-            if cap > 0:
-                retrieved, retrieved_ids, r_used, r_reserved = self._resolve_archival(
-                    query, recent, budget, cap, flex, log, scope
-                )
-                used += r_used
-                budget -= r_reserved
+        retrieved, retrieved_ids, r_used, r_reserved = self._archival(query, recent, budget, log, scope)
+        used += r_used
+        budget -= r_reserved
         if retrieved:
             messages.append(self._retrieved_block(retrieved))
-            for mid, note in self._conflict_notes(retrieved).items():
-                log.append(LogEntry("conflict", "archival",
-                    f"message #{mid} flagged:{note}", 0, None, mid))
 
-        # 3. Working memory — recent messages fill the remaining budget,
+        # 3. Working memory: recent messages fill the remaining budget,
         #    newest first, skipping anything retrieval already surfaced.
         kept = self._fill_working(recent, budget, retrieved_ids, log)
         if s_cap:
@@ -396,18 +370,14 @@ class NoMem:
             if summary:
                 messages.append(summary)
                 used += s_used
-        unread = self.message_count() - len(recent) if len(recent) == read_limit else 0
-        if unread > 0:
-            log.append(LogEntry("budget_exhausted", "working",
-                f"{unread} older message(s) not read: they cannot fit the budget", 0, None))
-        for m in kept:
-            used += m.tokens if m.tokens is not None else self.counter.count_message(m.role, m.content)
+        if len(recent) == read_limit:
+            self._log_unread(len(recent), log)
+        used += sum(self._tokens(m) for m in kept)
         messages.extend(m.as_dict() for m in kept)
 
-        text = self._render(messages)
         self._log = log
         return ContextResult(
-            text=text,
+            text=self._render(messages),
             messages=messages,
             tokens_used=used,
             max_tokens=self.max_tokens,
@@ -415,6 +385,50 @@ class NoMem:
         )
 
     # -- assembly helpers ------------------------------------------------
+
+    def _tokens(self, m: Message) -> int:
+        """A message's token cost (stored at write time; counted if missing)."""
+        return m.tokens if m.tokens is not None else self.counter.count_message(m.role, m.content)
+
+    def _add_core(self, messages: list[dict], log: list[LogEntry]) -> int:
+        """Append the fixed ``core`` prompt, if any; return its token cost."""
+        if not self.core:
+            return 0
+        core_tokens = self.counter.count_message("system", self.core)
+        left = self.max_tokens - core_tokens
+        messages.append({"role": "system", "content": self.core})
+        if left < 0:
+            log.append(LogEntry("budget_exhausted", "core",
+                f"core memory ({core_tokens} tok) alone exceeds max_tokens ({self.max_tokens})",
+                core_tokens, left))
+        else:
+            log.append(LogEntry("core", "core", "included fixed core memory", core_tokens, left))
+        return core_tokens
+
+    def _archival(self, query: Optional[str], recent: list[Message], budget: int,
+                  log: list[LogEntry], scope: str):
+        """Step 2 of :meth:`build_context`: retrieve within the archival slice.
+
+        Returns the retrieved messages, their ids, the tokens they cost and the
+        reservation to take off the window's budget (see :meth:`_resolve_archival`).
+        """
+        if not (query and self.retrieval_top_k > 0 and self.archival_ratio > 0 and budget > 0):
+            return [], set(), 0, 0
+        cap = int(budget * self.archival_ratio)
+        if cap <= 0:
+            return [], set(), 0, 0
+        flex = max(cap, int(budget * self.archival_max_ratio))
+        retrieved, ids, used, reserved = self._resolve_archival(query, recent, budget, cap, flex, log, scope)
+        for mid, note in (self._conflict_notes(retrieved) if retrieved else {}).items():
+            log.append(LogEntry("conflict", "archival", f"message #{mid} flagged:{note}", 0, None, mid))
+        return retrieved, ids, used, reserved
+
+    def _log_unread(self, n_read: int, log: list[LogEntry]) -> None:
+        """Note the older messages the capped read never loaded."""
+        unread = self.message_count() - n_read
+        if unread > 0:
+            log.append(LogEntry("budget_exhausted", "working",
+                f"{unread} older message(s) not read: they cannot fit the budget", 0, None))
 
     def _resolve_archival(
         self,
@@ -577,7 +591,7 @@ class NoMem:
         """
         ids: set[int] = set()
         for m in recent:
-            mt = m.tokens if m.tokens is not None else self.counter.count_message(m.role, m.content)
+            mt = self._tokens(m)
             if mt > budget:
                 break
             ids.add(m.id)
@@ -605,7 +619,7 @@ class NoMem:
         for m in recent:
             if m.id in skip_ids:
                 continue  # already surfaced by retrieval
-            mt = m.tokens if m.tokens is not None else self.counter.count_message(m.role, m.content)
+            mt = self._tokens(m)
             if dropped == 0 and mt <= budget:
                 kept.append(m)
                 budget -= mt
@@ -729,23 +743,19 @@ class NoMem:
         return {"ids": ids, "rows": rows, "msgs": self.store.get_messages(list(need)) if need else {}}
 
     def _conflict_notes(self, items: list[Message]) -> dict[int, str]:
+        """``[CONFLICT: ...]`` markers for the memories in ``items``, by message id.
+
+        Each marker names the change and quotes the other side with its date
+        (or points at it when it is in the same list), strongest link first,
+        at most ``show_per_memory`` per memory.
+        """
         cc = self.conflict_config
         if not cc.enabled or cc.show_per_memory <= 0:
             return {}
         ids = {m.id for m in items}
-        cache = getattr(self, "_conflict_cache", None)
-        if cache is not None and ids <= cache["ids"]:
-            rows = [r for r in cache["rows"] if r["older_id"] in ids or r["newer_id"] in ids]
-        else:
-            rows = [r for r in self.store.conflicts(self.user_id, list(ids))
-                    if r["confidence"] >= cc.show_min_confidence]
+        rows, others = self._conflict_rows(ids)
         if not rows:
             return {}
-        need = [i for r in rows for i in (r["older_id"], r["newer_id"]) if i not in ids]
-        if cache is not None and all(i in cache["msgs"] for i in need):
-            others = {i: cache["msgs"][i] for i in need}
-        else:
-            others = self.store.get_messages(need)
         by_id = {m.id: m for m in items} | others
         notes: dict[int, list[str]] = {}
         for r in sorted(rows, key=lambda r: -r["confidence"]):
@@ -753,13 +763,37 @@ class NoMem:
             if o is None or n is None:
                 continue
             for me, other, newer in ((o, n, False), (n, o, True)):
-                if me.id not in ids or len(notes.get(me.id, [])) >= cc.show_per_memory:
-                    continue
-                verb = f"updates {_date(other.created_at)}" if newer else f"changed on {_date(other.created_at)}"
-                quote = (f"see the {_date(other.created_at)} memory in this list"
-                         if other.id in ids else f'{other.role} said "{snippet(other.content, cc.quote_chars)}"')
-                notes.setdefault(me.id, []).append(f"{verb} ({r['detail']}); {quote}")
+                if me.id in ids and len(notes.get(me.id, [])) < cc.show_per_memory:
+                    notes.setdefault(me.id, []).append(self._conflict_note(r, other, ids, newer))
         return {mid: " [CONFLICT: " + " | ".join(parts) + "]" for mid, parts in notes.items()}
+
+    def _conflict_rows(self, ids: set[int]) -> tuple[list[dict], dict[int, Message]]:
+        """Shown conflict links touching ``ids``, and the other sides' messages.
+
+        Served from the cache :meth:`_retrieve` fills when it covers ``ids``,
+        so rendering the block once per candidate doesn't re-query the store.
+        """
+        cc = self.conflict_config
+        cache = getattr(self, "_conflict_cache", None)
+        if cache is not None and ids <= cache["ids"]:
+            rows = [r for r in cache["rows"] if r["older_id"] in ids or r["newer_id"] in ids]
+        else:
+            rows = [r for r in self.store.conflicts(self.user_id, list(ids))
+                    if r["confidence"] >= cc.show_min_confidence]
+        if not rows:
+            return [], {}
+        need = [i for r in rows for i in (r["older_id"], r["newer_id"]) if i not in ids]
+        if cache is not None and all(i in cache["msgs"] for i in need):
+            return rows, {i: cache["msgs"][i] for i in need}
+        return rows, self.store.get_messages(need)
+
+    def _conflict_note(self, row: dict, other: Message, ids: set[int], newer: bool) -> str:
+        """One marker entry, e.g. ``updates 3 May 2023 (flight: 09:00 -> 11:00); user said "..."``."""
+        when = _date(other.created_at)
+        verb = f"updates {when}" if newer else f"changed on {when}"
+        quote = (f"see the {when} memory in this list" if other.id in ids
+                 else f'{other.role} said "{snippet(other.content, self.conflict_config.quote_chars)}"')
+        return f"{verb} ({row['detail']}); {quote}"
 
     @staticmethod
     def _render(messages: list[dict]) -> str:
