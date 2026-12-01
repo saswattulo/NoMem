@@ -85,6 +85,11 @@ class NoMem:
             recall what was said in earlier ones. The recent window is always
             this session's. :meth:`search`, :meth:`search_hits` and
             :meth:`build_context` take ``scope=`` to override it per call.
+        resolve_dates: Write the date a relative time expression refers to
+            next to it in retrieved memories: "yesterday" said on 8 May 2023
+            is shown as "yesterday (7 May 2023)" (rules in
+            :mod:`nomem.temporal`, no model). The stored text is untouched.
+            Default ``True``.
     """
 
     def __init__(
@@ -107,6 +112,7 @@ class NoMem:
         compactor: Optional[Compactor] = None,
         conflicts: Optional[ConflictConfig] = None,
         scope: str = "session",
+        resolve_dates: bool = True,
     ):
         if max_tokens < 1:
             raise ValueError(f"max_tokens must be >= 1, got {max_tokens}")
@@ -140,6 +146,7 @@ class NoMem:
         self.compactor = compactor if compactor is not None else ExtractiveCompactor()
         self.embedder = embedder
         self.conflict_config = conflicts or ConflictConfig()
+        self.resolve_dates = resolve_dates
         self.retriever = Retriever(self.store, user_id, session_id, retrieval, embedder)
 
     # -- writing ---------------------------------------------------------
@@ -445,6 +452,8 @@ class NoMem:
         hits = self.search_hits(query, self.retrieval_top_k, scope=scope)
         self._why = {h.message.id: ", ".join(h.reasons) for h in hits}
         candidates = [h.message for h in hits]
+        # Only turns that name a time can gain a date label; skip the rest.
+        self._timed = self.store.timed_ids([m.id for m in candidates]) if self.annotate else None
 
         # Turns the window shows when only the fixed slice is reserved.
         # Stretching for one of those would just move it out of the window.
@@ -678,10 +687,17 @@ class NoMem:
         """
         notes = self._conflict_notes(items) if items else {}
         lines = ["Relevant earlier context:"] + [
-            f"- [{_date(m.created_at)}{self._where(m)}] {m.role}: {m.content}{notes.get(m.id, '')}"
+            f"- [{_date(m.created_at)}{self._where(m)}] {m.role}: {self._shown(m)}{notes.get(m.id, '')}"
             for m in items
         ]
         return {"role": "system", "content": "\n".join(lines)}
+
+    def _shown(self, m: Message) -> str:
+        """A retrieved memory's text as the agent sees it (dates resolved)."""
+        if not self.resolve_dates:
+            return m.content
+        timed = getattr(self, "_timed", None)
+        return m.content if timed is not None and m.id not in timed else m.dated_content
 
     def _where(self, m: Message) -> str:
         """``", other session"`` for a memory said outside this session."""

@@ -245,7 +245,7 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
                     if "nomem-search" in systems:
                         t0 = time.perf_counter()
                         hits = mem.search(qa["question"], SEARCH_POOL)
-                        text, used = _pack([(h.created_at, h.content) for h in hits], budget, counter)
+                        text, used = _pack([(h.created_at, h.dated_content) for h in hits], budget, counter)
                         out.append(rec("nomem-search", ci, qi, qa, text, used,
                                        time.perf_counter() - t0))
                 mem.close()

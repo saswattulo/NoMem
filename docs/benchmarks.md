@@ -9,12 +9,13 @@ context and judge the answer. The step-by-step history is in
 ## Answer accuracy
 
 gpt-4o-mini answers and judges, 1,000-token context, one run (2026-11-29;
-`build_context()` re-measured 2026-11-30).
+`build_context()` re-measured 2026-11-30; LoCoMo NoMem rows re-measured
+2026-12-01 with dates resolved).
 
 | | LoCoMo J (1,540 q) | LongMemEval (500 q) |
 | --- | --- | --- |
-| NoMem search, packed | **72.1** | **76.0** |
-| NoMem `build_context()` | 70.7 | 74.2 |
+| NoMem search, packed | **73.3** | **76.0** |
+| NoMem `build_context()` | 72.0 | 74.2 |
 | Mem0 OSS (`infer=True`, real LLM extraction), packed | 69.4 | not run |
 | Mem0 OSS (`infer=False`, raw turns, no LLM), packed | 60.9 | 70.4 |
 | No memory | 3.3 | 9.2 |
@@ -23,8 +24,9 @@ gpt-4o-mini answers and judges, 1,000-token context, one run (2026-11-29;
 `add` (2 turns per call, as Mem0's own LoCoMo evaluation does; each turn's
 date is given as Mem0's observation date). Measured 2026-11-30: 3,011
 extraction calls, 6,364 facts, $2.34. Real Mem0 beats NoMem on temporal
-questions (75.4 vs 68.5) and open-domain (49.0 vs 41.7); NoMem leads on
-single-hop (81.6 vs 73.8) and multi-hop (58.2 vs 56.4). LongMemEval with
+questions (75.4 vs 74.8) and open-domain (49.0 vs 45.8); NoMem leads on
+single-hop (80.7 vs 73.8) and multi-hop (58.5 vs 56.4). Before NoMem resolved
+relative dates with rules (2026-12-01), the temporal gap was 75.4 vs 68.5. LongMemEval with
 `infer=True` would cost about $210 (one LLM call per turn over 247k turns),
 so that column still compares against `infer=False` only.
 

@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from . import annotate as A
+from . import temporal as T
 from .models import Message
 
 
@@ -71,6 +72,12 @@ class RetrievalConfig:
     # the reply next to a matching user turn is lifted as its neighbour even
     # under ``context_same_role``. 1.0 turns this off.
     assistant_cue_boost: float = 1.6
+    # A question that asks for a time ("When did ...", "What year ...") is
+    # usually answered by a turn that names one ("yesterday", "last May",
+    # "in 2019"; see ``nomem.temporal``). For such a question, turns with a
+    # time expression have their scores multiplied by ``when_time_boost``.
+    # 1.0 turns this off.
+    when_time_boost: float = 2.0
     entity_max_df: float = 0.02    # ignore entities in more than this share of messages
     max_query_terms: int = 64      # longest distinct query words sent to the keyword index
 
@@ -86,6 +93,8 @@ class RetrievalConfig:
             raise ValueError(f"ranker weights must be numbers >= 0, got {bad}")
         if self.length_penalty < 0 or self.length_pivot < 1:
             raise ValueError("length_penalty must be >= 0 and length_pivot >= 1")
+        if not self.when_time_boost > 0:
+            raise ValueError(f"when_time_boost must be > 0, got {self.when_time_boost}")
         if not self.assistant_cue_boost > 0:
             raise ValueError(f"assistant_cue_boost must be > 0, got {self.assistant_cue_boost}")
 
@@ -94,6 +103,7 @@ class RetrievalConfig:
         """NoMem 0.2 retrieval: RRF over ranks, no length penalty or assistant cue, any-role neighbours."""
         base = dict(
             fusion="rrf", length_penalty=0.0, context_same_role=False, assistant_cue_boost=1.0,
+            when_time_boost=1.0,
             weights={"keyword": 1.0, "entity": 0.5, "time": 0.5, "vector": 0.15, "context": 0.2, "slot": 0.5},
         )
         return cls(**(base | overrides))
@@ -180,6 +190,7 @@ class Retriever:
         # share of that hit's score (never a rank of its own, so a neighbour
         # with no evidence of its own can't outrank the hit that found it).
         cue = c.assistant_cue_boost != 1.0 and A.asks_about_assistant(query)
+        when = c.when_time_boost != 1.0 and T.asks_when(query)
         cw = c.weights.get("context", 0)
         if cw and c.context_span > 0:
             seeds = fused[: c.context_seeds]
@@ -203,6 +214,7 @@ class Retriever:
         ids = [i for i, _ in fused]
         msgs = self.store.get_messages(ids)
         ann = self.store.annotations(ids)
+        timed = self.store.timed_ids(ids) if when else set()
         reasons: dict[int, list[str]] = {}
         for name, lst in lists.items():
             for rank, i in enumerate(lst):
@@ -221,6 +233,8 @@ class Retriever:
                     score *= (c.length_pivot / n) ** c.length_penalty
             if cue and msgs[i].role == "assistant":
                 score *= c.assistant_cue_boost
+            if when and i in timed:
+                score *= c.when_time_boost
             if c.recency_half_life_days:
                 age_days = max(0.0, (now - msgs[i].created_at) / 86400)
                 score *= 0.5 + 0.5 * math.exp(-math.log(2) * age_days / c.recency_half_life_days)

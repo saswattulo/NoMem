@@ -319,6 +319,14 @@ class SQLiteStore:
             out.update(int(r["id"]) for r in self.conn.execute(q, (user_id, *sp, *chunk)))
         return out
 
+    def timed_ids(self, ids) -> set[int]:
+        """The subset of ``ids`` whose text names a time (rows in ``times``)."""
+        out: set[int] = set()
+        for chunk in _chunks(list(dict.fromkeys(ids))):
+            q = f"SELECT DISTINCT message_id FROM times WHERE message_id IN ({','.join('?' * len(chunk))})"
+            out.update(int(r["message_id"]) for r in self.conn.execute(q, chunk))
+        return out
+
     def get_messages(self, ids: list[int]) -> dict[int, Message]:
         out: dict[int, Message] = {}
         for chunk in _chunks(ids):
