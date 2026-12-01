@@ -128,3 +128,57 @@ def test_pure_python_fallback_without_numpy(monkeypatch):
     mem.add("user", "The train was late again")
     assert emb.similar(mem.store, "default", "default", "beekeeping bees roof", 1)[0][0] == a.id
     assert emb.vector_index(mem.store, "default", "default") is None
+
+
+def test_session_keyword_search_uses_the_id_range_and_matches_the_filter():
+    from nomem import SQLiteStore
+
+    st = SQLiteStore()
+    assert st.fts_rowid_is_id
+    words = "coffee garden river train market dinner".split()
+    for i in range(600):
+        st.add_message("u", f"s{i % 7}", "user", f"{words[i % 6]} {words[(i * 5) % 6]} {i}", commit=False)
+        st.add_message("v", f"s{i % 7}", "user", f"{words[i % 6]} other user {i}", commit=False)
+    st.commit()
+    st.delete_messages("u", [5, 9, 40])
+    fast = [st.fts_scored("u", f"s{j}", "coffee river", 50) for j in range(7)]
+    st.fts_rowid_is_id = False  # the filter-only path older stores use
+    slow = [st.fts_scored("u", f"s{j}", "coffee river", 50) for j in range(7)]
+    assert fast == slow and all(fast)
+    assert st.fts_scored("u", "nope", "coffee", 5) == []
+    assert not {5, 9, 40} & {i for lst in fast for i, _ in lst}
+
+
+def test_legacy_store_keeps_the_filter_path(tmp_path):
+    from nomem import SQLiteStore
+
+    db = str(tmp_path / "old.db")
+    st = SQLiteStore(db)
+    st.conn.execute("DELETE FROM nomem_meta")  # as written before v0.4
+    st.fts_rowid_is_id = False
+    st.add_message("u", "s", "user", "first coffee")
+    st.close()
+    again = SQLiteStore(db)
+    assert not again.fts_rowid_is_id
+    again.add_message("u", "s", "user", "second coffee")
+    assert len(again.fts_scored("u", "s", "coffee", 5)) == 2
+
+
+def test_user_wide_keyword_search_same_with_or_without_the_shortcut():
+    from nomem import SQLiteStore
+
+    st = SQLiteStore()
+    words = "coffee garden river train market dinner".split()
+    for i in range(900):
+        user = "big" if i % 10 else "small"
+        st.add_message(user, f"s{i % 5}", "user", f"{words[i % 6]} {words[(i * 5) % 6]} {i}", commit=False)
+    st.commit()
+    for user in ("big", "small"):
+        for k in (5, 50):
+            fast = st.fts_scored(user, None, "coffee river", k)
+            slow = [(int(r["id"]), -float(r["s"])) for r in st.conn.execute(
+                "SELECT f.message_id AS id, bm25(messages_fts) AS s FROM messages_fts f "
+                "WHERE messages_fts MATCH ? AND f.user_id = ? ORDER BY s LIMIT ?",
+                ('"coffee" OR "river"', user, k))]
+            assert sorted(s for _, s in fast) == sorted(s for _, s in slow)
+            assert len(fast) == len(slow) == k

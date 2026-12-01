@@ -19,6 +19,7 @@ from __future__ import annotations
 import math
 import warnings
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Optional
 
 from . import annotate as A
@@ -279,6 +280,12 @@ SLOT_SYNONYMS = {
 }
 
 
+@lru_cache(maxsize=8192)
+def _value_terms(value: str) -> frozenset:
+    """Content terms of a slot value (cached: every query checks every slot)."""
+    return frozenset(A.content_terms(value))
+
+
 def slot_matches(store, user_id: str, query: str, include_history: bool = True) -> list[dict]:
     """Slot rows a query asks about: by attribute name/synonym or by value.
 
@@ -300,7 +307,7 @@ def slot_matches(store, user_id: str, query: str, include_history: bool = True) 
     for r in rows:
         attr = r["attribute"]
         names = SLOT_SYNONYMS.get(attr, set()) | set(attr.split("_"))
-        value_terms = set(A.content_terms(r["value"]))
+        value_terms = _value_terms(r["value"])
         if (names & terms) or (value_terms and value_terms <= terms):
             out.append(r)
     out.sort(key=lambda r: (r["valid_to"] is not None, -(r["valid_from"] or 0)))

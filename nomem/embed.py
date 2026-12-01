@@ -121,17 +121,27 @@ class Embedder(ABC):
         entry = self._cache().get(key)
         if entry is not None and (entry["index"] is None or entry["index"].dim == dim):
             return entry
-        by_dim: dict[int, tuple[list, list]] = {}
-        for mid, blob in store.vectors(user_id, session_id):
-            ids, blobs = by_dim.setdefault(len(blob) // 4, ([], []))
+        # Stream rows into the index in batches, so loading never holds more
+        # than the matrix plus one batch (not a list of every blob as well).
+        index = VectorIndex(dim, self.index_config)
+        if hasattr(store, "count_vectors"):
+            index.reserve(store.count_vectors(user_id, session_id))
+        rows = (store.iter_vectors(user_id, session_id) if hasattr(store, "iter_vectors")
+                else store.vectors(user_id, session_id))
+        ids, blobs, skipped = [], [], 0
+        for mid, blob in rows:
+            if len(blob) != 4 * dim:
+                skipped += 1
+                continue
             ids.append(mid)
             blobs.append(blob)
-        index = None
-        if dim in by_dim:
-            ids, blobs = by_dim[dim]
-            index = VectorIndex(dim, self.index_config)
+            if len(ids) >= 8192:
+                index.add(ids, _np.frombuffer(b"".join(blobs), dtype=_np.float32).reshape(len(ids), dim))
+                ids, blobs = [], []
+        if ids:
             index.add(ids, _np.frombuffer(b"".join(blobs), dtype=_np.float32).reshape(len(ids), dim))
-        skipped = sum(len(v[0]) for d, v in by_dim.items() if d != dim)
+        if index.n == 0:
+            index = None
         if skipped:
             # Vectors from another embedder (a different size) can't be
             # compared with this one's; search the ones that can be.

@@ -204,6 +204,18 @@ class SQLiteStore:
             # SQLite build without FTS5 — archival keyword search is disabled,
             # everything else still works.
             self.fts_enabled = False
+        self.conn.execute("CREATE TABLE IF NOT EXISTS nomem_meta (key TEXT PRIMARY KEY, value TEXT)")
+        # Stores created from v0.4 on give each FTS row the message's id as its
+        # rowid, so a session's keyword search can seek to that session's id
+        # range instead of matching the whole store and filtering afterwards.
+        # Older stores keep the filter-only path.
+        self.fts_rowid_is_id = False
+        if self.fts_enabled:
+            row = self.conn.execute("SELECT value FROM nomem_meta WHERE key = 'fts_rowid'").fetchone()
+            if row is None and self.conn.execute("SELECT 1 FROM messages_fts LIMIT 1").fetchone() is None:
+                self.conn.execute("INSERT INTO nomem_meta (key, value) VALUES ('fts_rowid', 'message_id')")
+                row = ("message_id",)
+            self.fts_rowid_is_id = row is not None and row[0] == "message_id"
         self.conn.commit()
 
     # -- messages (working / archival) -----------------------------------
@@ -228,8 +240,8 @@ class SQLiteStore:
         msg_id = cur.lastrowid
         if self.fts_enabled:
             self.conn.execute(
-                "INSERT INTO messages_fts (content, message_id, user_id, session_id) VALUES (?, ?, ?, ?)",
-                (content, msg_id, user_id, session_id),
+                "INSERT INTO messages_fts (rowid, content, message_id, user_id, session_id) VALUES (?, ?, ?, ?, ?)",
+                (msg_id if self.fts_rowid_is_id else None, content, msg_id, user_id, session_id),
             )
         if commit:
             self.conn.commit()
@@ -283,11 +295,15 @@ class SQLiteStore:
         match = _fts_query(query)
         if match is None:
             return []
+        rng = self._fts_range(user_id, session_id)
+        if rng is None:
+            return []
+        rs, rp = rng
         rows = self.conn.execute(
             "SELECT f.message_id AS id FROM messages_fts f "
-            "WHERE messages_fts MATCH ? AND f.user_id = ? AND f.session_id = ? "
+            f"WHERE messages_fts MATCH ?{rs} AND f.user_id = ? AND f.session_id = ? "
             "ORDER BY bm25(messages_fts) LIMIT ?",
-            (match, user_id, session_id, k),
+            (match, *rp, user_id, session_id, k),
         )
         return [int(r["id"]) for r in rows]
 
@@ -300,23 +316,76 @@ class SQLiteStore:
         match = _fts_query(query, max_terms)
         if match is None:
             return []
+        if session_id is None:
+            top = self._fts_user_first(user_id, match, k)
+            if top is not None:
+                return top
         sc, sp = _sess("f.session_id", session_id)
+        rng = self._fts_range(user_id, session_id)
+        if rng is None:
+            return []
+        rs, rp = rng
         rows = self.conn.execute(
             "SELECT f.message_id AS id, bm25(messages_fts) AS s FROM messages_fts f "
-            f"WHERE messages_fts MATCH ? AND f.user_id = ?{sc} "
+            f"WHERE messages_fts MATCH ?{rs} AND f.user_id = ?{sc} "
             "ORDER BY s LIMIT ?",
-            (match, user_id, *sp, k),
+            (match, *rp, user_id, *sp, k),
         )
         return [(int(r["id"]), -float(r["s"])) for r in rows]
+
+    def _fts_user_first(self, user_id: str, match: str, k: int, widen: int = 4) -> Optional[list]:
+        """User-wide BM25 top-``k`` without a per-row user filter, when that is exact.
+
+        Filtering on the FTS table's ``user_id`` column makes SQLite read every
+        matching row's stored record; at 100k messages that triples the cost
+        of a query. Instead take the store-wide top ``widen * k``, keep this
+        user's rows (a primary-key lookup), and return them if there are at
+        least ``k`` (or the match had no more rows): the store-wide order
+        restricted to one user *is* that user's order, so the result is the
+        same. Otherwise (a user with a small share of a shared store) return
+        ``None`` and the caller runs the filtered query.
+        """
+        want = max(widen * k, 200)
+        rows = self.conn.execute(
+            "SELECT f.message_id AS id, bm25(messages_fts) AS s FROM messages_fts f "
+            "WHERE messages_fts MATCH ? ORDER BY s LIMIT ?", (match, want)).fetchall()
+        mine: set[int] = set()
+        for chunk in _chunks([int(r["id"]) for r in rows]):
+            # Primary-key lookups; "+user_id" keeps SQLite off the user index,
+            # which would walk every message of the user.
+            q = f"SELECT id FROM messages WHERE id IN ({','.join('?' * len(chunk))}) AND +user_id = ?"
+            mine.update(int(r[0]) for r in self.conn.execute(q, (*chunk, user_id)))
+        out = [(int(r["id"]), -float(r["s"])) for r in rows if int(r["id"]) in mine]
+        if len(out) >= k or len(rows) < want:
+            return out[:k]
+        return None
+
+    def _fts_range(self, user_id: str, session_id: Optional[str]) -> Optional[tuple[str, tuple]]:
+        """SQL narrowing an FTS match to one session's rowid range; ``None`` = no messages.
+
+        BM25 statistics stay store-wide either way, so scores are unchanged;
+        the range only lets FTS5 skip other sessions' rows instead of scoring
+        them and filtering afterwards (the write path's conflict lookup runs
+        this once per update cue, so it would otherwise grow with the store).
+        """
+        if session_id is None or not self.fts_rowid_is_id:
+            return "", ()
+        lo, hi = self.conn.execute(
+            "SELECT MIN(id), MAX(id) FROM messages WHERE user_id = ? AND session_id = ?",
+            (user_id, session_id)).fetchone()
+        if lo is None:
+            return None
+        return " AND f.rowid BETWEEN ? AND ?", (lo, hi)
 
     def in_session(self, user_id: str, session_id: Optional[str], ids) -> set[int]:
         """The subset of ``ids`` that are messages of this user's session (any session if ``None``)."""
         out: set[int] = set()
-        sc, sp = _sess("session_id", session_id)
+        sc, sp = _sess("+session_id", session_id)
         for chunk in _chunks(list(dict.fromkeys(ids))):
-            q = (f"SELECT id FROM messages WHERE user_id = ?{sc} "
-                 f"AND id IN ({','.join('?' * len(chunk))})")
-            out.update(int(r["id"]) for r in self.conn.execute(q, (user_id, *sp, *chunk)))
+            # Primary-key lookups ("+" keeps SQLite off the user index).
+            q = (f"SELECT id FROM messages WHERE id IN ({','.join('?' * len(chunk))}) "
+                 f"AND +user_id = ?{sc}")
+            out.update(int(r["id"]) for r in self.conn.execute(q, (*chunk, user_id, *sp)))
         return out
 
     def timed_ids(self, ids) -> set[int]:
@@ -386,10 +455,12 @@ class SQLiteStore:
             "SELECT e.message_id AS id, SUM(1.0 / df.n) AS score FROM entities e "
             f"JOIN (SELECT entity, COUNT(*) AS n FROM entities WHERE user_id = ?{sc} "
             f"AND entity IN ({','.join('?' * len(ents))}) GROUP BY entity{having}) df ON df.entity = e.entity "
-            f"WHERE e.user_id = ?{esc} "
+            f"WHERE e.user_id = ?{esc} AND e.entity IN ({','.join('?' * len(ents))}) "
             "GROUP BY e.message_id ORDER BY score DESC, e.message_id DESC LIMIT ?"
         )
-        rows = self.conn.execute(q, (user_id, *sp, *ents, user_id, *esp, k))
+        # The repeated entity list lets SQLite seek the (user, entity) index
+        # rather than scan every entity row of the user (879k at 100k messages).
+        rows = self.conn.execute(q, (user_id, *sp, *ents, user_id, *esp, *ents, k))
         return [int(r["id"]) for r in rows]
 
     def time_ranked(self, user_id: str, session_id: Optional[str], ranges: list[tuple[float, float]], k: int) -> list[int]:
@@ -445,6 +516,19 @@ class SQLiteStore:
             (user_id, *sp),
         )
         return [(int(r[0]), r[1]) for r in rows]
+
+    def iter_vectors(self, user_id: str, session_id: Optional[str]):
+        """Like :meth:`vectors`, streamed (no list of every blob in memory)."""
+        sc, sp = _sess("session_id", session_id)
+        for r in self.conn.execute(
+                f"SELECT message_id, vec FROM vectors WHERE user_id = ?{sc} ORDER BY message_id",
+                (user_id, *sp)):
+            yield int(r[0]), r[1]
+
+    def count_vectors(self, user_id: str, session_id: Optional[str]) -> int:
+        sc, sp = _sess("session_id", session_id)
+        return int(self.conn.execute(
+            f"SELECT COUNT(*) FROM vectors WHERE user_id = ?{sc}", (user_id, *sp)).fetchone()[0])
 
     # -- slots (structured facts with validity windows) --------------------
 
@@ -575,7 +659,10 @@ class SQLiteStore:
             args = (user_id, *chunk)
             cur = self.conn.execute(f"DELETE FROM messages WHERE user_id = ? AND id IN ({ph})", args)
             gone += cur.rowcount
-            if self.fts_enabled:
+            if self.fts_enabled and self.fts_rowid_is_id:
+                self.conn.execute(
+                    f"DELETE FROM messages_fts WHERE rowid IN ({ph}) AND user_id = ?", (*chunk, user_id))
+            elif self.fts_enabled:
                 self.conn.execute(
                     f"DELETE FROM messages_fts WHERE user_id = ? AND message_id IN ({ph})", args)
             for table in ("annotations", "entities", "times", "vectors", "frames"):

@@ -93,11 +93,18 @@ class VectorIndex:
 
     # -- writing ----------------------------------------------------------
 
+    def reserve(self, total: int) -> None:
+        """Pre-size for ``total`` vectors (avoids grow-and-copy while loading)."""
+        if total > len(self._mat):
+            self._resize(total)
+
     def _reserve(self, extra: int) -> None:
         need = self.n + extra
         if need <= len(self._mat):
             return
-        cap = max(need, int(len(self._mat) * 1.5) + 1024)
+        self._resize(max(need, int(len(self._mat) * 1.5) + 1024))
+
+    def _resize(self, cap: int) -> None:
         mat = np.empty((cap, self.dim), dtype=np.float32)
         mat[: self.n] = self._mat[: self.n]
         ids = np.empty(cap, dtype=np.int64)

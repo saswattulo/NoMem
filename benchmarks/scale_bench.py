@@ -50,11 +50,11 @@ def _ts(s: str) -> float:
     return datetime.strptime(s.split(" (")[0] + " " + s.split(") ")[-1], "%Y/%m/%d %H:%M").timestamp()
 
 
-def _rss_mb() -> float:
+def _rss_mb(key: str = "VmRSS:") -> float:
     try:
         with open("/proc/self/status") as f:
             for line in f:
-                if line.startswith("VmRSS:"):
+                if line.startswith(key):
                     return int(line.split()[1]) / 1024
     except OSError:
         pass
@@ -62,6 +62,11 @@ def _rss_mb() -> float:
 
 
 def _peak_mb() -> float:
+    # VmHWM, not ru_maxrss: on Linux ru_maxrss survives fork+exec, so a
+    # query process would report its parent's peak (the parsed dataset).
+    hwm = _rss_mb("VmHWM:")
+    if hwm == hwm:
+        return hwm
     r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return r / (1024 * 1024) if sys.platform == "darwin" else r / 1024
 
