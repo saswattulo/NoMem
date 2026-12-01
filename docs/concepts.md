@@ -18,11 +18,13 @@ full rationale is in [Design and research](research.md).
 | --- | --- | --- | --- |
 | **Core** | Fixed persona or rules, plus a *Known facts* card | `slots` and `facts` tables | `user_id` |
 | **Working** | Recent conversation, as a contiguous window | `messages` | `user_id` + `session_id` |
-| **Archival** | Every message ever stored, retrieved on demand | `messages`, FTS5, annotations, optional vectors | `user_id` + `session_id` |
+| **Archival** | Every message ever stored, retrieved on demand | `messages`, FTS5, annotations, optional vectors | `user_id` + `session_id`, or every session of the user with `scope="user"` |
 
 Everything lives in one SQLite file (or `:memory:`). Facts are scoped to the
 user, so a fact learned in one session shows up in the next; messages are
-scoped to the session.
+scoped to the session. With `scope="user"`, archival search reads every
+session of the user, so a new chat can recall what was said in earlier ones
+(see [Cross-session recall](#cross-session-recall)).
 
 ## Write path
 
@@ -110,6 +112,42 @@ An importance prior and a long-turn penalty re-order the fused list, near-duplic
 and `search_hits()` tells you which rankers found each result
 (`matched by keyword#1, entity#1, slot#1`). See
 [Retrieval and vectors](retrieval.md).
+
+## Cross-session recall
+
+By default a `NoMem` searches its own `session_id`. Pass `scope="user"` (to
+`NoMem`, `MemoryService`, `MemoryToolkit` or `nomem serve`/`nomem mcp
+--scope user`), or `scope=` per call to `search()` and `build_context()`, and
+archival search reads every session of the same `user_id`:
+
+```python
+store = SQLiteStore("app.db")
+monday = NoMem(user_id="alice", session_id="mon", db=store)
+monday.add_user("Our flight to Lisbon leaves from gate 42.")
+
+friday = NoMem(user_id="alice", session_id="fri", db=store, scope="user")
+friday.build_context("which gate is the Lisbon flight?").text
+# Relevant earlier context:
+# - [3 March 2026, other session] user: Our flight to Lisbon leaves from gate 42.
+```
+
+What changes and what does not:
+
+- Every ranker (keyword, entity, time, slot, vector) reads the whole user;
+  it never reads another user.
+- The recent window is still this session's conversation only.
+- A memory from another session is marked `other session` next to its date,
+  and `Message.session_id` (`session_id` in the HTTP/MCP JSON) says where it
+  was said.
+- Neighbouring-turn context never crosses a session boundary: the turn after
+  a hit is taken from the hit's own session.
+- `forget()` deletes by id across the user's sessions; `forget_session()`
+  still clears one session.
+
+Splitting LoCoMo and LongMemEval histories into one NoMem session per
+source session and asking from a new, empty session with `scope="user"`
+recalls as well as keeping everything in one session (see
+[Benchmarks](benchmarks.md#cross-session-recall)).
 
 ## Transparency
 

@@ -116,7 +116,17 @@ class Hit:
     reasons: list[str]
 
 
+_OWN = object()  # "this retriever's own session" (``None`` means every session)
+
+
 class Retriever:
+    """Hybrid search over one user's messages.
+
+    Searches ``session_id`` by default; each call can pass ``session=None`` to
+    search every session of the user (cross-session recall), or another
+    session id. Context neighbours always stay inside the hit's own session.
+    """
+
     def __init__(self, store, user_id: str, session_id: str,
                  config: Optional[RetrievalConfig] = None, embedder=None):
         self.store = store
@@ -126,12 +136,14 @@ class Retriever:
         self.embedder = embedder
 
     # ------------------------------------------------------------------
-    def rank_lists(self, query: str, now: float) -> dict[str, list[int]]:
-        return {name: [i for i, _ in lst] for name, lst in self.scored_lists(query, now).items()}
+    def rank_lists(self, query: str, now: float, session=_OWN) -> dict[str, list[int]]:
+        return {name: [i for i, _ in lst] for name, lst in self.scored_lists(query, now, session).items()}
 
-    def scored_lists(self, query: str, now: float) -> dict[str, list[tuple[int, Optional[float]]]]:
+    def scored_lists(self, query: str, now: float,
+                     session=_OWN) -> dict[str, list[tuple[int, Optional[float]]]]:
         """Each ranker's candidates, best first, with its raw score (None = rank only)."""
-        c, s, u, sid = self.config, self.store, self.user_id, self.session_id
+        sid = self.session_id if session is _OWN else session
+        c, s, u = self.config, self.store, self.user_id
         lists: dict[str, list] = {}
         w = c.weights
         if w.get("keyword"):
@@ -149,8 +161,8 @@ class Retriever:
             sl = slot_matches(s, u, query)
             src = [r["source_message_id"] for r in sl if r["source_message_id"]]
             if src:
-                # Slots are per user, but search is per session: only point
-                # at source messages that belong to this session.
+                # Slots are per user; a session-scoped search only points
+                # at source messages that belong to that session.
                 ok = s.in_session(u, sid, src)
                 lists["slot"] = [(i, None) for i in dict.fromkeys(src) if i in ok][: c.pool]
         if w.get("vector") and self.embedder is not None:
@@ -160,11 +172,12 @@ class Retriever:
                 warnings.warn(f"vector ranker skipped, embedder failed: {e!r}", RuntimeWarning, stacklevel=3)
         return {name: lst for name, lst in lists.items() if lst}
 
-    def search(self, query: str, k: int, now: float) -> list[Hit]:
+    def search(self, query: str, k: int, now: float, session=_OWN) -> list[Hit]:
         if k <= 0 or not query or not query.strip():
             return []
         c = self.config
-        scored = self.scored_lists(query, now)
+        sid = self.session_id if session is _OWN else session
+        scored = self.scored_lists(query, now, sid)
         lists = {name: [i for i, _ in lst] for name, lst in scored.items()}
         if c.fusion == "rrf":
             fused = _fuse(lists, c.weights, c.rrf_k, scores=True)
@@ -181,7 +194,7 @@ class Retriever:
         cw = c.weights.get("context", 0)
         if cw and c.context_span > 0:
             seeds = fused[: c.context_seeds]
-            nb = self.store.neighbors(self.user_id, self.session_id, [i for i, _ in seeds], c.context_span)
+            nb = self.store.neighbors(self.user_id, sid, [i for i, _ in seeds], c.context_span)
             acc = dict(fused)
             ctx: list[int] = []
             roles = {}

@@ -16,6 +16,23 @@
   `build_context` 35.5% -> 59.8%, packed search 36.1% -> 60.4%; other
   categories unchanged. Temporal evidence R@5 65.0 -> 70.7 (keyword) and
   66.2 -> 72.3 (Model2Vec).
+- **Cross-session recall:** `NoMem(scope="user")` (or `scope="user"` per
+  call on `search()`, `search_hits()` and `build_context()`) searches every
+  session of the user, not only the current one; the recent window stays the
+  current session's. Memories from another session are marked
+  `other session`, `Message.session_id` says where each was said, and
+  neighbouring-turn context never crosses a session boundary. The default
+  stays `scope="session"`, so existing code behaves as before.
+  `MemoryService`, `MemoryToolkit` and every adapter take `scope=`; the HTTP
+  API takes `"scope"` on `/v1/context` and `/v1/search`; `nomem serve` and
+  `nomem mcp` take `--scope user` (`$NOMEM_SCOPE`). New
+  `benchmarks/cross_session_bench.py` splits LoCoMo and LongMemEval into one
+  session per source session and asks from a new one: `scope="user"` matches one big session
+  (LoCoMo R@5 59.7 vs 59.6, LongMemEval turn R@5 72.0 vs 72.0, rules only;
+  62.2 vs 62.3 and 78.7 vs 78.7 with Model2Vec), where the old scope finds
+  1-2%. New indexes on `entities(user_id, entity)`, `times(user_id, t_start)`
+  and `messages(user_id, created_at)` keep user-wide reads indexed. No LLM
+  involved.
 - **Real Mem0 measured:** `qa_bench.py` and `lme_qa_bench.py` add a
   `mem0-infer` system (Mem0 OSS with `infer=True`, gpt-4o-mini fact
   extraction on every `add`) and `--batch` (OpenAI Batch API for answering and

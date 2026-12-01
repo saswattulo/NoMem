@@ -36,6 +36,7 @@ def _message(m) -> dict:
         "created_at": _iso(m.created_at),
         "tokens": m.tokens,
         "metadata": m.metadata or {},
+        "session_id": m.session_id,
     }
 
 
@@ -51,7 +52,9 @@ class MemoryService:
             (``pip install nomem[embed]``), ``"hashing"``, or an
             :class:`~nomem.embed.Embedder` instance.
         **nomem_kwargs: Passed to every :class:`NoMem` (``retrieval_top_k``,
-            ``archival_ratio``, ``facts_ratio`` ...).
+            ``archival_ratio``, ``facts_ratio``, ``scope`` ...). ``scope="user"``
+            makes search and context read every session of the user by
+            default; each :meth:`search` / :meth:`context` call can override it.
     """
 
     def __init__(self, db: str = "nomem.db", *, max_tokens: int = 3000, core: str = "",
@@ -125,14 +128,14 @@ class MemoryService:
 
     def context(self, query: Optional[str] = None, *, user_id: str = "default",
                 session_id: str = "default", max_tokens: Optional[int] = None,
-                explain: bool = False) -> dict:
+                explain: bool = False, scope: Optional[str] = None) -> dict:
         """Build a token-budgeted context, optionally with the decision log."""
         with self._lock:
             mem = self._mem(user_id, session_id)
             mem.max_tokens = int(max_tokens or self.max_tokens)
             if mem.max_tokens < 1:
                 raise ValueError("max_tokens must be >= 1")
-            res = mem.build_context(query=query or None)
+            res = mem.build_context(query=query or None, scope=scope or None)
             out = {"text": res.text, "messages": res.messages,
                    "tokens_used": res.tokens_used, "max_tokens": res.max_tokens,
                    "usage": res.usage()}
@@ -144,12 +147,12 @@ class MemoryService:
             return out
 
     def search(self, query: str, *, user_id: str = "default", session_id: str = "default",
-               k: int = 5) -> list[dict]:
+               k: int = 5, scope: Optional[str] = None) -> list[dict]:
         """Best ``k`` stored messages for ``query``, with scores and the rankers that found them."""
         if not query:
             raise ValueError("query is required")
         with self._lock:
-            hits = self._mem(user_id, session_id).search_hits(query, int(k))
+            hits = self._mem(user_id, session_id).search_hits(query, int(k), scope=scope or None)
             return [_message(h.message) | {"score": round(h.score, 6), "reasons": h.reasons}
                     for h in hits]
 

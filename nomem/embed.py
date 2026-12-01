@@ -60,7 +60,7 @@ class Embedder(ABC):
             self._mats: dict = {}
         return self._mats
 
-    def _key(self, store, user_id: str, session_id: str) -> tuple:
+    def _key(self, store, user_id: str, session_id: Optional[str]) -> tuple:
         # A per-store token rather than id(store): ids are reused once a store
         # is garbage-collected, which would serve one store's vectors to another.
         tok = getattr(store, "_nomem_vec_token", None)
@@ -75,11 +75,14 @@ class Embedder(ABC):
     def index(self, store, msg, user_id: str, session_id: str) -> None:
         vec = _normalise(self.encode([msg.content])[0])
         store.add_vector(msg.id, user_id, session_id, array("f", vec).tobytes(), commit=False)
-        entry = self._cache().get(self._key(store, user_id, session_id))
-        if entry is not None:
-            entry["ids"].append(msg.id)
-            entry["rows"].append(vec)
-            entry["mat"] = None  # rebuilt lazily on next search
+        # Keep both cached views current: this session's and the user-wide
+        # one (``session_id=None``) used by cross-session search.
+        for sid in (session_id, None):
+            entry = self._cache().get(self._key(store, user_id, sid))
+            if entry is not None:
+                entry["ids"].append(msg.id)
+                entry["rows"].append(vec)
+                entry["mat"] = None  # rebuilt lazily on next search
 
     def forget(self, store=None) -> None:
         """Drop cached vectors (all, or one store's) so the next search reloads them."""
@@ -90,7 +93,7 @@ class Embedder(ABC):
         for key in [k for k in self._cache() if k[0] == tok]:
             del self._cache()[key]
 
-    def _matrix(self, store, user_id: str, session_id: str, dim: Optional[int] = None):
+    def _matrix(self, store, user_id: str, session_id: Optional[str], dim: Optional[int] = None):
         key = self._key(store, user_id, session_id)
         entry = self._cache().get(key)
         if entry is None:
@@ -121,7 +124,7 @@ class Embedder(ABC):
             entry["dim"] = dim
         return entry
 
-    def similar(self, store, user_id: str, session_id: str, text: str, k: int) -> list[tuple[int, float]]:
+    def similar(self, store, user_id: str, session_id: Optional[str], text: str, k: int) -> list[tuple[int, float]]:
         """``(message_id, cosine)`` for the ``k`` nearest stored messages."""
         if k <= 0:
             return []
@@ -143,10 +146,10 @@ class Embedder(ABC):
             top = sorted(range(len(sims)), key=lambda i: -sims[i])[:k]
         return [(ids[i], float(sims[i])) for i in top]
 
-    def search(self, store, user_id: str, session_id: str, query: str, k: int) -> list[int]:
+    def search(self, store, user_id: str, session_id: Optional[str], query: str, k: int) -> list[int]:
         return [i for i, _ in self.search_scored(store, user_id, session_id, query, k)]
 
-    def search_scored(self, store, user_id: str, session_id: str, query: str, k: int) -> list[tuple[int, float]]:
+    def search_scored(self, store, user_id: str, session_id: Optional[str], query: str, k: int) -> list[tuple[int, float]]:
         """Like :meth:`similar`, minus weak matches (see ``min_similarity``)."""
         top = self.similar(store, user_id, session_id, query, k)
         if not top:

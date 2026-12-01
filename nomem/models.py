@@ -21,6 +21,7 @@ class Message:
     created_at: float = field(default_factory=time.time)
     tokens: Optional[int] = None
     metadata: dict = field(default_factory=dict)
+    session_id: Optional[str] = None  # the conversation it was said in
 
     def as_dict(self) -> dict:
         return {"role": self.role, "content": self.content}
