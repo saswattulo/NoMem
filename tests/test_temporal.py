@@ -25,8 +25,8 @@ REF = datetime(2023, 5, 25, 13, 0).timestamp()
     ("3 days ago", "3 days ago (22 May 2023)"),
     ("a check-up a few days ago", "a few days ago (a few days before 25 May 2023)"),
     ("Last week I visited home", "Last week (the week before 25 May 2023)"),
-    ("last weekend", "last weekend (the weekend before 25 May 2023)"),
-    ("this past weekend I painted", "this past weekend (the weekend before 25 May 2023)"),
+    ("last weekend", "last weekend (weekend of 20-21 May 2023)"),
+    ("this past weekend I painted", "this past weekend (weekend of 20-21 May 2023)"),
     ("Last August I told you", "Last August (August 2022)"),
     ("last March", "last March (March 2023)"),
     ("next month", "next month (June 2023)"),
@@ -143,4 +143,4 @@ def test_weeks_are_labelled_against_the_day_they_were_mentioned():
     ts = datetime(2023, 7, 3, 13).timestamp()
     assert dated("this week I applied", ts) == "this week (the week of 3 July 2023) I applied"
     assert dated("next week we go", ts) == "next week (the week after 3 July 2023) we go"
-    assert dated("over the weekend I rested", ts) == "over the weekend (the weekend before 3 July 2023) I rested"
+    assert dated("over the weekend I rested", ts) == "over the weekend (weekend of 1-2 July 2023) I rested"
