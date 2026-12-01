@@ -16,6 +16,13 @@ them calls a model: they only translate between NoMem and the framework.
 Every adapter accepts either a `NoMem` (one user and session) or a
 `MemoryService` (many users and sessions in one SQLite file, thread safe).
 
+To let a new conversation recall earlier ones, give the memory
+`scope="user"`: `NoMem(..., scope="user")` or `MemoryService(..., scope="user")`.
+Every adapter (tools, sessions, retrievers, memory blocks) then searches all
+of the user's sessions, while the recent window stays the current session's.
+The tool helpers also take `scope="user"` directly, e.g.
+`memory_tools(svc, user_id="saswat", session_id="chat-43", scope="user")`.
+
 ## The tools
 
 All adapters expose the same tools, with the same names and arguments as

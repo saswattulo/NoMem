@@ -37,6 +37,7 @@ from .tokens import TokenCounter, default_counter
 
 
 SEARCH_K = 5  # default k for search() / search_hits()
+SCOPES = ("session", "user")  # what archival search reads: this session, or all the user's
 
 
 class NoMem:
@@ -78,6 +79,12 @@ class NoMem:
             changes an older one, both are kept and linked, and retrieved
             memories carry a ``[CONFLICT: ...]`` marker quoting the other
             side with its date. Requires ``annotate``.
+        scope: What archival search reads by default. ``"session"`` (the
+            default) searches this ``session_id`` only; ``"user"`` searches
+            every session of this ``user_id``, so a new conversation can
+            recall what was said in earlier ones. The recent window is always
+            this session's. :meth:`search`, :meth:`search_hits` and
+            :meth:`build_context` take ``scope=`` to override it per call.
     """
 
     def __init__(
@@ -99,6 +106,7 @@ class NoMem:
         summary_ratio: float = 0.0,
         compactor: Optional[Compactor] = None,
         conflicts: Optional[ConflictConfig] = None,
+        scope: str = "session",
     ):
         if max_tokens < 1:
             raise ValueError(f"max_tokens must be >= 1, got {max_tokens}")
@@ -110,12 +118,14 @@ class NoMem:
             raise ValueError(f"archival_ratio must be within [0.0, 1.0], got {archival_ratio}")
         if not 0.0 <= archival_max_ratio <= 1.0:
             raise ValueError(f"archival_max_ratio must be within [0.0, 1.0], got {archival_max_ratio}")
+        _check_scope(scope)
         if retrieval_top_k < 0:
             raise ValueError(f"retrieval_top_k must be >= 0, got {retrieval_top_k}")
         self.max_tokens = max_tokens
         self.core = core
         self.user_id = user_id
         self.session_id = session_id
+        self.scope = scope
         self.counter = counter or default_counter()
         self.retrieval_top_k = retrieval_top_k
         self.archival_ratio = archival_ratio
@@ -227,20 +237,39 @@ class NoMem:
 
     # -- reading ---------------------------------------------------------
 
-    def search(self, query: str, k: Optional[int] = None) -> list[Message]:
-        """Archival search: the best ``k`` matching messages, best first."""
-        return [h.message for h in self.search_hits(query, k)]
+    def search(self, query: str, k: Optional[int] = None, *,
+               scope: Optional[str] = None) -> list[Message]:
+        """Archival search: the best ``k`` matching messages, best first.
 
-    def search_hits(self, query: str, k: Optional[int] = None) -> list[Hit]:
+        ``scope="user"`` searches every session of this user (each message's
+        ``session_id`` says where it was said); ``"session"`` only this one.
+        ``None`` uses the instance's ``scope``.
+        """
+        return [h.message for h in self.search_hits(query, k, scope=scope)]
+
+    def search_hits(self, query: str, k: Optional[int] = None, *,
+                    scope: Optional[str] = None) -> list[Hit]:
         """Like :meth:`search`, with scores and the rankers that found each hit.
 
         ``k`` defaults to 5. (``build_context`` considers ``retrieval_top_k``
         candidates, a deeper pool, since it packs as many as the budget holds.)
         """
         k = SEARCH_K if k is None else k
+        scope = self._scope(scope)
         if not getattr(self.store, "fts_enabled", True) and self.embedder is None:
             return []
-        return self.retriever.search(query, k, time.time())
+        return self.retriever.search(query, k, time.time(),
+                                     None if scope == "user" else self.session_id)
+
+    def sessions(self) -> list[str]:
+        """This user's session ids that hold messages, oldest first."""
+        return self.store.session_ids(self.user_id)
+
+    def _scope(self, scope: Optional[str]) -> str:
+        if scope is None:
+            return self.scope
+        _check_scope(scope)
+        return scope
 
     def remember(self, key: str, value: str) -> None:
         """Pin a durable fact for this user; it joins the state card."""
@@ -273,14 +302,20 @@ class NoMem:
                             "older_at": o.created_at, "newer_at": n.created_at})
         return out
 
-    def build_context(self, query: Optional[str] = None) -> ContextResult:
+    def build_context(self, query: Optional[str] = None, *,
+                      scope: Optional[str] = None) -> ContextResult:
         """Assemble a prompt guaranteed to fit ``max_tokens``.
 
         Priority order (all share one budget, highest first):
         ``core`` -> retrieved ``archival`` memories (only when ``query`` is
         given) -> recent ``working`` conversation. Lower-priority items are
         included only if they fit, and every decision is logged.
+
+        ``scope`` picks where archival memories come from (see the class
+        docs); the recent conversation is always this session's. A memory
+        from another session is marked ``other session`` next to its date.
         """
+        scope = self._scope(scope)
         log: list[LogEntry] = []
         messages: list[dict] = []
         budget = self.max_tokens
@@ -335,7 +370,7 @@ class NoMem:
             flex = max(cap, int(budget * self.archival_max_ratio))
             if cap > 0:
                 retrieved, retrieved_ids, r_used, r_reserved = self._resolve_archival(
-                    query, recent, budget, cap, flex, log
+                    query, recent, budget, cap, flex, log, scope
                 )
                 used += r_used
                 budget -= r_reserved
@@ -381,6 +416,7 @@ class NoMem:
         cap: int,
         flex: int,
         log: list[LogEntry],
+        scope: Optional[str] = None,
     ):
         """Settle retrieval against the recent window it shares a budget with.
 
@@ -406,7 +442,7 @@ class NoMem:
                 "retrieval unavailable (SQLite built without FTS5)", 0, cap))
             return [], set(), 0, 0
 
-        hits = self.search_hits(query, self.retrieval_top_k)
+        hits = self.search_hits(query, self.retrieval_top_k, scope=scope)
         self._why = {h.message.id: ", ".join(h.reasons) for h in hits}
         candidates = [h.message for h in hits]
 
@@ -642,9 +678,16 @@ class NoMem:
         """
         notes = self._conflict_notes(items) if items else {}
         lines = ["Relevant earlier context:"] + [
-            f"- [{_date(m.created_at)}] {m.role}: {m.content}{notes.get(m.id, '')}" for m in items
+            f"- [{_date(m.created_at)}{self._where(m)}] {m.role}: {m.content}{notes.get(m.id, '')}"
+            for m in items
         ]
         return {"role": "system", "content": "\n".join(lines)}
+
+    def _where(self, m: Message) -> str:
+        """``", other session"`` for a memory said outside this session."""
+        if m.session_id is None or m.session_id == self.session_id:
+            return ""
+        return ", other session"
 
     def _conflict_notes(self, items: list[Message]) -> dict[int, str]:
         cc = self.conflict_config
@@ -719,6 +762,11 @@ class NoMem:
         """
         if self._owns_store:
             self.store.close()
+
+
+def _check_scope(scope: str) -> None:
+    if scope not in SCOPES:
+        raise ValueError(f"scope must be one of {SCOPES}, got {scope!r}")
 
 
 def _date(ts: float) -> str:

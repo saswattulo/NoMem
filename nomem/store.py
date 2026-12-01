@@ -7,6 +7,9 @@ SQLite's built-in FTS5, so the archival tier works with zero embedding models.
 Scoping is ``user_id`` + ``session_id``:
 - messages / summaries are session-scoped (a conversation),
 - facts are user-scoped (durable, span sessions).
+
+Read methods that take a ``session_id`` accept ``None`` for "every session of
+this user" (cross-session recall). Writes always name one session.
 """
 
 from __future__ import annotations
@@ -62,6 +65,7 @@ CREATE TABLE IF NOT EXISTS entities (
     entity     TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_entities ON entities(user_id, session_id, entity);
+CREATE INDEX IF NOT EXISTS idx_entities_user ON entities(user_id, entity);  -- scope="user"
 
 CREATE TABLE IF NOT EXISTS times (
     message_id INTEGER NOT NULL,
@@ -71,6 +75,8 @@ CREATE TABLE IF NOT EXISTS times (
     t_end      REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_times ON times(user_id, session_id, t_start);
+CREATE INDEX IF NOT EXISTS idx_times_user ON times(user_id, t_start);
+CREATE INDEX IF NOT EXISTS idx_messages_time ON messages(user_id, created_at);
 
 CREATE TABLE IF NOT EXISTS slots (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -172,6 +178,13 @@ def _fts_query(text: str, max_terms: int = 64) -> Optional[str]:
     return " OR ".join(f'"{t}"' for t in terms)
 
 
+def _sess(col: str, session_id: Optional[str]) -> tuple[str, tuple]:
+    """SQL fragment + params limiting ``col`` to one session (``None`` = all)."""
+    if session_id is None:
+        return "", ()
+    return f" AND {col} = ?", (session_id,)
+
+
 def _chunks(ids: list[int], n: int = 500):
     ids = list(ids)
     for i in range(0, len(ids), n):
@@ -227,6 +240,7 @@ class SQLiteStore:
             created_at=created_at,
             tokens=tokens,
             metadata=metadata or {},
+            session_id=session_id,
         )
 
     def recent_messages(
@@ -278,7 +292,7 @@ class SQLiteStore:
         return [int(r["id"]) for r in rows]
 
     def fts_scored(
-        self, user_id: str, session_id: str, query: str, k: int, max_terms: int = 64
+        self, user_id: str, session_id: Optional[str], query: str, k: int, max_terms: int = 64
     ) -> list[tuple[int, float]]:
         """``(message_id, bm25)`` best first; higher is better (FTS5's sign flipped)."""
         if not self.fts_enabled or k <= 0:
@@ -286,21 +300,23 @@ class SQLiteStore:
         match = _fts_query(query, max_terms)
         if match is None:
             return []
+        sc, sp = _sess("f.session_id", session_id)
         rows = self.conn.execute(
             "SELECT f.message_id AS id, bm25(messages_fts) AS s FROM messages_fts f "
-            "WHERE messages_fts MATCH ? AND f.user_id = ? AND f.session_id = ? "
+            f"WHERE messages_fts MATCH ? AND f.user_id = ?{sc} "
             "ORDER BY s LIMIT ?",
-            (match, user_id, session_id, k),
+            (match, user_id, *sp, k),
         )
         return [(int(r["id"]), -float(r["s"])) for r in rows]
 
-    def in_session(self, user_id: str, session_id: str, ids) -> set[int]:
-        """The subset of ``ids`` that are messages of this user's session."""
+    def in_session(self, user_id: str, session_id: Optional[str], ids) -> set[int]:
+        """The subset of ``ids`` that are messages of this user's session (any session if ``None``)."""
         out: set[int] = set()
+        sc, sp = _sess("session_id", session_id)
         for chunk in _chunks(list(dict.fromkeys(ids))):
-            q = (f"SELECT id FROM messages WHERE user_id = ? AND session_id = ? "
+            q = (f"SELECT id FROM messages WHERE user_id = ?{sc} "
                  f"AND id IN ({','.join('?' * len(chunk))})")
-            out.update(int(r["id"]) for r in self.conn.execute(q, (user_id, session_id, *chunk)))
+            out.update(int(r["id"]) for r in self.conn.execute(q, (user_id, *sp, *chunk)))
         return out
 
     def get_messages(self, ids: list[int]) -> dict[int, Message]:
@@ -346,7 +362,7 @@ class SQLiteStore:
         ).fetchone()
         return int(row["message_id"]) if row else None
 
-    def entity_ranked(self, user_id: str, session_id: str, ents: list[str], k: int,
+    def entity_ranked(self, user_id: str, session_id: Optional[str], ents: list[str], k: int,
                       max_df: Optional[int] = None) -> list[int]:
         """Messages mentioning the most query entities (rarest entities weigh most).
 
@@ -356,40 +372,50 @@ class SQLiteStore:
         if not ents:
             return []
         having = f" HAVING COUNT(*) <= {int(max_df)}" if max_df else ""
+        sc, sp = _sess("session_id", session_id)
+        esc, esp = _sess("e.session_id", session_id)
         q = (
             "SELECT e.message_id AS id, SUM(1.0 / df.n) AS score FROM entities e "
-            "JOIN (SELECT entity, COUNT(*) AS n FROM entities WHERE user_id = ? AND session_id = ? "
+            f"JOIN (SELECT entity, COUNT(*) AS n FROM entities WHERE user_id = ?{sc} "
             f"AND entity IN ({','.join('?' * len(ents))}) GROUP BY entity{having}) df ON df.entity = e.entity "
-            "WHERE e.user_id = ? AND e.session_id = ? "
+            f"WHERE e.user_id = ?{esc} "
             "GROUP BY e.message_id ORDER BY score DESC, e.message_id DESC LIMIT ?"
         )
-        rows = self.conn.execute(q, (user_id, session_id, *ents, user_id, session_id, k))
+        rows = self.conn.execute(q, (user_id, *sp, *ents, user_id, *esp, k))
         return [int(r["id"]) for r in rows]
 
-    def time_ranked(self, user_id: str, session_id: str, ranges: list[tuple[float, float]], k: int) -> list[int]:
+    def time_ranked(self, user_id: str, session_id: Optional[str], ranges: list[tuple[float, float]], k: int) -> list[int]:
         """Messages sent in, or talking about, any of the given time ranges."""
         ids: list[int] = []
+        sc, sp = _sess("session_id", session_id)
         for a, b in ranges:
             rows = self.conn.execute(
-                "SELECT id FROM (SELECT id FROM messages WHERE user_id = ? AND session_id = ? "
+                f"SELECT id FROM (SELECT id FROM messages WHERE user_id = ?{sc} "
                 "AND created_at BETWEEN ? AND ? UNION SELECT message_id AS id FROM times "
-                "WHERE user_id = ? AND session_id = ? AND t_start <= ? AND t_end >= ?) "
+                f"WHERE user_id = ?{sc} AND t_start <= ? AND t_end >= ?) "
                 "ORDER BY id DESC LIMIT ?",
-                (user_id, session_id, a, b, user_id, session_id, b, a, k),
+                (user_id, *sp, a, b, user_id, *sp, b, a, k),
             )
             ids += [int(r["id"]) for r in rows]
         seen: set[int] = set()
         return [i for i in ids if not (i in seen or seen.add(i))][:k]
 
-    def neighbors(self, user_id: str, session_id: str, ids: list[int], span: int = 1) -> dict[int, list[int]]:
-        """For each id, the ids of the ``span`` turns before and after it."""
+    def neighbors(self, user_id: str, session_id: Optional[str], ids: list[int],
+                  span: int = 1) -> dict[int, list[int]]:
+        """For each id, the ids of the ``span`` turns before and after it.
+
+        Neighbours never cross a session boundary: with ``session_id=None``
+        each id's neighbours come from its own session.
+        """
         out: dict[int, list[int]] = {}
+        own = "(SELECT session_id FROM messages WHERE id = ?)"
         for i in ids:
+            sess = (own, i) if session_id is None else ("?", session_id)
             rows = self.conn.execute(
-                "SELECT id FROM (SELECT id FROM messages WHERE user_id = ? AND session_id = ? AND id < ? "
+                f"SELECT id FROM (SELECT id FROM messages WHERE user_id = ? AND session_id = {sess[0]} AND id < ? "
                 "ORDER BY id DESC LIMIT ?) UNION SELECT id FROM (SELECT id FROM messages WHERE "
-                "user_id = ? AND session_id = ? AND id > ? ORDER BY id LIMIT ?)",
-                (user_id, session_id, i, span, user_id, session_id, i, span),
+                f"user_id = ? AND session_id = {sess[0]} AND id > ? ORDER BY id LIMIT ?)",
+                (user_id, sess[1], i, span, user_id, sess[1], i, span),
             )
             out[i] = [int(r["id"]) for r in rows]
         return out
@@ -404,10 +430,11 @@ class SQLiteStore:
         if commit:
             self.conn.commit()
 
-    def vectors(self, user_id: str, session_id: str) -> list[tuple[int, bytes]]:
+    def vectors(self, user_id: str, session_id: Optional[str]) -> list[tuple[int, bytes]]:
+        sc, sp = _sess("session_id", session_id)
         rows = self.conn.execute(
-            "SELECT message_id, vec FROM vectors WHERE user_id = ? AND session_id = ? ORDER BY message_id",
-            (user_id, session_id),
+            f"SELECT message_id, vec FROM vectors WHERE user_id = ?{sc} ORDER BY message_id",
+            (user_id, *sp),
         )
         return [(int(r[0]), r[1]) for r in rows]
 
@@ -501,10 +528,11 @@ class SQLiteStore:
     def commit(self) -> None:
         self.conn.commit()
 
-    def count_messages(self, user_id: str, session_id: str) -> int:
+    def count_messages(self, user_id: str, session_id: Optional[str]) -> int:
+        sc, sp = _sess("session_id", session_id)
         row = self.conn.execute(
-            "SELECT COUNT(*) AS n FROM messages WHERE user_id = ? AND session_id = ?",
-            (user_id, session_id),
+            f"SELECT COUNT(*) AS n FROM messages WHERE user_id = ?{sc}",
+            (user_id, *sp),
         ).fetchone()
         return int(row["n"])
 
@@ -557,6 +585,12 @@ class SQLiteStore:
             self.conn.commit()
         return gone
 
+    def session_ids(self, user_id: str) -> list[str]:
+        """This user's sessions with stored messages, oldest first."""
+        return [r[0] for r in self.conn.execute(
+            "SELECT session_id FROM messages WHERE user_id = ? GROUP BY session_id ORDER BY MIN(id)",
+            (user_id,))]
+
     def message_ids(self, user_id: str, session_id: str) -> list[int]:
         return [r[0] for r in self.conn.execute(
             "SELECT id FROM messages WHERE user_id = ? AND session_id = ? ORDER BY id",
@@ -591,6 +625,7 @@ class SQLiteStore:
             created_at=row["created_at"],
             tokens=row["tokens"],
             metadata=json.loads(row["metadata"]) if row["metadata"] else {},
+            session_id=row["session_id"],
         )
 
     def close(self) -> None:

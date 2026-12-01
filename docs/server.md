@@ -34,6 +34,9 @@ nomem serve --db memory.db --port 8420
 
 Every request takes an optional `user_id` and `session_id` (in the JSON body,
 or the query string for `GET`), both defaulting to `"default"`.
+`/v1/context` and `/v1/search` also take `scope`: `"session"` or `"user"`
+(search every session of the user). `nomem serve --scope user` (or
+`$NOMEM_SCOPE`) makes `"user"` the default.
 
 ### Endpoints
 
@@ -41,8 +44,8 @@ or the query string for `GET`), both defaulting to `"default"`.
 | --- | --- | --- | --- |
 | `GET` | `/health` | | `{"status": "ok", "version": "0.3.0"}` (no auth) |
 | `POST` | `/v1/messages` | `{"role", "content", "timestamp"?, "metadata"?}` or `{"messages": [...]}` | The stored message(s) with `id` and any `conflicts` |
-| `POST` | `/v1/context` | `{"query"?, "max_tokens"?, "explain"?}` | `{"text", "messages", "tokens_used", "max_tokens", "usage"}`, plus `explain` and `log` if asked |
-| `POST` | `/v1/search` | `{"query", "k"?}` | `{"hits": [{id, role, content, created_at, score, reasons}]}` |
+| `POST` | `/v1/context` | `{"query"?, "max_tokens"?, "explain"?, "scope"?}` | `{"text", "messages", "tokens_used", "max_tokens", "usage"}`, plus `explain` and `log` if asked |
+| `POST` | `/v1/search` | `{"query", "k"?, "scope"?}` | `{"hits": [{id, role, content, created_at, session_id, score, reasons}]}` |
 | `GET` | `/v1/facts` | `?history=true` | `{"facts": [...], "pinned": {...}}` |
 | `POST` | `/v1/facts` | `{"key", "value"}` | The pinned fact |
 | `GET` | `/v1/conflicts` | | `{"conflicts": [{older, newer, older_at, newer_at, kind, detail, confidence}]}` |
@@ -93,7 +96,9 @@ nomem mcp --db ~/.nomem/memory.db
 It speaks stdio by default; `--transport streamable-http` (or `sse`) with
 `--host` and `--port` serves it over HTTP instead. `--user-id` and
 `--session-id` (or `$NOMEM_USER_ID`, `$NOMEM_SESSION_ID`) pick whose memory
-it is.
+it is. Add `--scope user` (or `$NOMEM_SCOPE=user`) so `recall` and
+`search_memory` read every session of that user, for example when each chat
+gets its own `--session-id`.
 
 ### Tools
 

@@ -36,6 +36,7 @@ python benchmarks/run_all.py --longmemeval-limit 0  # everything, full LongMemEv
 python benchmarks/stress.py --quick     # latency + invariants, smaller scale
 python benchmarks/run_all.py --embedder model2vec   # same, with the vector ranker
 python benchmarks/run_all.py --embedder hashing --vector-weight 0.5  # ablations
+python benchmarks/cross_session_bench.py  # one NoMem session per source session, scope="user"
 ```
 
 `--embedder model2vec` needs `pip install nomem[embed]` and downloads

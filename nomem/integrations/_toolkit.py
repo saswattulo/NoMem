@@ -101,21 +101,22 @@ class Backend:
             conflicts = [c for c in self.mem.conflicts(msg.id) if c["newer_id"] == msg.id]
             return _message(msg) | {"conflicts": [_conflict(c) for c in conflicts]}
 
-    def context(self, query: Optional[str] = None, max_tokens: Optional[int] = None):
+    def context(self, query: Optional[str] = None, max_tokens: Optional[int] = None,
+                scope: Optional[str] = None):
         """A :class:`~nomem.ContextResult`, with ``max_tokens`` applied for this call only."""
         with self.lock:
             mem = self.nomem
             saved = mem.max_tokens
             mem.max_tokens = int(max_tokens or saved)
             try:
-                return mem.build_context(query=query or None)
+                return mem.build_context(query=query or None, scope=scope)
             finally:
                 mem.max_tokens = saved
 
-    def search(self, query: str, k: int = 5) -> list[dict]:
+    def search(self, query: str, k: int = 5, scope: Optional[str] = None) -> list[dict]:
         with self.lock:
             return [_message(h.message) | {"score": round(h.score, 6), "reasons": h.reasons}
-                    for h in self.nomem.search_hits(query, int(k))]
+                    for h in self.nomem.search_hits(query, int(k), scope=scope)]
 
     def facts(self, history: bool = False) -> dict:
         with self.lock:
@@ -190,12 +191,16 @@ class MemoryToolkit:
         max_recall_tokens: Largest ``recall`` a model may ask for.
         max_k: Largest ``k`` a model may ask ``search_memory`` for.
         remember_role: Role stored by ``remember`` when the model gives none.
+        scope: Where ``recall`` and ``search_memory`` look: ``"session"``
+            (this session) or ``"user"`` (every session of the user, so a
+            new chat can recall earlier ones). ``None`` uses the memory's own
+            ``scope`` (``NoMem(scope=...)`` / ``MemoryService(scope=...)``).
     """
 
     def __init__(self, memory: Memory, *, user_id: Optional[str] = None,
                  session_id: Optional[str] = None, tools: Optional[Iterable[str]] = None,
                  recall_tokens: int = 1500, max_recall_tokens: int = 8000, max_k: int = 25,
-                 remember_role: str = "user"):
+                 remember_role: str = "user", scope: Optional[str] = None):
         self.backend = memory if isinstance(memory, Backend) else Backend(memory, user_id, session_id)
         names = tuple(tools) if tools is not None else DEFAULT_TOOLS
         unknown = [n for n in names if n not in TOOL_NAMES]
@@ -207,6 +212,9 @@ class MemoryToolkit:
         self.max_recall_tokens = max_recall_tokens
         self.max_k = max_k
         self.remember_role = remember_role
+        if scope is not None and scope not in ("session", "user"):
+            raise ValueError(f'scope must be "session" or "user", got {scope!r}')
+        self.scope = scope
         all_specs = self._all_specs()
         self.specs: list[ToolSpec] = [all_specs[n] for n in names]
         self._by_name = {s.name: s for s in self.specs}
@@ -222,10 +230,10 @@ class MemoryToolkit:
 
     def recall(self, query: str, max_tokens: Optional[int] = None) -> str:
         budget = _int(max_tokens, "max_tokens", 32, self.max_recall_tokens, self.recall_tokens)
-        return self.backend.context(_text(query, "query"), budget).text
+        return self.backend.context(_text(query, "query"), budget, self.scope).text
 
     def search_memory(self, query: str, k: Optional[int] = None) -> list[dict]:
-        return self.backend.search(_text(query, "query"), _int(k, "k", 1, self.max_k, 5))
+        return self.backend.search(_text(query, "query"), _int(k, "k", 1, self.max_k, 5), self.scope)
 
     def list_facts(self, history: Any = False) -> dict:
         return self.backend.facts(_bool(history))

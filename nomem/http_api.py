@@ -16,7 +16,9 @@ GET     /v1/stats               Message count for a user and session
 ======  ======================  ==============================================
 
 Every request may carry ``user_id`` and ``session_id`` (in the JSON body, or
-the query string for GET). Set ``NOMEM_API_KEY`` (or ``--api-key``) to require
+the query string for GET). ``/v1/context`` and ``/v1/search`` also take
+``scope``: ``"session"`` or ``"user"`` (search every session of the user;
+the server's ``--scope`` is the default). Set ``NOMEM_API_KEY`` (or ``--api-key``) to require
 ``Authorization: Bearer <key>``. There is no LLM behind any endpoint.
 """
 
@@ -107,10 +109,11 @@ def make_handler(service: MemoryService, api_key: Optional[str] = None, version:
                 if route == ("POST", "/v1/context"):
                     return self._send(200, service.context(
                         data.get("query"), session_id=sess, max_tokens=data.get("max_tokens"),
-                        explain=bool(data.get("explain")), **ids))
+                        explain=bool(data.get("explain")), scope=data.get("scope"), **ids))
                 if route in (("POST", "/v1/search"), ("GET", "/v1/search")):
                     query = data.get("query") or data.get("q") or ""
-                    hits = service.search(query, session_id=sess, k=int(data.get("k") or 5), **ids)
+                    hits = service.search(query, session_id=sess, k=int(data.get("k") or 5),
+                                          scope=data.get("scope"), **ids)
                     return self._send(200, {"hits": hits})
                 if route == ("GET", "/v1/facts"):
                     hist = str(q.get("history", "")).lower() in ("1", "true", "yes")

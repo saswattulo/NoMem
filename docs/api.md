@@ -22,9 +22,10 @@ The engine for one `user_id` and `session_id`. Constructor arguments are in
 
 | Method | Returns | What it does |
 | --- | --- | --- |
-| `build_context(query=None)` | `ContextResult` | Assemble a prompt guaranteed to fit `max_tokens`. |
-| `search(query, k=None)` | `list[Message]` | Best `k` matches (default `retrieval_top_k`), best first. |
-| `search_hits(query, k=None)` | `list[Hit]` | The same, with scores and reasons. |
+| `build_context(query=None, *, scope=None)` | `ContextResult` | Assemble a prompt guaranteed to fit `max_tokens`. `scope="user"` retrieves from every session of the user; `None` uses the instance's `scope`. |
+| `search(query, k=None, *, scope=None)` | `list[Message]` | Best `k` matches (default 5), best first. Each `Message` has a `session_id`. |
+| `search_hits(query, k=None, *, scope=None)` | `list[Hit]` | The same, with scores and reasons. |
+| `sessions()` | `list[str]` | This user's session ids that hold messages, oldest first. |
 | `facts(subject=None)` | `list[dict]` | Current slot facts. |
 | `fact_history()` | `list[dict]` | Every slot fact, including closed ones. |
 | `conflicts(message_id=None)` | `list[dict]` | Linked pairs where a newer memory may change an older one. |
