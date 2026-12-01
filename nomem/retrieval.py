@@ -79,6 +79,13 @@ class RetrievalConfig:
     # time expression have their scores multiplied by ``when_time_boost``.
     # 1.0 turns this off.
     when_time_boost: float = 2.0
+    # A question that names a time ("What did Sam do on 4 December 2023?",
+    # "Which hobby did Dave pick up in October 2023?") is usually answered by
+    # a turn said in that time, or naming it. For such a question (one that
+    # doesn't ask "when"), those turns' scores are multiplied by
+    # ``time_match_boost``. The ``time`` ranker only lists them by recency,
+    # which barely moves them. 1.0 turns this off.
+    time_match_boost: float = 1.5
     entity_max_df: float = 0.02    # ignore entities in more than this share of messages
     max_query_terms: int = 64      # longest distinct query words sent to the keyword index
 
@@ -94,6 +101,8 @@ class RetrievalConfig:
             raise ValueError(f"ranker weights must be numbers >= 0, got {bad}")
         if self.length_penalty < 0 or self.length_pivot < 1:
             raise ValueError("length_penalty must be >= 0 and length_pivot >= 1")
+        if not self.time_match_boost > 0:
+            raise ValueError(f"time_match_boost must be > 0, got {self.time_match_boost}")
         if not self.when_time_boost > 0:
             raise ValueError(f"when_time_boost must be > 0, got {self.when_time_boost}")
         if not self.assistant_cue_boost > 0:
@@ -104,7 +113,7 @@ class RetrievalConfig:
         """NoMem 0.2 retrieval: RRF over ranks, no length penalty or assistant cue, any-role neighbours."""
         base = dict(
             fusion="rrf", length_penalty=0.0, context_same_role=False, assistant_cue_boost=1.0,
-            when_time_boost=1.0,
+            when_time_boost=1.0, time_match_boost=1.0,
             weights={"keyword": 1.0, "entity": 0.5, "time": 0.5, "vector": 0.15, "context": 0.2, "slot": 0.5},
         )
         return cls(**(base | overrides))
@@ -216,10 +225,17 @@ class Retriever:
         msgs = self.store.get_messages(ids)
         ann = self.store.annotations(ids)
         timed = self.store.timed_ids(ids) if when else set()
+        named = set()
+        if c.time_match_boost != 1.0 and not when:
+            ranges = A.parse_times(query, now)
+            if ranges:
+                named = self.store.in_time_ranges(ids, ranges)
         reasons: dict[int, list[str]] = {}
         for name, lst in lists.items():
             for rank, i in enumerate(lst):
                 reasons.setdefault(i, []).append(f"{name}#{rank + 1}")
+        for i in named:
+            reasons.setdefault(i, []).append("in-named-time")
 
         scored: list[tuple[float, int]] = []
         for i, base in fused:
@@ -236,6 +252,8 @@ class Retriever:
                 score *= c.assistant_cue_boost
             if when and i in timed:
                 score *= c.when_time_boost
+            if i in named:
+                score *= c.time_match_boost
             if c.recency_half_life_days:
                 age_days = max(0.0, (now - msgs[i].created_at) / 86400)
                 score *= 0.5 + 0.5 * math.exp(-math.log(2) * age_days / c.recency_half_life_days)

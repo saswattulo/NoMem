@@ -66,7 +66,7 @@ class TimeRef:
     phrase: str
     t_start: float      # epoch range it resolves to
     t_end: float
-    label: str          # "7 May 2023", "week of 1 May 2023", "May 2023", ...
+    label: str          # "7 May 2023", "the week before 8 May 2023", "May 2023", ...
     relative: bool      # True if the message time was needed to resolve it
 
 
@@ -237,7 +237,10 @@ def _r_ago(m, now):
         return (_days(lo)[0], _days(hi)[1],
                 f"a few days {'before' if k < 0 else 'after'} {_fmt_day(now)}", True)
     try:
-        return (*_shifted(now, unit, k), True)
+        a, b, label = _shifted(now, unit, k)
+        if unit in ("week", "weekend"):  # the day N weeks away, like "last week" (see _r_last_unit)
+            label = f"the {unit} of {_fmt_day(now + timedelta(weeks=k))}"
+        return a, b, label, True
     except (ValueError, OverflowError, OSError):
         return None  # "4000 years ago": outside what datetime can represent
 
@@ -248,7 +251,10 @@ def _r_in_n(m, now):
     if n in _VAGUE:
         return None
     try:
-        return (*_shifted(now, unit, _num(n)), True)
+        a, b, label = _shifted(now, unit, _num(n))
+        if unit in ("week", "weekend"):
+            label = f"the {unit} of {_fmt_day(now + timedelta(weeks=_num(n)))}"
+        return a, b, label, True
     except (ValueError, OverflowError, OSError):
         return None
 
@@ -267,8 +273,10 @@ def _r_earlier_this(m, now):
 @_rule(r"\b(?:this\s+past|over\s+the|on\s+the)\s+weekend\b")
 def _r_past_weekend(m, now):
     # the most recent weekend, the current one if it is the weekend now
-    d = now if now.weekday() >= 5 else now - timedelta(days=now.weekday() + 1)
-    return (*_weekend(d), True)
+    if now.weekday() >= 5:
+        return (*_weekend(now)[:2], f"the weekend of {_fmt_day(now)}", True)
+    a, b, _ = _weekend(now - timedelta(days=now.weekday() + 1))
+    return a, b, f"the weekend before {_fmt_day(now)}", True
 
 
 @_rule(rf"\b(last|this|next|past|coming)\s+{_UNIT_RE}\b")
@@ -277,8 +285,15 @@ def _r_last_unit(m, now):
     k = {"last": -1, "past": -1, "this": 0, "next": 1, "coming": 1}[which]
     if unit == "weekend" and which in ("last", "past"):
         d = now - timedelta(days=now.weekday() + 1)  # Sunday just gone
-        return (*_weekend(d), True)
-    return (*_shifted(now, unit, k), True)
+        a, b, _ = _weekend(d)
+    else:
+        a, b, label = _shifted(now, unit, k)
+        if unit not in ("week", "weekend"):
+            return a, b, label, True
+    # Weeks are labelled against the day they were mentioned ("the week
+    # before 3 July 2023"), not by their Monday: it is how people resolve
+    # "last week" when they retell it, and doesn't assume when a week starts.
+    return a, b, f"the {unit} {('before', 'of', 'after')[k + 1]} {_fmt_day(now)}", True
 
 
 @_rule(rf"\b(last|this|next|this\s+past|this\s+coming|on|this\s+last)\s+{_DAY_RE}\b")
