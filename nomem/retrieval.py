@@ -79,7 +79,7 @@ class RetrievalConfig:
     # time expression have their scores multiplied by ``when_time_boost``.
     # 1.0 turns this off.
     when_time_boost: float = 2.0
-    # A question that names a time ("What did Sam do on 4 December 2023?",
+    # A question that names a date ("What did Sam do on 4 December 2023?",
     # "Which hobby did Dave pick up in October 2023?") is usually answered by
     # a turn said in that time, or naming it. For such a question (one that
     # doesn't ask "when"), those turns' scores are multiplied by
@@ -227,7 +227,9 @@ class Retriever:
         timed = self.store.timed_ids(ids) if when else set()
         named = set()
         if c.time_match_boost != 1.0 and not when:
-            ranges = A.parse_times(query, now)
+            # Only dates the question spells out ("October 2023"): a relative
+            # one ("last month") is better left to the ``time`` ranker.
+            ranges = list(dict.fromkeys((t.t_start, t.t_end) for t in T.find(query, now) if not t.relative))
             if ranges:
                 named = self.store.in_time_ranges(ids, ranges)
         reasons: dict[int, list[str]] = {}
