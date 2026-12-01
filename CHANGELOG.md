@@ -15,7 +15,9 @@
   questions with the gold answer in the 1,000-token context (LLM-free proxy):
   `build_context` 35.5% -> 59.8%, packed search 36.1% -> 60.4%; other
   categories unchanged. Temporal evidence R@5 65.0 -> 70.7 (keyword) and
-  66.2 -> 72.3 (Model2Vec).
+  66.2 -> 72.3 (Model2Vec). LoCoMo J (gpt-4o-mini, 1,000 tokens): temporal
+  68.5 -> 74.8 (packed search) and 68.2 -> 74.1 (`build_context`), against
+  real Mem0's 75.4; overall 72.1 -> 73.3 and 70.7 -> 72.0.
 - **Cross-session recall:** `NoMem(scope="user")` (or `scope="user"` per
   call on `search()`, `search_hits()` and `build_context()`) searches every
   session of the user, not only the current one; the recent window stays the
