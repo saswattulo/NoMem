@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-01)
+
+Highlights: cross-session recall (`scope="user"`), rule-based date
+resolution, scaling to 100k messages, score fusion retrieval, framework
+adapters and `forget()`. Still no LLM inside NoMem. LoCoMo J (gpt-4o-mini,
+1,000 tokens): 73.3 packed search, 72.0 `build_context`, vs real Mem0
+(`infer=True`) 69.4.
 
 - **Scale to 100k messages:** measured on one user with 100,000 real
   LongMemEval turns (`benchmarks/scale_bench.py`, see `docs/scaling.md`):

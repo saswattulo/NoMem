@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nomem-ai"
-version = "0.3.0"
+version = "0.4.0"
 description = "Not Only Memory — a transparent, token-budgeted, LLM-free memory layer for agentic and RAG applications."
 readme = "README.md"
 requires-python = ">=3.10"
