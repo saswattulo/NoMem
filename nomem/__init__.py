@@ -4,6 +4,7 @@ A transparent, token-budgeted memory layer for agentic and RAG applications.
 Framework-neutral core; local-first (SQLite); no LLM anywhere, by design.
 """
 
+from .ann import IndexConfig, VectorIndex
 from .compactor import Compactor, ExtractiveCompactor, NullCompactor
 from .conflicts import ConflictConfig
 from .core import NoMem
@@ -38,6 +39,8 @@ __all__ = [
     "ExtractiveCompactor",
     "NullCompactor",
     "RetrievalConfig",
+    "IndexConfig",
+    "VectorIndex",
     "ConflictConfig",
     "Hit",
     "Embedder",
