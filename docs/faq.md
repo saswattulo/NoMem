@@ -36,9 +36,11 @@ rule-based annotators (facts, dates, update cues) are English-only today;
 pluggable pattern packs are on the roadmap.
 
 **How big can it get?**
-The stress benchmark runs at 50,000 messages: queries take 3-5 ms at p50
-with rules only, and all planted facts are still recalled. It is one SQLite
-file, so the usual SQLite limits apply.
+One user with 100,000 real chat messages: `search` takes 34 ms and
+`build_context` 55 ms at p50, a reading process peaks at 252 MB, and the file
+is about 6 KB per message (see [Scaling](scaling.md)). Vector search switches
+to an approximate index above 200,000 vectors. It is one SQLite file, so the
+usual SQLite limits apply.
 
 **Can several processes share the database?**
 SQLite allows one writer at a time. For many clients, run one

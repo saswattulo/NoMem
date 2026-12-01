@@ -54,7 +54,9 @@ questions (2026-11-30):
 | Model calls per write | 0 | 1 embedding |
 
 For reference, v0.1 (FTS5 only) had 50.9% LoCoMo recall@5 and 190 ms
-queries at 50k messages.
+queries at 50k messages. One user with 100k real messages (LongMemEval
+turns, Model2Vec, `scope="user"`): `search` 34 ms and `build_context` 55 ms
+at p50, 252 MB peak RSS; see [Scaling](scaling.md).
 
 Also measured: all 8 planted facts recalled at 50k messages, 0 budget
 overruns in 500 randomised trials, and 19 of 25 held-out fact updates caught

@@ -140,7 +140,7 @@ def invariants(trials: int, seed: int = 1, mem_kwargs=None) -> dict:
 
 
 def run(quick: bool = False, mem_kwargs=None) -> dict:
-    sizes = [1_000, 10_000] if quick else [1_000, 10_000, 50_000]
+    sizes = [1_000, 10_000] if quick else [1_000, 10_000, 50_000, 100_000]
     return {
         "scale": [scale(n, mem_kwargs=mem_kwargs) for n in sizes],
         "invariants": invariants(200 if quick else 500, mem_kwargs=mem_kwargs),

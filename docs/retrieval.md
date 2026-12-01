@@ -127,4 +127,7 @@ class MyEmbedder(Embedder):
         return my_model.embed(texts)   # list of float vectors
 ```
 
-Vectors are stored in the same SQLite file, next to the messages.
+Vectors are stored in the same SQLite file, next to the messages, and held
+in memory as one float32 matrix per scope. Search is an exact scan up to
+200,000 vectors and an approximate IVF index above that; see
+[Scaling](scaling.md) for the numbers and `IndexConfig` to tune it.

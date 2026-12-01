@@ -18,8 +18,10 @@ Embedders:
   offline and in tests.
 - Subclass :class:`Embedder` and implement :meth:`encode` for anything else.
 
-Vectors are stored in the same SQLite file and held in an in-memory matrix
-per session for brute-force cosine search (fast with numpy installed).
+Vectors are stored in the same SQLite file and held in memory as one float32
+matrix per scope. Search is an exact cosine scan up to 200,000 vectors and an
+approximate IVF index above that (pure numpy, see :mod:`nomem.ann`); set
+``embedder.index_config = IndexConfig(...)`` to tune or turn it off.
 """
 
 from __future__ import annotations
@@ -37,6 +39,8 @@ try:  # optional accelerator
 except ImportError:  # pragma: no cover - exercised only without numpy
     _np = None
 
+from .ann import IndexConfig, VectorIndex
+
 
 class Embedder(ABC):
     """Turns text into L2-normalised vectors and searches them.
@@ -48,6 +52,8 @@ class Embedder(ABC):
 
     min_similarity: float = 0.1
     relative_floor: float = 0.5
+    #: When vector search turns approximate; ``None`` = :class:`~nomem.ann.IndexConfig` defaults.
+    index_config: Optional[IndexConfig] = None
 
     @abstractmethod
     def encode(self, texts: list[str]) -> list[list[float]]:
@@ -79,10 +85,19 @@ class Embedder(ABC):
         # one (``session_id=None``) used by cross-session search.
         for sid in (session_id, None):
             entry = self._cache().get(self._key(store, user_id, sid))
-            if entry is not None:
+            if entry is None:
+                continue
+            if _np is None:
                 entry["ids"].append(msg.id)
                 entry["rows"].append(vec)
                 entry["mat"] = None  # rebuilt lazily on next search
+            elif entry["index"] is None:
+                entry["index"] = VectorIndex(len(vec), self.index_config)
+                entry["index"].add([msg.id], [vec])
+            elif entry["index"].dim == len(vec):
+                entry["index"].add([msg.id], [vec])
+            else:
+                entry["skipped"] += 1
 
     def forget(self, store=None) -> None:
         """Drop cached vectors (all, or one store's) so the next search reloads them."""
@@ -93,7 +108,53 @@ class Embedder(ABC):
         for key in [k for k in self._cache() if k[0] == tok]:
             del self._cache()[key]
 
+    def vector_index(self, store, user_id: str, session_id: Optional[str]) -> Optional[VectorIndex]:
+        """The loaded :class:`~nomem.ann.VectorIndex` for a scope (``None`` without numpy or vectors)."""
+        if _np is None:
+            return None
+        entry = self._cache().get(self._key(store, user_id, session_id))
+        return entry["index"] if entry else None
+
+    def _load(self, store, user_id: str, session_id: Optional[str], dim: int) -> dict:
+        """numpy path: read a scope's vectors into a VectorIndex (once)."""
+        key = self._key(store, user_id, session_id)
+        entry = self._cache().get(key)
+        if entry is not None and (entry["index"] is None or entry["index"].dim == dim):
+            return entry
+        # Stream rows into the index in batches, so loading never holds more
+        # than the matrix plus one batch (not a list of every blob as well).
+        index = VectorIndex(dim, self.index_config)
+        if hasattr(store, "count_vectors"):
+            index.reserve(store.count_vectors(user_id, session_id))
+        rows = (store.iter_vectors(user_id, session_id) if hasattr(store, "iter_vectors")
+                else store.vectors(user_id, session_id))
+        ids, blobs, skipped = [], [], 0
+        for mid, blob in rows:
+            if len(blob) != 4 * dim:
+                skipped += 1
+                continue
+            ids.append(mid)
+            blobs.append(blob)
+            if len(ids) >= 8192:
+                index.add(ids, _np.frombuffer(b"".join(blobs), dtype=_np.float32).reshape(len(ids), dim))
+                ids, blobs = [], []
+        if ids:
+            index.add(ids, _np.frombuffer(b"".join(blobs), dtype=_np.float32).reshape(len(ids), dim))
+        if index.n == 0:
+            index = None
+        if skipped:
+            # Vectors from another embedder (a different size) can't be
+            # compared with this one's; search the ones that can be.
+            warnings.warn(
+                f"{skipped} stored vectors are not {dim}-dimensional "
+                "(written by a different embedder?) and are skipped; re-add those messages "
+                "to index them again.", RuntimeWarning, stacklevel=4)
+        entry = {"index": index, "skipped": skipped}
+        self._cache()[key] = entry
+        return entry
+
     def _matrix(self, store, user_id: str, session_id: Optional[str], dim: Optional[int] = None):
+        """Pure-Python path (no numpy): rows as lists, brute-force scan."""
         key = self._key(store, user_id, session_id)
         entry = self._cache().get(key)
         if entry is None:
@@ -109,8 +170,6 @@ class Embedder(ABC):
             dim = dim or len(entry["rows"][-1])
             keep = [j for j, r in enumerate(entry["rows"]) if len(r) == dim]
             if len(keep) < len(entry["rows"]):
-                # Vectors from another embedder (a different size) can't be
-                # compared with this one's; search the ones that can be.
                 if not entry.get("warned"):
                     warnings.warn(
                         f"{len(entry['rows']) - len(keep)} stored vectors are not {dim}-dimensional "
@@ -118,32 +177,31 @@ class Embedder(ABC):
                         "to index them again.", RuntimeWarning, stacklevel=3)
                     entry["warned"] = True
             entry["mat_ids"] = [entry["ids"][j] for j in keep]
-            rows = [entry["rows"][j] for j in keep]
-            entry["mat_rows"] = rows
-            entry["mat"] = _np.asarray(rows, dtype=_np.float32) if _np is not None and rows else rows
+            entry["mat_rows"] = [entry["rows"][j] for j in keep]
+            entry["mat"] = True
             entry["dim"] = dim
         return entry
 
-    def similar(self, store, user_id: str, session_id: Optional[str], text: str, k: int) -> list[tuple[int, float]]:
-        """``(message_id, cosine)`` for the ``k`` nearest stored messages."""
+    def similar(self, store, user_id: str, session_id: Optional[str], text: str, k: int,
+                exact: bool = False) -> list[tuple[int, float]]:
+        """``(message_id, cosine)`` for the ``k`` nearest stored messages.
+
+        Large scopes are searched through an approximate (IVF) index; pass
+        ``exact=True`` to force a full scan (see :class:`~nomem.ann.IndexConfig`).
+        """
         if k <= 0:
             return []
         q = _normalise(self.encode([text])[0])
+        if _np is not None:
+            index = self._load(store, user_id, session_id, len(q))["index"]
+            return index.search(q, k, exact=exact) if index is not None else []
         entry = self._matrix(store, user_id, session_id, len(q))
         ids = entry.get("mat_ids") or []
         if not ids:
             return []
-        if _np is not None:
-            sims = entry["mat"] @ _np.asarray(q, dtype=_np.float32)
-            sims = _np.nan_to_num(sims, nan=-1.0)
-            k = min(k, len(sims))
-            top = _np.argpartition(-sims, k - 1)[:k]
-            top = top[_np.argsort(-sims[top], kind="stable")].tolist()
-            sims = sims.tolist()
-        else:
-            sims = [sum(a * b for a, b in zip(row, q)) for row in entry["mat_rows"]]
-            sims = [x if x == x else -1.0 for x in sims]
-            top = sorted(range(len(sims)), key=lambda i: -sims[i])[:k]
+        sims = [sum(a * b for a, b in zip(row, q)) for row in entry["mat_rows"]]
+        sims = [x if x == x else -1.0 for x in sims]
+        top = sorted(range(len(sims)), key=lambda i: -sims[i])[:k]
         return [(ids[i], float(sims[i])) for i in top]
 
     def search(self, store, user_id: str, session_id: Optional[str], query: str, k: int) -> list[int]:
@@ -175,8 +233,9 @@ class HashingEmbedder(Embedder):
     hashed into ``dim`` buckets with a sign bit; the vector is L2-normalised.
     """
 
-    def __init__(self, dim: int = 512, ngrams: tuple = (3, 4, 5)):
+    def __init__(self, dim: int = 512, ngrams: tuple = (3, 4, 5), index: Optional[IndexConfig] = None):
         self.dim = dim
+        self.index_config = index
         self.ngrams = ngrams
 
     def encode(self, texts: list[str]) -> list[list[float]]:
@@ -203,9 +262,10 @@ class Model2VecEmbedder(Embedder):
     Hugging Face Hub; pass a local path to run fully offline.
     """
 
-    def __init__(self, model: str = "minishlab/potion-base-8M"):
+    def __init__(self, model: str = "minishlab/potion-base-8M", index: Optional[IndexConfig] = None):
         from model2vec import StaticModel  # lazy: keeps the core dependency-free
 
+        self.index_config = index
         self.model_name = model
         self._model = StaticModel.from_pretrained(model)
 
@@ -216,9 +276,10 @@ class Model2VecEmbedder(Embedder):
 class SentenceTransformerEmbedder(Embedder):
     """Any sentence-transformers encoder (``pip install sentence-transformers``)."""
 
-    def __init__(self, model: str = "BAAI/bge-small-en-v1.5", **kwargs):
+    def __init__(self, model: str = "BAAI/bge-small-en-v1.5", index: Optional[IndexConfig] = None, **kwargs):
         from sentence_transformers import SentenceTransformer  # lazy
 
+        self.index_config = index
         self.model_name = model
         self._model = SentenceTransformer(model, **kwargs)
 

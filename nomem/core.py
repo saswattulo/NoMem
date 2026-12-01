@@ -24,6 +24,7 @@ from __future__ import annotations
 import time
 import warnings
 from datetime import datetime
+from functools import lru_cache
 from typing import Optional, Union
 
 from . import annotate as A
@@ -504,12 +505,24 @@ class NoMem:
         why = getattr(self, "_why", {})
         rank = {m.id: i for i, m in enumerate(candidates)}
         included: list[Message] = []
-        passed: list[Message] = []
-        used = 0
 
         def cost_with(m: Message) -> int:
             items = sorted(included + [m], key=lambda x: rank[x.id])
             return self.counter.count_message("system", self._retrieved_block(items)["content"])
+
+        # cost_with renders the block once per candidate; look the candidates'
+        # conflicts up once here rather than in every render.
+        self._conflict_cache = self._prefetch_conflicts(candidates)
+        try:
+            return self._fill(candidates, cap, flex, exclude, log, shown, why, included, cost_with)
+        finally:
+            self._conflict_cache = None
+
+    def _fill(self, candidates, cap, flex, exclude, log, shown, why, included, cost_with):
+        """The two passes of :meth:`_retrieve`; ``included`` is shared with ``cost_with``."""
+        rank = {m.id: i for i, m in enumerate(candidates)}
+        passed: list[Message] = []
+        used = 0
 
         for m in candidates:
             if m.id in exclude:
@@ -705,16 +718,35 @@ class NoMem:
             return ""
         return ", other session"
 
+    def _prefetch_conflicts(self, candidates: list[Message]) -> Optional[dict]:
+        """Conflict rows (and the other sides' messages) for every candidate, read once."""
+        cc = self.conflict_config
+        if not candidates or not cc.enabled or cc.show_per_memory <= 0:
+            return None
+        ids = {m.id for m in candidates}
+        rows = [r for r in self.store.conflicts(self.user_id, list(ids)) if r["confidence"] >= cc.show_min_confidence]
+        need = {i for r in rows for i in (r["older_id"], r["newer_id"]) if i not in ids}
+        return {"ids": ids, "rows": rows, "msgs": self.store.get_messages(list(need)) if need else {}}
+
     def _conflict_notes(self, items: list[Message]) -> dict[int, str]:
         cc = self.conflict_config
         if not cc.enabled or cc.show_per_memory <= 0:
             return {}
         ids = {m.id for m in items}
-        rows = [r for r in self.store.conflicts(self.user_id, list(ids)) if r["confidence"] >= cc.show_min_confidence]
+        cache = getattr(self, "_conflict_cache", None)
+        if cache is not None and ids <= cache["ids"]:
+            rows = [r for r in cache["rows"] if r["older_id"] in ids or r["newer_id"] in ids]
+        else:
+            rows = [r for r in self.store.conflicts(self.user_id, list(ids))
+                    if r["confidence"] >= cc.show_min_confidence]
         if not rows:
             return {}
         need = [i for r in rows for i in (r["older_id"], r["newer_id"]) if i not in ids]
-        by_id = {m.id: m for m in items} | self.store.get_messages(need)
+        if cache is not None and all(i in cache["msgs"] for i in need):
+            others = {i: cache["msgs"][i] for i in need}
+        else:
+            others = self.store.get_messages(need)
+        by_id = {m.id: m for m in items} | others
         notes: dict[int, list[str]] = {}
         for r in sorted(rows, key=lambda r: -r["confidence"]):
             o, n = by_id.get(r["older_id"]), by_id.get(r["newer_id"])
@@ -785,5 +817,6 @@ def _check_scope(scope: str) -> None:
         raise ValueError(f"scope must be one of {SCOPES}, got {scope!r}")
 
 
+@lru_cache(maxsize=4096)  # called for every memory in every render of the block
 def _date(ts: float) -> str:
     return datetime.fromtimestamp(ts).strftime("%d %B %Y").lstrip("0")
