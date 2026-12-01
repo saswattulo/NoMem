@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Scale to 100k messages:** measured on one user with 100,000 real
+  LongMemEval turns (`benchmarks/scale_bench.py`, see `docs/scaling.md`):
+  `search` p50 93 -> 34 ms, `build_context` 215 -> 55 ms, peak RSS of a
+  reading process 1,310 -> 252 MB, first query after opening 3.2 -> 0.6 s,
+  writes no longer slow down as the store grows (59 -> 135 msg/s at 100k).
+  Retrieval results are unchanged. How: user-wide keyword search takes the
+  store-wide BM25 top-k and filters by user with primary-key lookups (exact,
+  with a fallback); new stores give each FTS row its message id as rowid so a
+  session's search seeks its id range; entity and session lookups seek their
+  indexes; conflict markers are read once per query; vectors are one float32
+  matrix per scope, streamed from SQLite.
+- **Vector index:** `nomem.ann.VectorIndex` and `IndexConfig` (pure numpy, no
+  new dependency). Exact scan below 200,000 vectors; an IVF index above it
+  (recall@10 against exact 0.97-0.99, 2x faster at 200k, 2.5x at 1M). Set it
+  per embedder: `Model2VecEmbedder(index=IndexConfig(...))`;
+  `similar(..., exact=True)` forces a full scan.
 - **Dates resolved, with rules:** a new `nomem.temporal` module resolves
   relative time expressions ("yesterday", "last Friday", "two weeks ago", "a
   few days ago", "last August", "last summer", "earlier this month", "in two

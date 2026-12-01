@@ -1,0 +1,96 @@
+{
+  "messages": 100000,
+  "sessions": 9636,
+  "ingest_s": 758.5,
+  "ingest_msgs_per_s": 132,
+  "ingest_rates": [
+    {
+      "at": 10000,
+      "msgs_per_s": 137
+    },
+    {
+      "at": 20000,
+      "msgs_per_s": 135
+    },
+    {
+      "at": 30000,
+      "msgs_per_s": 120
+    },
+    {
+      "at": 40000,
+      "msgs_per_s": 135
+    },
+    {
+      "at": 50000,
+      "msgs_per_s": 136
+    },
+    {
+      "at": 60000,
+      "msgs_per_s": 129
+    },
+    {
+      "at": 70000,
+      "msgs_per_s": 131
+    },
+    {
+      "at": 80000,
+      "msgs_per_s": 127
+    },
+    {
+      "at": 90000,
+      "msgs_per_s": 136
+    },
+    {
+      "at": 100000,
+      "msgs_per_s": 135
+    }
+  ],
+  "disk_mb": 595.0,
+  "disk_bytes_per_msg": 5950,
+  "runs": [
+    {
+      "mode": "exact",
+      "index": "exact",
+      "vectors": 100000,
+      "questions": 200,
+      "cold_first_query_s": 0.69,
+      "vector_recall_at10_vs_exact": 1.0,
+      "vector_recall_at100_vs_exact": 1.0,
+      "vector_p50_ms": 2.72,
+      "vector_p95_ms": 3.98,
+      "search_p50_ms": 38.44,
+      "search_p95_ms": 77.17,
+      "build_context_p50_ms": 56.69,
+      "build_context_p95_ms": 98.51,
+      "evidence_in_search_top10": 46.5,
+      "evidence_in_context": 44.0,
+      "rss_mb": 253.3,
+      "peak_rss_mb": 253.3,
+      "rss_model_and_store_mb": 75.6,
+      "vector_index_mb": 103.2
+    },
+    {
+      "mode": "ivf",
+      "index": "ivf",
+      "vectors": 100000,
+      "questions": 200,
+      "cold_first_query_s": 3.77,
+      "vector_recall_at10_vs_exact": 0.9715,
+      "vector_recall_at100_vs_exact": 0.9584,
+      "vector_p50_ms": 1.79,
+      "vector_p95_ms": 2.16,
+      "search_p50_ms": 38.49,
+      "search_p95_ms": 69.07,
+      "build_context_p50_ms": 55.76,
+      "build_context_p95_ms": 87.31,
+      "evidence_in_search_top10": 45.5,
+      "evidence_in_context": 43.0,
+      "rss_mb": 308.9,
+      "peak_rss_mb": 404.4,
+      "rss_model_and_store_mb": 75.6,
+      "vector_index_mb": 103.5,
+      "ivf_nlist": 316,
+      "ivf_nprobe": 39
+    }
+  ]
+}

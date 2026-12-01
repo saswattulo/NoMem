@@ -370,11 +370,13 @@ class SQLiteStore:
         """
         if session_id is None or not self.fts_rowid_is_id:
             return "", ()
-        lo, hi = self.conn.execute(
-            "SELECT MIN(id), MAX(id) FROM messages WHERE user_id = ? AND session_id = ?",
-            (user_id, session_id)).fetchone()
+        # Two single-aggregate queries: each is one seek on the scope index
+        # (SQLite only optimises MIN/MAX when alone in a query).
+        args = (user_id, session_id)
+        lo = self.conn.execute("SELECT MIN(id) FROM messages WHERE user_id = ? AND session_id = ?", args).fetchone()[0]
         if lo is None:
             return None
+        hi = self.conn.execute("SELECT MAX(id) FROM messages WHERE user_id = ? AND session_id = ?", args).fetchone()[0]
         return " AND f.rowid BETWEEN ? AND ?", (lo, hi)
 
     def in_session(self, user_id: str, session_id: Optional[str], ids) -> set[int]:

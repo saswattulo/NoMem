@@ -61,6 +61,7 @@ nav:
       - Results: benchmarks.md
       - NoMem vs Mem0: comparison.md
       - Latency, footprint and cost: performance.md
+      - Scaling to 100k messages: scaling.md
   - Project:
       - Design and research: research.md
       - FAQ: faq.md
