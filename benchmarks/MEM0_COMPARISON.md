@@ -16,7 +16,7 @@ sits in the evaluation, never in NoMem: `benchmarks/qa_bench.py` (section
 [End-to-end answer accuracy](#end-to-end-answer-accuracy-llm-judged-j) below)
 runs NoMem, Mem0 OSS and two reference contexts through Mem0's own LoCoMo
 answer and judge prompts. With gpt-4o-mini at 1,000 tokens, NoMem's packed
-search scores J 73.3, real Mem0 OSS with its LLM extraction (`infer=True`)
+search scores J 73.8, real Mem0 OSS with its LLM extraction (`infer=True`)
 69.4, and Mem0 OSS without it (`infer=False`) 60.9.
 
 ## Measured: Mem0 with `infer=False` vs NoMem
@@ -138,6 +138,8 @@ cost; its row is Mem0's published number.
 | `nomem` (`build_context`), retuned 2026-11-30 | 70.7 | 79.4 | 55.3 | 68.2 | **47.9** | 51.4 | 47.5% |
 | `nomem-search` (packed), dates resolved 2026-12-01 | **73.3** | 80.7 | **58.5** | 74.8 | 45.8 | **53.1** | **54.0%** |
 | `nomem` (`build_context`), dates resolved 2026-12-01 | 72.0 | 79.0 | 57.4 | 74.1 | 45.8 | 51.9 | 52.7% |
+| `nomem-search` (packed), week labels + named-date boost 2026-12-02 | **73.8** | **81.7** | **58.9** | 74.8 | 45.8 | **53.5** | **56.0%** |
+| `nomem` (`build_context`), week labels + named-date boost 2026-12-02 | 72.3 | 79.6 | 57.4 | 74.5 | 45.8 | 52.4 | 54.7% |
 | `mem0-infer` (OSS 2.2.1, `infer=True`), 2026-11-30 | 69.4 | 73.8 | 56.4 | **75.4** | **49.0** | 48.0 | **50.0%** |
 | `mem0` (OSS 2.2.1, `infer=False`) | 60.9 | 67.5 | 48.6 | 61.1 | 38.5 | 44.7 | 40.8% |
 | `none` | 3.3 | | | | | 1.8 | 0.5% |
@@ -153,6 +155,22 @@ What it shows:
   Single-hop moved -0.9 and -0.4 (noise level for one run). Answering and
   judging both systems cost about $0.31 through the Batch API (4.0M input
   tokens).
+* **Week labels and named dates** (2026-12-02): "last week" is labelled
+  against the day it was said ("the week before 3 July 2023", the way
+  LoCoMo's own answers phrase it) instead of by its Monday, and a question
+  that spells out a date ("What did Sam do on 4 December 2023?") lifts turns
+  said in or naming it (`time_match_boost`). Overall J 73.3 -> 73.8 and
+  72.0 -> 72.3, mostly single-hop (+1.0 / +0.6). Temporal is unchanged at
+  74.8 for packed search (+0.3 for `build_context`), still 2 questions
+  behind real Mem0's 75.4. A first run also relabelled weekends ("the
+  weekend before 17 July 2023"): temporal fell to 73.5, because the reader
+  then picked a single wrong day, so weekends keep their dates ("weekend of
+  8-9 July 2023"). Both runs together cost about $0.10 (Batch API; unchanged
+  contexts came from the cache). Rule-based ideas for multi-hop (session
+  diversity, pseudo-relevance feedback, date-grouped packing, sentence
+  excerpts, a stronger long-turn penalty) moved evidence recall by less than
+  1 point or lowered it; about 29% of multi-hop evidence turns are outside
+  the top 100 results, often because the answer is in a shared photo.
 * **Real Mem0** (`infer=True`, run 2026-11-30) scores 69.4: 2.7 points behind
   NoMem's packed search and 1.3 behind `build_context`, and 8.5 above Mem0
   without its LLM. Setup: gpt-4o-mini (temperature 0) extracts facts with

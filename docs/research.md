@@ -34,12 +34,12 @@ context; full tables and method in [Benchmarks](benchmarks.md) and
 
 | | LoCoMo | LongMemEval |
 | --- | --- | --- |
-| Answer accuracy (gpt-4o-mini J), NoMem search, packed | **73.3** | **76.0** |
-| Answer accuracy, NoMem `build_context()` | 72.0 | 74.2 |
+| Answer accuracy (gpt-4o-mini J), NoMem search, packed | **73.8** | **76.0** |
+| Answer accuracy, NoMem `build_context()` | 72.3 | 74.2 |
 | Answer accuracy, Mem0 OSS (`infer=True`, LLM extraction), packed | 69.4 | not run |
 | Answer accuracy, Mem0 OSS (`infer=False`, no LLM), packed | 60.9 | 70.4 |
 | Search recall@5 (LoCoMo turns, LME sessions) | 62.3% | 93.3% |
-| Context recall, `build_context()` | 76.2% | 83.8% |
+| Context recall, `build_context()` | 76.2% | 83.5% |
 
 Retrieval rows use Model2Vec; rules only gives 59.6 / 89.7 and 73.5 / 78.2.
 The LLM is in the benchmark only. On one LoCoMo conversation, `add` takes

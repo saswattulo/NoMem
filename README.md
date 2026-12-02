@@ -75,18 +75,18 @@ LlamaIndex and CrewAI. See [Framework adapters](https://saswattulo.github.io/NoM
 Answer accuracy with gpt-4o-mini as reader and judge and a 1,000-token context.
 The LLM is in the benchmark only; NoMem itself makes no LLM calls.
 
-![Answer accuracy on LoCoMo and LongMemEval: NoMem search 73.3 and 76.0, NoMem build_context 72.0 and 74.2, Mem0 OSS infer=True 69.4 on LoCoMo, Mem0 OSS infer=False 60.9 and 70.4, no memory 3.3 and 9.2](https://raw.githubusercontent.com/saswattulo/NoMem/main/docs/assets/results.svg)
+![Answer accuracy on LoCoMo and LongMemEval: NoMem search 73.8 and 76.0, NoMem build_context 72.3 and 74.2, Mem0 OSS infer=True 69.4 on LoCoMo, Mem0 OSS infer=False 60.9 and 70.4, no memory 3.3 and 9.2](https://raw.githubusercontent.com/saswattulo/NoMem/main/docs/assets/results.svg)
 
 | System | LLM calls to store | LoCoMo (1,540 q) | LongMemEval (500 q) |
 | --- | --- | --- | --- |
-| **NoMem** search, packed | none | **73.3** | **76.0** |
-| **NoMem** `build_context()` | none | 72.0 | 74.2 |
+| **NoMem** search, packed | none | **73.8** | **76.0** |
+| **NoMem** `build_context()` | none | 72.3 | 74.2 |
 | Mem0 OSS, `infer=True` (LLM fact extraction) | 3,011 calls, $2.34 | 69.4 | not run (~$210) |
 | Mem0 OSS, `infer=False` (raw turns) | none | 60.9 | 70.4 |
 | No memory | none | 3.3 | 9.2 |
 
 On LoCoMo by question type, NoMem leads Mem0 (`infer=True`) on single-hop
-(80.7 vs 73.8) and multi-hop (58.5 vs 56.4); Mem0 leads on temporal
+(81.7 vs 73.8) and multi-hop (58.9 vs 56.4); Mem0 leads on temporal
 (75.4 vs 74.8) and open-domain (49.0 vs 45.8).
 
 | Scaling, one user with 100,000 messages | Before (v0.3) | Now |
