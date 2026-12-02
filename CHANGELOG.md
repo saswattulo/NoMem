@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Docs:** the landing page now leads with LoCoMo against Mem0 with its LLM
+  (`infer=True`), shows both Mem0 modes, and gives 95% intervals on every
+  answer-accuracy score (`benchmarks/bootstrap_ci.py`, paired bootstrap, no
+  LLM calls). Latency numbers are the on-disk ones everywhere, each results
+  table says which version and date it ran on, and the "Thirty seconds"
+  example now sets its dates and is checked by a test.
+
+## 0.4.0 (2026-12-01)
+
+Highlights: cross-session recall (`scope="user"`), rule-based date
+resolution, scaling to 100k messages, score fusion retrieval, framework
+adapters and `forget()`. Still no LLM inside NoMem. LoCoMo J (gpt-4o-mini,
+1,000 tokens): 73.3 packed search, 72.0 `build_context`, vs real Mem0
+(`infer=True`) 69.4.
+
 - **Scale to 100k messages:** measured on one user with 100,000 real
   LongMemEval turns (`benchmarks/scale_bench.py`, see `docs/scaling.md`):
   `search` p50 93 -> 34 ms, `build_context` 215 -> 55 ms, peak RSS of a

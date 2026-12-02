@@ -32,9 +32,9 @@ PyPI trusted publishing, so no API token is stored anywhere.
     ```
 
 3. Merge to `main`, then create a GitHub release with a tag such as
-   `v0.3.0`. The `publish to PyPI` workflow builds the sdist and wheel and
+   `v0.4.0`. The `publish to PyPI` workflow builds the sdist and wheel and
    uploads them.
-4. Check `pip install nomem-ai==0.3.0` in a fresh environment.
+4. Check `pip install nomem-ai==0.4.0` in a fresh environment.
 
 To try the upload first, add a pending publisher on
 [test.pypi.org](https://test.pypi.org) the same way and point a copy of the

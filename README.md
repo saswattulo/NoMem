@@ -1,21 +1,24 @@
 # NoMem — Not Only Memory
 
+LLM-free memory for agents.
+
 ```text
 ┏┓╻┏━┓┏┳┓┏━╸┏┳┓
 ┃┗┫┃ ┃┃┃┃┣╸ ┃┃┃
 ╹ ╹┗━┛╹ ╹┗━╸╹ ╹
-▀▀▀▀▀▀▀▀▀▀▀▀▔▔▔ LLM-free memory for agents
+▀▀▀▀▀▀▀▀▀▀▀▀▔▔▔
 ```
 
 A memory layer for agents with **no LLM anywhere in the pipeline**. NoMem
 stores every message verbatim in SQLite, indexes it with deterministic rules,
 and builds a context that is guaranteed to fit your token budget, with a log
-of every decision. Writes take under a millisecond and cost nothing.
+of every decision. Writes take about 3 ms on disk and cost nothing.
 
 **[Docs](https://saswattulo.github.io/NoMem/)** ·
 **PyPI:** [`nomem-ai`](https://pypi.org/project/nomem-ai/) ·
 [Benchmarks](https://saswattulo.github.io/NoMem/benchmarks/) · [NoMem vs Mem0](https://saswattulo.github.io/NoMem/comparison/) ·
-[Design and research](https://saswattulo.github.io/NoMem/research/)
+[Design and research](https://saswattulo.github.io/NoMem/research/) ·
+[What we tried and threw away](benchmarks/TRAJECTORY.md)
 
 ## Install
 
@@ -27,6 +30,11 @@ pip install "nomem-ai[langgraph]"  # or langchain, openai-agents, anthropic, lla
 ```
 
 The import name is still `nomem`.
+
+CrewAI pins `openai<3` and recent OpenAI Agents SDK releases need `openai>=3`.
+Installing both extras in one environment works, but pip falls back to an
+older Agents SDK (0.20 as of December 2026); use separate environments if you
+need the latest of both.
 
 ## Quickstart
 
@@ -77,19 +85,24 @@ The LLM is in the benchmark only; NoMem itself makes no LLM calls.
 
 ![Answer accuracy on LoCoMo and LongMemEval: NoMem search 73.8 and 76.0, NoMem build_context 72.3 and 74.2, Mem0 OSS infer=True 69.4 on LoCoMo, Mem0 OSS infer=False 60.9 and 70.4, no memory 3.3 and 9.2](https://raw.githubusercontent.com/saswattulo/NoMem/main/docs/assets/results.svg)
 
-| System | LLM calls to store | LoCoMo (1,540 q) | LongMemEval (500 q) |
+| System | LLM calls to store | LoCoMo J (1,540 q) | LongMemEval (500 q) |
 | --- | --- | --- | --- |
-| **NoMem** search, packed | none | **73.8** | **76.0** |
-| **NoMem** `build_context()` | none | 72.3 | 74.2 |
-| Mem0 OSS, `infer=True` (LLM fact extraction) | 3,011 calls, $2.34 | 69.4 | not run (~$210) |
-| Mem0 OSS, `infer=False` (raw turns) | none | 60.9 | 70.4 |
+| **NoMem** search, packed | none | **73.3** (71.0-75.5) | **76.0** (72.2-79.6) |
+| **NoMem** `build_context()` | none | 72.0 (69.7-74.2) | 74.2 |
+| Mem0 OSS, `infer=True` (its normal LLM pipeline) | 1 per `add` (3,011 calls, $2.34) | 69.4 (67.1-71.8) | not run (~$210) |
+| Mem0 OSS, `infer=False` (raw turns, no LLM) | none | 60.9 (58.4-63.4) | 70.4 (66.4-74.4) |
 | No memory | none | 3.3 | 9.2 |
 
-On LoCoMo by question type, NoMem leads Mem0 (`infer=True`) on single-hop
-(81.7 vs 73.8) and multi-hop (58.9 vs 56.4); Mem0 leads on temporal
-(75.4 vs 74.8) and open-domain (49.0 vs 45.8).
+gpt-4o-mini answers and judges, 1,000-token context, one run at temperature 0.
+Ranges are 95% intervals from a paired bootstrap over questions
+(`benchmarks/bootstrap_ci.py`). On LoCoMo, NoMem search leads Mem0 `infer=True`
+by 3.8 points (+1.5 to +6.2) and `build_context()` by 2.5 (+0.1 to +4.9). By
+question type, NoMem's single-hop lead is clear (+6.9, +3.9 to +9.9);
+multi-hop, temporal and open-domain are within noise. On LongMemEval the
+comparison is against Mem0 without its LLM only: +5.6 (+1.8 to +9.6). NoMem
+0.4.0, `mem0ai` 2.2.1, measured 2026-11-30 to 2026-12-01.
 
-| Scaling, one user with 100,000 messages | Before (v0.3) | Now |
+| Scaling, one user with 100,000 messages | Before (main, 2026-12-01) | 0.4.0 |
 | --- | --- | --- |
 | `search(k=10)` p50 / p95 | 93 / 202 ms | **34 / 59 ms** |
 | `build_context()` p50 / p95 | 215 / 342 ms | **55 / 78 ms** |
@@ -108,6 +121,9 @@ pip install -e ".[dev]"
 pytest
 python benchmarks/run_all.py   # retrieval and stress benchmarks, no LLM
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the code map, the complexity
+check and what a pull request needs.
 
 ## License
 

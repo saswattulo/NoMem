@@ -23,9 +23,10 @@ gpt-4o-mini answers and judges, 1,000-token context, one run (2026-11-29;
 `infer=True` is Mem0's normal pipeline: gpt-4o-mini extracts facts on every
 `add` (2 turns per call, as Mem0's own LoCoMo evaluation does; each turn's
 date is given as Mem0's observation date). Measured 2026-11-30: 3,011
-extraction calls, 6,364 facts, $2.34. Real Mem0 beats NoMem on temporal
-questions (75.4 vs 74.8) and open-domain (49.0 vs 45.8); NoMem leads on
-single-hop (81.7 vs 73.8) and multi-hop (58.9 vs 56.4). Before NoMem resolved
+extraction calls, 6,364 facts, $2.34. By question type, NoMem leads
+on single-hop (80.7 vs 73.8, a clear gap: +3.9 to +9.9 at 95%). Multi-hop
+(58.5 vs 56.4), temporal (74.8 vs 75.4) and open-domain (45.8 vs 49.0) are
+within noise: each 95% interval spans zero (`benchmarks/bootstrap_ci.py`). Before NoMem resolved
 relative dates with rules (2026-12-01), the temporal gap was 75.4 vs 68.5. LongMemEval with
 `infer=True` would cost about $210 (one LLM call per turn over 247k turns),
 so that column still compares against `infer=False` only.
@@ -40,18 +41,27 @@ are not comparable.
 ## Retrieval
 
 Current defaults, rules only and with Model2Vec (`potion-base-8M`), all
-questions (2026-11-30):
+questions. NoMem 0.4.0, `benchmarks/run_all.py --longmemeval-limit 0`,
+4 CPUs, 2026-12-02:
 
 | | Rules only | + Model2Vec |
 | --- | --- | --- |
-| LoCoMo search recall@5 (1,531 q) | 59.6% | **62.3%** |
-| LoCoMo context recall, 1,000 tokens | 73.5% | **76.2%** |
-| LongMemEval session recall@5 (470 q) | 89.7% | **93.3%** |
-| LongMemEval turn recall@5 | 72.9% | **79.3%** |
-| LongMemEval context recall, 1,000 tokens | 78.2% | **83.5%** |
-| Query latency at 50k messages, p50 | 3 ms | 9 ms |
-| Write throughput | ~3,000 msg/s | ~2,000 msg/s |
+| LoCoMo search recall@5 (1,531 q) | 60.7% | **63.3%** |
+| LoCoMo context recall, 1,000 tokens | 73.8% | **76.5%** |
+| LongMemEval session recall@5 (470 q) | 89.8% | **93.4%** |
+| LongMemEval turn recall@5 | 72.6% | **79.3%** |
+| LongMemEval context recall, 1,000 tokens | 78.1% | **83.7%** |
+| Query latency at 50k messages, p50, in memory | 2.3 ms | 6.7 ms |
+| Write throughput, in memory, short messages | ~3,800 msg/s | ~2,400 msg/s |
 | Model calls per write | 0 | 1 embedding |
+
+Recall@5 asks whether the evidence turn is among the top 5 results. What an
+app hands its model is the packed context, about 30 matches in 1,000
+tokens, which is what context recall measures and what the answer-accuracy
+scores above are built on. Writes and queries here run in memory on
+`stress.py`'s short messages; on disk a write takes about 3 ms
+([Performance](performance.md)), and with 100,000 long real turns a store
+takes about 130 writes per second ([Scaling](scaling.md)).
 
 For reference, v0.1 (FTS5 only) had 50.9% LoCoMo recall@5 and 190 ms
 queries at 50k messages. One user with 100k real messages (LongMemEval

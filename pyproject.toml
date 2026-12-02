@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nomem-ai"
-version = "0.3.0"
+version = "0.4.0"
 description = "Not Only Memory — a transparent, token-budgeted, LLM-free memory layer for agentic and RAG applications."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -38,7 +38,7 @@ embed = ["model2vec>=0.4", "numpy>=1.24"]
 mcp = ["mcp>=1.2"]
 all = ["tiktoken>=0.5", "model2vec>=0.4", "numpy>=1.24", "mcp>=1.2"]
 docs = ["mkdocs-material>=9.5"]
-dev = ["pytest>=7", "build>=1", "twine>=5"]
+dev = ["pytest>=7", "build>=1", "twine>=5", "radon>=6", "xenon>=0.9"]
 
 [project.scripts]
 nomem = "nomem.cli:main"

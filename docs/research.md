@@ -38,10 +38,12 @@ context; full tables and method in [Benchmarks](benchmarks.md) and
 | Answer accuracy, NoMem `build_context()` | 72.3 | 74.2 |
 | Answer accuracy, Mem0 OSS (`infer=True`, LLM extraction), packed | 69.4 | not run |
 | Answer accuracy, Mem0 OSS (`infer=False`, no LLM), packed | 60.9 | 70.4 |
-| Search recall@5 (LoCoMo turns, LME sessions) | 62.3% | 93.3% |
-| Context recall, `build_context()` | 76.2% | 83.5% |
+| Search recall@5 (LoCoMo turns, LME sessions) | 63.3% | 93.4% |
+| Context recall, `build_context()` | 76.5% | 83.7% |
 
-Retrieval rows use Model2Vec; rules only gives 59.6 / 89.7 and 73.5 / 78.2.
+Retrieval rows use Model2Vec (NoMem 0.4.0, 2026-12-02); rules only gives
+60.7 / 89.8 and 73.8 / 78.1. Answer accuracy with 95% intervals is in
+[NoMem vs Mem0](comparison.md#answer-accuracy-with-confidence-intervals).
 The LLM is in the benchmark only. On one LoCoMo conversation, `add` takes
 2.7 ms and `build_context()` 8.8 ms (p50, on disk), against 6.5 ms and
 18.3 ms for Mem0 without its LLM and 1.4 s per `add` with it.

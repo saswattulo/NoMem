@@ -183,6 +183,7 @@ class Retriever:
         return {name: lst for name, lst in lists.items() if lst}
 
     def search(self, query: str, k: int, now: float, session=_OWN) -> list[Hit]:
+        """The best ``k`` messages for ``query``: fuse the rankers, adjust, de-duplicate."""
         if k <= 0 or not query or not query.strip():
             return []
         c = self.config
@@ -195,95 +196,104 @@ class Retriever:
             fused = _fuse_scores(scored, c.weights, c.rrf_k, c.keyword_power)
         if not fused:
             return []
-        # Neighbouring turns: an answer often sits right after the turn that
-        # shares the question's words. Each neighbour of a top hit gains a
-        # share of that hit's score (never a rank of its own, so a neighbour
-        # with no evidence of its own can't outrank the hit that found it).
         cue = c.assistant_cue_boost != 1.0 and A.asks_about_assistant(query)
         when = c.when_time_boost != 1.0 and T.asks_when(query)
-        cw = c.weights.get("context", 0)
-        if cw and c.context_span > 0:
-            seeds = fused[: c.context_seeds]
-            nb = self.store.neighbors(self.user_id, sid, [i for i, _ in seeds], c.context_span)
-            acc = dict(fused)
-            ctx: list[int] = []
-            roles = {}
-            if c.context_same_role:
-                allj = [i for i, _ in seeds] + [j for v in nb.values() for j in v]
-                roles = {m.id: m.role for m in self.store.get_messages(allj).values()}
-            for i, sc in seeds:
-                for j in nb.get(i, []):
-                    if c.context_same_role and roles.get(j) != roles.get(i) \
-                            and not (cue and roles.get(j) == "assistant"):
-                        continue
-                    acc[j] = acc.get(j, 0.0) + cw * sc
-                    if j not in ctx:
-                        ctx.append(j)
-            lists["context"] = ctx
-            fused = sorted(acc.items(), key=lambda t: (-t[1], -t[0]))
+        if c.weights.get("context", 0) and c.context_span > 0:
+            fused, lists["context"] = self._add_neighbours(fused, sid, cue)
         ids = [i for i, _ in fused]
         msgs = self.store.get_messages(ids)
         ann = self.store.annotations(ids)
         timed = self.store.timed_ids(ids) if when else set()
-        named = set()
-        if c.time_match_boost != 1.0 and not when:
-            # Only dates the question spells out ("October 2023"): a relative
-            # one ("last month") is better left to the ``time`` ranker.
-            ranges = list(dict.fromkeys((t.t_start, t.t_end) for t in T.find(query, now) if not t.relative))
-            if ranges:
-                named = self.store.in_time_ranges(ids, ranges)
-        reasons: dict[int, list[str]] = {}
-        for name, lst in lists.items():
-            for rank, i in enumerate(lst):
-                reasons.setdefault(i, []).append(f"{name}#{rank + 1}")
-        for i in named:
-            reasons.setdefault(i, []).append("in-named-time")
+        scored_ids = sorted(
+            ((self._adjust(base, msgs[i], ann.get(i, {}), now, cue, when and i in timed), i)
+             for i, base in fused if i in msgs),
+            key=lambda t: (-t[0], -t[1]),
+        )
+        return self._dedupe(scored_ids, msgs, ann, _reasons(lists), k)
 
-        scored: list[tuple[float, int]] = []
-        for i, base in fused:
-            if i not in msgs:
-                continue
-            a = ann.get(i, {})
-            imp = a.get("importance", 0.5)
-            score = base * (1 - c.importance_weight / 2 + c.importance_weight * imp)
-            if c.length_penalty:
-                n = len(msgs[i].content)
-                if n > c.length_pivot:
-                    score *= (c.length_pivot / n) ** c.length_penalty
-            if cue and msgs[i].role == "assistant":
-                score *= c.assistant_cue_boost
-            if when and i in timed:
-                score *= c.when_time_boost
-            if i in named:
-                score *= c.time_match_boost
-            if c.recency_half_life_days:
-                age_days = max(0.0, (now - msgs[i].created_at) / 86400)
-                score *= 0.5 + 0.5 * math.exp(-math.log(2) * age_days / c.recency_half_life_days)
-            scored.append((score, i))
-        scored.sort(key=lambda t: (-t[0], -t[1]))
+    def _add_neighbours(self, fused: list[tuple[int, float]], sid,
+                        cue: bool) -> tuple[list[tuple[int, float]], list[int]]:
+        """Give each top hit's neighbouring turns a share of its score.
 
-        # Collapse exact and near duplicates: keep the best-scored copy and
-        # note how many times it was said (repetition is a signal, not noise).
+        An answer often sits right after the turn that shares the question's
+        words. A neighbour gains a share of the hit's score but never a rank
+        of its own, so one with no evidence of its own can't outrank the hit
+        that found it. Returns the re-sorted scores and the neighbours added.
+        """
+        c = self.config
+        cw = c.weights["context"]
+        seeds = fused[: c.context_seeds]
+        nb = self.store.neighbors(self.user_id, sid, [i for i, _ in seeds], c.context_span)
+        roles = {}
+        if c.context_same_role:
+            allj = [i for i, _ in seeds] + [j for v in nb.values() for j in v]
+            roles = {m.id: m.role for m in self.store.get_messages(allj).values()}
+        acc = dict(fused)
+        added: list[int] = []
+        for i, sc in seeds:
+            for j in nb.get(i, []):
+                if c.context_same_role and roles.get(j) != roles.get(i) \
+                        and not (cue and roles.get(j) == "assistant"):
+                    continue
+                acc[j] = acc.get(j, 0.0) + cw * sc
+                if j not in added:
+                    added.append(j)
+        return sorted(acc.items(), key=lambda t: (-t[1], -t[0])), added
+
+    def _adjust(self, base: float, m: Message, ann: dict, now: float, cue: bool, timed: bool) -> float:
+        """A fused score after importance, length, cue, time-question and recency adjustments."""
+        c = self.config
+        imp = ann.get("importance", 0.5)
+        score = base * (1 - c.importance_weight / 2 + c.importance_weight * imp)
+        n = len(m.content)
+        if c.length_penalty and n > c.length_pivot:
+            score *= (c.length_pivot / n) ** c.length_penalty
+        if cue and m.role == "assistant":
+            score *= c.assistant_cue_boost
+        if timed:
+            score *= c.when_time_boost
+        if c.recency_half_life_days:
+            age_days = max(0.0, (now - m.created_at) / 86400)
+            score *= 0.5 + 0.5 * math.exp(-math.log(2) * age_days / c.recency_half_life_days)
+        return score
+
+    def _dedupe(self, scored: list[tuple[float, int]], msgs: dict, ann: dict,
+                reasons: dict[int, list[str]], k: int) -> list[Hit]:
+        """Collapse exact and near duplicates, best first, up to ``k`` hits.
+
+        The best-scored copy is kept and notes how many times it was said:
+        repetition is a signal, not noise.
+        """
         hits: list[Hit] = []
-        kept_hashes: list[tuple[str, int, Hit]] = []
+        kept: list[tuple[Optional[str], Optional[int], Hit]] = []
         for score, i in scored:
             a = ann.get(i, {})
             h, sh = a.get("norm_hash"), a.get("simhash")
-            dup = None
-            for kh, ksh, hit in kept_hashes:
-                if (h and h == kh) or (sh is not None and ksh is not None
-                                       and A.hamming(sh, ksh) <= c.near_dup_bits):
-                    dup = hit
-                    break
+            dup = next((hit for kh, ksh, hit in kept if self._same(h, sh, kh, ksh)), None)
             if dup is not None:
                 dup.reasons.append(f"repeats #{i}")
                 continue
             hit = Hit(msgs[i], score, reasons.get(i, []))
             hits.append(hit)
-            kept_hashes.append((h, sh, hit))
+            kept.append((h, sh, hit))
             if len(hits) >= k:
                 break
         return hits
+
+    def _same(self, h, sh, kh, ksh) -> bool:
+        """Two messages are copies: same normalised text, or near-identical simhash."""
+        if h and h == kh:
+            return True
+        return sh is not None and ksh is not None and A.hamming(sh, ksh) <= self.config.near_dup_bits
+
+
+def _reasons(lists: dict[str, list[int]]) -> dict[int, list[str]]:
+    """Each message's ranks in the ranker lists, e.g. ``["keyword#1", "entity#3"]``."""
+    reasons: dict[int, list[str]] = {}
+    for name, lst in lists.items():
+        for rank, i in enumerate(lst):
+            reasons.setdefault(i, []).append(f"{name}#{rank + 1}")
+    return reasons
 
 
 # Words in a question that point at a slot attribute.

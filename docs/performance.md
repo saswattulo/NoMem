@@ -6,7 +6,9 @@ quality side of the comparison (recall and LLM-judged answer accuracy) is in
 [NoMem vs Mem0](comparison.md).
 
 Measured on 2026-11-30 with `benchmarks/perf_bench.py` on a 4-CPU x86_64
-cloud container (15.7 GB RAM, Python 3.13), NoMem 0.3.0 and `mem0ai` 2.2.1.
+cloud container (15.7 GB RAM, Python 3.13), NoMem from main on that day (after 0.3.0, before 0.4.0; the code measured
+shipped in 0.4.0, and 0.4.0 has since made writes faster on large stores, see
+[Scaling](scaling.md)) and `mem0ai` 2.2.1.
 Raw output:
 [`benchmarks/perf_results.json`](https://github.com/saswattulo/NoMem/blob/main/benchmarks/perf_results.json).
 
