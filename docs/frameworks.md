@@ -264,8 +264,10 @@ researcher = Agent(role="Researcher", goal="...", backstory="...",
 ```
 
 !!! note "CrewAI and the OpenAI Agents SDK"
-    At the time of writing CrewAI pins `openai<3` and the OpenAI Agents SDK
-    needs `openai>=3`, so the two extras cannot share one environment.
+    CrewAI pins `openai<3` and recent OpenAI Agents SDK releases need
+    `openai>=3`. Both extras install together, but pip then falls back to an
+    older Agents SDK (0.20 as of December 2026, against 0.26 alone). Use
+    separate environments if you need the latest of both.
 
 ## Forgetting
 

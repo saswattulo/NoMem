@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Docs:** the landing page now leads with LoCoMo against Mem0 with its LLM
+  (`infer=True`), shows both Mem0 modes, and gives 95% intervals on every
+  answer-accuracy score (`benchmarks/bootstrap_ci.py`, paired bootstrap, no
+  LLM calls). Latency numbers are the on-disk ones everywhere, each results
+  table says which version and date it ran on, and the "Thirty seconds"
+  example now sets its dates and is checked by a test.
+
 ## 0.4.0 (2026-12-01)
 
 Highlights: cross-session recall (`scope="user"`), rule-based date
