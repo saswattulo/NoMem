@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Fix:** the named-date boost (`RetrievalConfig.time_match_boost`) was
+  dropped from `Retriever.search` when the complexity refactor and the
+  temporal changes were merged together, so it had no effect and its test
+  failed on main. It is back, in its own helper; LoCoMo retrieval matches the
+  temporal branch exactly (rules only R@5 61.5, context recall 73.9).
 - **Docs:** the landing page now leads with LoCoMo against Mem0 with its LLM
   (`infer=True`), shows both Mem0 modes, and gives 95% intervals on every
   answer-accuracy score (`benchmarks/bootstrap_ci.py`, paired bootstrap, no

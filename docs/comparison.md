@@ -36,8 +36,8 @@ candidate matches). Ranges, gaps and the per-type picture are under
 `add` (2 turns per call, as Mem0's own LoCoMo evaluation does; each turn's
 date is given as Mem0's observation date). Measured 2026-11-30: 3,011
 extraction calls, 6,364 facts, $2.34. By question type, NoMem leads
-on single-hop (80.7 vs 73.8, a clear gap: +3.9 to +9.9 at 95%). Multi-hop
-(58.5 vs 56.4), temporal (74.8 vs 75.4) and open-domain (45.8 vs 49.0) are
+on single-hop (81.7 vs 73.8, a clear gap: +5.0 to +10.8 at 95%). Multi-hop
+(58.9 vs 56.4), temporal (74.8 vs 75.4) and open-domain (45.8 vs 49.0) are
 within noise: each 95% interval spans zero (`benchmarks/bootstrap_ci.py`). Before NoMem resolved
 relative dates with rules (2026-12-01), the temporal gap was 75.4 vs 68.5. LongMemEval with
 `infer=True` would cost about $210 (one LLM call per turn over 247k turns),

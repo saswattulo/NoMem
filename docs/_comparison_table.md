@@ -9,11 +9,11 @@
 | LLM calls per write as normally used | **0** | 1 (Mem0's default `infer=True`) |
 
 Recall measured 2026-11-28 with `benchmarks/mem0_bench.py`, both systems in
-the same run (NoMem between 0.3.0 and 0.4.0; 0.4.0 scores 63.3% on the first
+the same run (NoMem between 0.3.0 and 0.4.0; current main scores 63.8% on the first
 row); latency 2026-11-30 with `benchmarks/perf_bench.py` on one
 LoCoMo conversation written to disk (details in [Performance](performance.md)).
 Recall@5 asks whether the single evidence turn is among the top 5 results. The
 context an app actually hands its model packs about 30 matches into 1,000
 tokens, and holds the evidence for about three LoCoMo questions in four
 (context recall in [Benchmarks](benchmarks.md#retrieval)). That is why a
-recall@5 near 60% still yields 73.3 answer accuracy.
+recall@5 near 60% still yields 73.8 answer accuracy.

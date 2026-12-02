@@ -14,7 +14,7 @@ wins, so list the newest run last. The published LoCoMo intervals:
     python benchmarks/bootstrap_ci.py \\
         benchmarks/results/qa_openai_gpt-4o-mini_b1000-potion_rows.jsonl \\
         benchmarks/results/qa_openai_gpt-4o-mini_b1000-potion-infer_rows.jsonl \\
-        benchmarks/results/qa_openai_gpt-4o-mini_b1000-potion-dates_rows.jsonl \\
+        benchmarks/results/qa_openai_gpt-4o-mini_b1000-potion-weeks2_rows.jsonl \\
         --systems nomem-search,nomem,mem0-infer,mem0 --by-category
 """
 
