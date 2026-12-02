@@ -35,26 +35,34 @@ pip install nomem-ai
 
 <div class="nm-stats" markdown>
 <div markdown><strong>0</strong><span>model calls per write</span></div>
-<div markdown><strong>&lt;1 ms</strong><span>to store a message</span></div>
-<div markdown><strong>76.0</strong><span>LongMemEval answer accuracy (Mem0 OSS: 70.4)</span></div>
+<div markdown><strong>~3 ms</strong><span>to store a message on disk</span></div>
+<div markdown><strong>73.3</strong><span>LoCoMo answer accuracy (Mem0 with its LLM: 69.4)</span></div>
 <div markdown><strong>0</strong><span>budget overruns in 500 random trials</span></div>
 </div>
 
 ## Thirty seconds of NoMem
 
 ```python
+from datetime import datetime
 from nomem import NoMem
 
-mem = NoMem(max_tokens=300, user_id="saswat", db="memory.db")
+def march(day):  # each message gets the date it was said
+    return datetime(2026, 3, day).timestamp()
 
-mem.add_user("I live in Pune and work as a backend engineer.")   # 1 Mar
-mem.add_user("My flight to Tokyo leaves at 9am on Friday.")      # 2 Mar
-# ... sixty turns about recipes and weekend plans ...
-mem.add_user("I moved to Bangalore last week!")                  # 20 Mar
-mem.add_user("Actually my flight got moved to 11am.")            # 25 Mar
+mem = NoMem(max_tokens=300, user_id="saswat")
+
+mem.add_user("I live in Pune and work as a backend engineer.", timestamp=march(1))
+mem.add_user("My flight to Tokyo leaves at 9am on 27 March.", timestamp=march(2))
+small_talk = ["Any good dal recipes?", "Thinking of a hike this weekend.",
+              "Made pasta again tonight.", "The weekend market was busy."]
+for day in range(3, 18):  # two weeks of chat about other things
+    for line in small_talk:
+        mem.add_user(line, timestamp=march(day))
+mem.add_user("I moved to Bangalore last week!", timestamp=march(20))
+mem.add_user("Actually my flight got moved to 11am.", timestamp=march(25))
 
 ctx = mem.build_context(query="when is my flight, and where do I live now?")
-print(ctx.text)       # 290 of 300 tokens: it always fits
+print(ctx.text)       # at most 300 tokens: it always fits
 print(ctx.explain())  # why every line is there, and what was dropped
 ```
 
@@ -62,8 +70,8 @@ print(ctx.explain())  # why every line is there, and what was dropped
 system: Known facts:
 - location: Bangalore (since 20 March 2026; before that Pune, said 1 March 2026)
 system: Relevant earlier context:
+- [2 March 2026] user: My flight to Tokyo leaves at 9am on 27 March. [CONFLICT: changed on 25 March 2026 (flight: 09:00 -> 11:00); user said "Actually my flight got moved to 11am."]
 - [1 March 2026] user: I live in Pune and work as a backend engineer. [CONFLICT: changed on 20 March 2026 (location: Pune -> Bangalore); user said "I moved to Bangalore last week!"]
-- [2 March 2026] user: My flight to Tokyo leaves at 9am on Friday. [CONFLICT: changed on 25 March 2026 (flight: 09:00 -> 11:00); user said "Actually my flight got moved to 11am."]
 ...
 user: I moved to Bangalore last week!
 user: Actually my flight got moved to 11am.
@@ -80,9 +88,10 @@ conflict marker are rules over what the user actually said.
 
     ---
 
-    Mem0, Zep and Letta call a model on every write to extract and merge
-    memories. NoMem replaces those jobs with rules, hashes and ranking, so a
-    write takes well under a millisecond and costs nothing.
+    Mem0 (by default) and Zep run an LLM over what you store to extract and
+    merge memories; in Letta the agent's own model edits its memory. NoMem
+    does those jobs with rules, hashes and ranking, so a write takes about
+    3 ms on disk and costs nothing.
 
 -   :material-format-quote-close: **Verbatim, never paraphrased**
 
@@ -149,9 +158,14 @@ conflict marker are rules over what the user actually said.
 
 ## How it compares
 
-NoMem against Mem0's own search engine, on the same questions with the same
-scoring and no LLM on either side. Full method and numbers:
-[NoMem vs Mem0](comparison.md).
+Answer accuracy against Mem0 OSS, in both its modes, on the same questions
+with the same reader, judge and token budget. Mem0 with `infer=True` is the
+real pipeline, an LLM call on every write; `infer=False` is its search
+engine alone. Full method: [NoMem vs Mem0](comparison.md).
+
+--8<-- "docs/_accuracy_table.md"
+
+Retrieval and speed, no LLM on either side:
 
 --8<-- "docs/_comparison_table.md"
 

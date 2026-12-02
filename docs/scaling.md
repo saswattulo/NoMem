@@ -15,7 +15,7 @@ is involved anywhere.
 sits among ~100k turns from other conversations. Each query phase runs in a
 fresh process. 4 CPUs, 2026-12-01.
 
-| At 100,000 messages | main (v0.3) | this version |
+| At 100,000 messages | Before the scaling work (main, 2026-12-01) | 0.4.0 |
 | --- | --- | --- |
 | `search(k=10)` p50 / p95 | 93 / 202 ms | **34 / 59 ms** |
 | `build_context` p50 / p95 | 215 / 342 ms | **55 / 78 ms** |
@@ -25,7 +25,7 @@ fresh process. 4 CPUs, 2026-12-01.
 | Writes per second, whole build | 79* | **132** |
 | Retrieval results | | identical |
 
-\* Write rates in the first column were measured on this branch before the
+\* Write rates in the first column were measured on the 0.4.0 branch before the
 write-path fix (the build was not repeated on main); main's write path is
 the same apart from vector bookkeeping, which is cheaper here.
 
@@ -54,7 +54,7 @@ problem: an exact numpy scan of 100,000 256-dimensional vectors takes about
 - **Session keyword search** (also used on every write that carries an
   update cue, to find the statement being updated) matched the whole store
   and filtered afterwards, so writes slowed from 120 to 59 msg/s as the
-  store grew. In stores created by this version an FTS row's rowid is its
+  store grew. In stores created by 0.4.0 or later an FTS row's rowid is its
   message id, so a session's search seeks to that session's id range.
   Stores written by earlier versions keep the old path and stay correct.
 - **Entity and session lookups** walked the user's whole index instead of

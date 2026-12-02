@@ -21,7 +21,8 @@ search results best-first into 1,000 tokens.
 gpt-4o-mini answers and judges, using Mem0's own prompts on LoCoMo and
 LongMemEval's own prompts on LongMemEval. One run, 1,000 tokens
 (`build_context()` re-measured 2026-11-30, after it moved from 5 to 30
-candidate matches).
+candidate matches). Ranges, gaps and the per-type picture are under
+[Answer accuracy with confidence intervals](#answer-accuracy-with-confidence-intervals).
 
 | | LoCoMo J (1,540 q) | LongMemEval (500 q) |
 | --- | --- | --- |
@@ -34,12 +35,17 @@ candidate matches).
 `infer=True` is Mem0's normal pipeline: gpt-4o-mini extracts facts on every
 `add` (2 turns per call, as Mem0's own LoCoMo evaluation does; each turn's
 date is given as Mem0's observation date). Measured 2026-11-30: 3,011
-extraction calls, 6,364 facts, $2.34. Real Mem0 beats NoMem on temporal
-questions (75.4 vs 74.8) and open-domain (49.0 vs 45.8); NoMem leads on
-single-hop (80.7 vs 73.8) and multi-hop (58.5 vs 56.4). Before NoMem resolved
+extraction calls, 6,364 facts, $2.34. By question type, NoMem leads
+on single-hop (80.7 vs 73.8, a clear gap: +3.9 to +9.9 at 95%). Multi-hop
+(58.5 vs 56.4), temporal (74.8 vs 75.4) and open-domain (45.8 vs 49.0) are
+within noise: each 95% interval spans zero (`benchmarks/bootstrap_ci.py`). Before NoMem resolved
 relative dates with rules (2026-12-01), the temporal gap was 75.4 vs 68.5. LongMemEval with
 `infer=True` would cost about $210 (one LLM call per turn over 247k turns),
 so that column still compares against `infer=False` only.
+
+## Answer accuracy with confidence intervals
+
+--8<-- "docs/_accuracy_table.md"
 
 ## Mem0's published numbers
 
