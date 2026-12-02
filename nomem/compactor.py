@@ -12,7 +12,7 @@ import math
 from abc import ABC, abstractmethod
 from collections import Counter
 from datetime import datetime
-from typing import Optional
+from typing import NamedTuple, Optional
 
 from . import annotate as A
 from .models import Message
@@ -61,7 +61,25 @@ class ExtractiveCompactor(Compactor):
         self.min_importance = min_importance
 
     def compact(self, messages, previous_summary="", *, max_tokens=None, counter=None) -> str:
-        cands = []  # (order, text_line, terms, importance)
+        cands = self._candidates(messages)
+        if not cands:
+            return previous_summary
+        head = "Earlier conversation (key sentences):"
+
+        def fits(chosen: list[int]) -> bool:
+            if max_tokens is None or counter is None:
+                return True
+            text = _render(head, previous_summary, [cands[i] for i in _in_order(cands, chosen)])
+            return counter.count_message("system", text) <= max_tokens
+
+        chosen = self._select(cands, self._base_scores(cands), fits)
+        if not chosen:
+            return previous_summary
+        return _render(head, previous_summary, [cands[i] for i in _in_order(cands, chosen)])
+
+    def _candidates(self, messages: list[Message]) -> list[_Sentence]:
+        """Every sentence worth quoting, with its content terms and importance."""
+        cands = []
         for m in messages:
             for j, sent in enumerate(A.sentences(m.content)):
                 imp = A.importance(sent, A.extract_slots(sent), A.entities(sent))
@@ -71,47 +89,57 @@ class ExtractiveCompactor(Compactor):
                 if not terms:
                     continue
                 line = f"- [{_date(m.created_at)}] {m.role}: {sent.strip()}"
-                cands.append(((m.id or 0, j), line, terms, imp))
-        if not cands:
-            return previous_summary
+                cands.append(_Sentence((m.id or 0, j), line, terms, imp))
+        return cands
 
-        df = Counter(t for c in cands for t in c[2])
+    def _base_scores(self, cands: list[_Sentence]) -> list[float]:
+        """Importance blended with centrality (shared vocabulary), before redundancy."""
+        df = Counter(t for c in cands for t in c.terms)
         n = len(cands)
+
         def centrality(terms):
             return sum(math.log(1 + df[t]) for t in terms) / (1 + math.log(1 + n) * len(terms))
-        cent = [centrality(c[2]) for c in cands]
-        top = max(cent) or 1.0
-        base = [self.importance_weight * c[3] + (1 - self.importance_weight) * (ce / top)
-                for c, ce in zip(cands, cent)]
 
-        head = "Earlier conversation (key sentences):"
-        fits = (lambda text: True) if max_tokens is None or counter is None else \
-            (lambda text: counter.count_message("system", text) <= max_tokens)
-        order = lambda idx: sorted(idx, key=lambda i: cands[i][0])
+        cent = [centrality(c.terms) for c in cands]
+        top = max(cent) or 1.0
+        w = self.importance_weight
+        return [w * c.importance + (1 - w) * (ce / top) for c, ce in zip(cands, cent)]
+
+    def _select(self, cands: list[_Sentence], base: list[float], fits) -> list[int]:
+        """Greedy MMR: take the best sentence net of overlap with those chosen, while it fits."""
         chosen: list[int] = []
-        maxov = [0.0] * n
-        remaining = set(range(n))
+        maxov = [0.0] * len(cands)
+        remaining = set(range(len(cands)))
         while remaining:
-            best = max(remaining, key=lambda i: (base[i] - self.redundancy * maxov[i], -cands[i][0][0]))
+            best = max(remaining, key=lambda i: (base[i] - self.redundancy * maxov[i], -cands[i].order[0]))
             remaining.discard(best)
             if base[best] - self.redundancy * maxov[best] <= 0:
                 break
-            trial = chosen + [best]
-            if not fits(_render(head, previous_summary, [cands[i] for i in order(trial)])):
+            if not fits(chosen + [best]):
                 continue
-            chosen = trial
+            chosen.append(best)
             for i in remaining:
-                maxov[i] = max(maxov[i], _jaccard(cands[i][2], cands[best][2]))
-        if not chosen:
-            return previous_summary
-        return _render(head, previous_summary, [cands[i] for i in order(chosen)])
+                maxov[i] = max(maxov[i], _jaccard(cands[i].terms, cands[best].terms))
+        return chosen
+
+
+class _Sentence(NamedTuple):
+    order: tuple[int, int]  # (message id, sentence index): where it was said
+    line: str               # the summary line that quotes it
+    terms: set
+    importance: float
+
+
+def _in_order(cands: list[_Sentence], idx: list[int]) -> list[int]:
+    """Indices of ``cands`` sorted back into conversation order."""
+    return sorted(idx, key=lambda i: cands[i].order)
 
 
 def _render(head: str, previous: str, items) -> str:
     lines = [head]
     if previous:
         lines.append(previous)
-    lines += [c[1] for c in items]
+    lines += [c.line for c in items]
     return "\n".join(lines)
 
 

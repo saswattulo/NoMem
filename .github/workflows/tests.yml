@@ -24,6 +24,20 @@ jobs:
           python -m build
           twine check --strict dist/*
 
+  complexity:
+    # Keeps the library easy to read: no function rated worse than C by radon.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "radon>=6" "xenon>=0.9"
+      - name: Report functions rated C or worse
+        run: radon cc nomem -s -n C
+      - name: Enforce the complexity ceiling
+        run: xenon nomem --max-absolute C --max-modules B --max-average A
+
   integrations:
     runs-on: ubuntu-latest
     strategy:
