@@ -21,10 +21,10 @@ REF = datetime(2023, 5, 25, 13, 0).timestamp()
     ("I went on Friday", "on Friday (Friday 19 May 2023)"),
     ("I'm going to the game on Friday", "on Friday (Friday 26 May 2023)"),
     ("next Tuesday", "next Tuesday (Tuesday 30 May 2023)"),
-    ("I got a puppy two weeks ago!", "two weeks ago (week of 8 May 2023)"),
+    ("I got a puppy two weeks ago!", "two weeks ago (the week of 11 May 2023)"),
     ("3 days ago", "3 days ago (22 May 2023)"),
     ("a check-up a few days ago", "a few days ago (a few days before 25 May 2023)"),
-    ("Last week I visited home", "Last week (week of 15 May 2023)"),
+    ("Last week I visited home", "Last week (the week before 25 May 2023)"),
     ("last weekend", "last weekend (weekend of 20-21 May 2023)"),
     ("this past weekend I painted", "this past weekend (weekend of 20-21 May 2023)"),
     ("Last August I told you", "Last August (August 2022)"),
@@ -35,7 +35,7 @@ REF = datetime(2023, 5, 25, 13, 0).timestamp()
     ("last summer", "last summer (summer 2022)"),
     ("last winter", "last winter (winter 2022-23)"),
     ("earlier this month I quit", "earlier this month (earlier in May 2023)"),
-    ("see you in two weeks", "in two weeks (week of 5 June 2023)"),
+    ("see you in two weeks", "in two weeks (the week of 8 June 2023)"),
     ("tomorrow morning", "tomorrow morning (26 May 2023)"),
 ])
 def test_relative_dates_are_labelled(text, expected):
@@ -117,3 +117,30 @@ def test_when_boost_lifts_the_dated_turn():
     assert mem.search("When did I get Milo the cat?", 1)[0].content.endswith("last Sunday.")
     with pytest.raises(ValueError):
         RetrievalConfig(when_time_boost=0)
+
+
+def test_time_match_boost_lifts_turns_in_the_named_time():
+    oct_ts = datetime(2023, 10, 12, 12).timestamp()
+    wordy = "Dave: I picked up a new hobby! Did I pick up a hobby? Yes, a hobby I picked up."
+    q = "Which hobby did Dave pick up in October 2023?"
+
+    def top(boost, said_at, text):
+        mem = NoMem(retrieval=RetrievalConfig(time_match_boost=boost))
+        mem.add("user", wordy, timestamp=REF)
+        mem.add("user", text, timestamp=said_at)
+        return mem.search(q, 1)[0].content
+
+    # said in October 2023: only the boost lifts it over the wordier turn
+    assert top(1.0, oct_ts, "Dave: Photography is my new hobby.") == wordy
+    assert "Photography" in top(3.0, oct_ts, "Dave: Photography is my new hobby.")
+    # a turn that names the time counts too, wherever it was said
+    assert "Kayaking" in top(3.0, REF, "Dave: Kayaking is my new hobby since October 2023.")
+    with pytest.raises(ValueError):
+        RetrievalConfig(time_match_boost=0)
+
+
+def test_weeks_are_labelled_against_the_day_they_were_mentioned():
+    ts = datetime(2023, 7, 3, 13).timestamp()
+    assert dated("this week I applied", ts) == "this week (the week of 3 July 2023) I applied"
+    assert dated("next week we go", ts) == "next week (the week after 3 July 2023) we go"
+    assert dated("over the weekend I rested", ts) == "over the weekend (weekend of 1-2 July 2023) I rested"

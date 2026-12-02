@@ -398,6 +398,20 @@ class SQLiteStore:
             out.update(int(r["message_id"]) for r in self.conn.execute(q, chunk))
         return out
 
+    def in_time_ranges(self, ids, ranges: list[tuple[float, float]]) -> set[int]:
+        """The subset of ``ids`` sent in, or naming a time that overlaps, any of ``ranges``."""
+        out: set[int] = set()
+        if not ranges:
+            return out
+        for chunk in _chunks(list(dict.fromkeys(ids))):
+            marks = ",".join("?" * len(chunk))
+            for a, b in ranges:
+                q = (f"SELECT id FROM messages WHERE id IN ({marks}) AND created_at BETWEEN ? AND ? "
+                     f"UNION SELECT message_id FROM times WHERE message_id IN ({marks}) "
+                     "AND t_start <= ? AND t_end >= ?")
+                out.update(int(r[0]) for r in self.conn.execute(q, (*chunk, a, b, *chunk, b, a)))
+        return out
+
     def get_messages(self, ids: list[int]) -> dict[int, Message]:
         out: dict[int, Message] = {}
         for chunk in _chunks(ids):

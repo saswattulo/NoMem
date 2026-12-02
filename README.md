@@ -83,7 +83,7 @@ LlamaIndex and CrewAI. See [Framework adapters](https://saswattulo.github.io/NoM
 Answer accuracy with gpt-4o-mini as reader and judge and a 1,000-token context.
 The LLM is in the benchmark only; NoMem itself makes no LLM calls.
 
-![Answer accuracy on LoCoMo and LongMemEval: NoMem search 73.3 and 76.0, NoMem build_context 72.0 and 74.2, Mem0 OSS infer=True 69.4 on LoCoMo, Mem0 OSS infer=False 60.9 and 70.4, no memory 3.3 and 9.2](https://raw.githubusercontent.com/saswattulo/NoMem/main/docs/assets/results.svg)
+![Answer accuracy on LoCoMo and LongMemEval: NoMem search 73.8 and 76.0, NoMem build_context 72.3 and 74.2, Mem0 OSS infer=True 69.4 on LoCoMo, Mem0 OSS infer=False 60.9 and 70.4, no memory 3.3 and 9.2](https://raw.githubusercontent.com/saswattulo/NoMem/main/docs/assets/results.svg)
 
 | System | LLM calls to store | LoCoMo J (1,540 q) | LongMemEval (500 q) |
 | --- | --- | --- | --- |

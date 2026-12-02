@@ -61,6 +61,10 @@ Then:
   multiplied by 2 (`when_time_boost`). The answer to a "when" question is
   usually the turn that says when, not the one that repeats the question's
   words most;
+- a **named-time cue**: when the question names a time but doesn't ask for
+  one ("What did Sam do on 4 December 2023?", "Which hobby did Dave pick up
+  in October 2023?"), turns said in that time, or naming it, have their
+  scores multiplied by 1.5 (`time_match_boost`);
 - **near-duplicates** (SimHash within 3 bits) are collapsed to one;
 - the **context** ranker adds the turns either side of the top 5 hits, so an
   answer that spans two turns comes in whole. Only neighbours said in the

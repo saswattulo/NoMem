@@ -26,8 +26,8 @@ candidate matches). Ranges, gaps and the per-type picture are under
 
 | | LoCoMo J (1,540 q) | LongMemEval (500 q) |
 | --- | --- | --- |
-| NoMem search, packed | **73.3** | **76.0** |
-| NoMem `build_context()` | 72.0 | 74.2 |
+| NoMem search, packed | **73.8** | **76.0** |
+| NoMem `build_context()` | 72.3 | 74.2 |
 | Mem0 OSS (`infer=True`, real LLM extraction), packed | 69.4 | not run |
 | Mem0 OSS (`infer=False`, raw turns, no LLM), packed | 60.9 | 70.4 |
 | No memory | 3.3 | 9.2 |
