@@ -276,3 +276,5 @@ messages and everything derived from them (search index, vectors, facts,
 conflict links; facts a deleted message had replaced become current
 again), and `NoMem.forget_session()` clears a session. `MemoryService` has
 `forget(ids, user_id=, session_id=)` and `clear(user_id=, session_id=)`.
+To delete everything about one user, see
+the [FAQ](faq.md) ("How do I delete everything about one user?").

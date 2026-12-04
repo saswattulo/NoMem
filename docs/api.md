@@ -15,8 +15,9 @@ The engine for one `user_id` and `session_id`. Constructor arguments are in
 | `add_user(content, **kw)` | `Message` | `add("user", ...)` |
 | `add_assistant(content, **kw)` | `Message` | `add("assistant", ...)` |
 | `remember(key, value)` | `None` | Pin a durable fact for this user. |
-| `forget(message_ids)` | `int` | Delete messages (an id or a list) and everything derived from them. Facts they had replaced become current again. |
-| `forget_session()` | `int` | Delete every message of this user and session. Pinned facts stay. |
+| `forget(message_ids, *, scrub=False)` | `int` | Delete messages (an id or a list) and everything derived from them. Facts they had replaced become current again. `scrub=True` also cleans the file (below). |
+| `forget_session(*, scrub=False)` | `int` | Delete every message of this user and session. Pinned facts stay. |
+| `erase_user()` | `dict` | Delete everything stored for this `user_id` in every session, pinned facts included, and scrub the file. Returns rows deleted per table. |
 
 ### Reading
 
@@ -128,7 +129,8 @@ keyword search is disabled and everything else still works.
 
 - `MemoryService(db="nomem.db", *, max_tokens=3000, core="", embedder="none", **nomem_kwargs)`:
   many users and sessions over one store; methods `add`, `add_many`,
-  `remember`, `context`, `search`, `facts`, `conflicts`, `stats`, `close`.
+  `remember`, `context`, `search`, `facts`, `conflicts`, `stats`, `forget`,
+  `clear`, `erase_user`, `close`.
   See [HTTP API and MCP](server.md#python-memoryservice).
 - `nomem.http_api.serve(service, host, port, api_key=None)` and
   `nomem.http_api.make_handler(...)`.

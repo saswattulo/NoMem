@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Erase a user:** `NoMem.erase_user()` and `MemoryService.erase_user(user_id)`
+  delete everything stored for a user in every session, pinned facts
+  included, and scrub the file so none of their text can be read back from
+  it. Stores now open with SQLite `secure_delete` on, so `forget()` zeroes
+  deleted text too; `forget(..., scrub=True)` and `SQLiteStore.scrub()` also
+  rebuild the keyword index and `VACUUM`. Before this, deleted messages and
+  their index terms stayed readable in the file's free pages.
 - **Fix:** the named-date boost (`RetrievalConfig.time_match_boost`) was
   dropped from `Retriever.search` when the complexity refactor and the
   temporal changes were merged together, so it had no effect and its test

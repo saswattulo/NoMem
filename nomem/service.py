@@ -124,6 +124,19 @@ class MemoryService:
         with self._lock:
             return {"deleted": self._mem(user_id, session_id).forget_session()}
 
+    def erase_user(self, user_id: str) -> dict:
+        """Delete everything stored for ``user_id``, in every session, and scrub the file.
+
+        Pinned facts go too. Returns ``{"deleted": {table: rows}}``.
+        """
+        if not user_id:
+            raise ValueError("user_id is required")
+        with self._lock:
+            gone = self._mem(user_id, "default").erase_user()
+            for key in [k for k in self._mems if k[0] == user_id]:
+                del self._mems[key]
+            return {"deleted": gone}
+
     # -- read ------------------------------------------------------------
 
     def context(self, query: Optional[str] = None, *, user_id: str = "default",
