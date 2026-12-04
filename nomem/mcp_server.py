@@ -11,6 +11,8 @@ from typing import Optional
 
 from .service import MemoryService
 
+ERASE_CONFIRM = "erase everything"
+
 INSTRUCTIONS = (
     "Long-term memory for this user. Call `remember` with anything worth keeping "
     "(facts, preferences, plans, decisions), verbatim. Before answering a question "
@@ -33,8 +35,14 @@ def _server_class():
         raise SystemExit("The MCP server needs the mcp package: pip install 'nomem[mcp]'") from e
 
 
-def build_server(service: MemoryService, user_id: str = "default", session_id: str = "default"):
-    """Create an MCP server exposing NoMem tools for one user and session."""
+def build_server(service: MemoryService, user_id: str = "default", session_id: str = "default",
+                 allow_erase: bool = False):
+    """Create an MCP server exposing NoMem tools for one user and session.
+
+    With ``allow_erase`` it also offers ``erase_all_memories``, which deletes
+    everything stored for the user. It is off by default because a model
+    calling it by mistake would lose the user's whole memory.
+    """
     from . import __version__
 
     mcp = _server_class()("nomem", instructions=INSTRUCTIONS)
@@ -89,12 +97,28 @@ def build_server(service: MemoryService, user_id: str = "default", session_id: s
         """Pairs of memories where a newer one changes an older one, with dates."""
         return service.conflicts(user_id=user_id)
 
+    if allow_erase:
+        @mcp.tool()
+        def erase_all_memories(confirm: str) -> dict:
+            """Permanently delete everything stored for this user, in every session.
+
+            Only call this when the user has explicitly asked for all their
+            memories to be deleted. It cannot be undone.
+
+            Args:
+                confirm: Must be exactly "erase everything".
+            """
+            if confirm != ERASE_CONFIRM:
+                raise ValueError(f'nothing erased: confirm must be exactly "{ERASE_CONFIRM}"')
+            return service.erase_user(user_id)
+
     return mcp
 
 
 def run(service: MemoryService, user_id: str = "default", session_id: str = "default",
-        transport: str = "stdio", host: Optional[str] = None, port: Optional[int] = None) -> None:
-    server = build_server(service, user_id, session_id)
+        transport: str = "stdio", host: Optional[str] = None, port: Optional[int] = None,
+        allow_erase: bool = False) -> None:
+    server = build_server(service, user_id, session_id, allow_erase)
     kwargs = {}
     if transport != "stdio":
         if host:

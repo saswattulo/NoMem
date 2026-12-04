@@ -43,7 +43,9 @@ to an approximate index above 200,000 vectors. It is one SQLite file, so the
 usual SQLite limits apply.
 
 **How do I delete everything about one user?**
-`mem.erase_user()` (or `MemoryService.erase_user(user_id)`) deletes the
+`mem.erase_user()` (or `MemoryService.erase_user(user_id)`, `DELETE
+/v1/users/{user_id}` on the HTTP API, or the MCP tool `erase_all_memories`
+with `nomem mcp --allow-erase`) deletes the
 user's messages in every session, their pinned and extracted facts, and
 every index built from them; other users are untouched. It then scrubs the
 file: SQLite's `secure_delete` zeroes freed space, the keyword index is

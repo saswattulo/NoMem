@@ -9,6 +9,9 @@
   deleted text too; `forget(..., scrub=True)` and `SQLiteStore.scrub()` also
   rebuild the keyword index and `VACUUM`. Before this, deleted messages and
   their index terms stayed readable in the file's free pages.
+- **Erase over HTTP and MCP:** `DELETE /v1/users/{user_id}` on `nomem serve`,
+  and an `erase_all_memories` MCP tool, off unless `nomem mcp --allow-erase`
+  and requiring `confirm="erase everything"`.
 - **Fix:** the named-date boost (`RetrievalConfig.time_match_boost`) was
   dropped from `Retriever.search` when the complexity refactor and the
   temporal changes were merged together, so it had no effect and its test

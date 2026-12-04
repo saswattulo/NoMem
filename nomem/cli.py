@@ -44,6 +44,8 @@ def main(argv=None) -> int:
     m.add_argument("--transport", default="stdio", choices=["stdio", "sse", "streamable-http"])
     m.add_argument("--host", default=None)
     m.add_argument("--port", type=int, default=None)
+    m.add_argument("--allow-erase", action="store_true",
+                   help="offer the erase_all_memories tool (deletes all of this user's memory)")
 
     sub.add_parser("logo", help="print the NoMem logo")
 
@@ -73,7 +75,8 @@ def main(argv=None) -> int:
     else:
         from .mcp_server import run
 
-        run(service, args.user_id, args.session_id, args.transport, args.host, args.port)
+        run(service, args.user_id, args.session_id, args.transport, args.host, args.port,
+            args.allow_erase)
     return 0
 
 
