@@ -204,12 +204,26 @@ class Retriever:
         msgs = self.store.get_messages(ids)
         ann = self.store.annotations(ids)
         timed = self.store.timed_ids(ids) if when else set()
+        named = self._in_named_time(query, now, ids, when)
+        boost = {i: c.time_match_boost for i in named}
         scored_ids = sorted(
-            ((self._adjust(base, msgs[i], ann.get(i, {}), now, cue, when and i in timed), i)
+            ((self._adjust(base, msgs[i], ann.get(i, {}), now, cue, when and i in timed) * boost.get(i, 1.0), i)
              for i, base in fused if i in msgs),
             key=lambda t: (-t[0], -t[1]),
         )
-        return self._dedupe(scored_ids, msgs, ann, _reasons(lists), k)
+        return self._dedupe(scored_ids, msgs, ann, _reasons(lists, named), k)
+
+    def _in_named_time(self, query: str, now: float, ids: list[int], when: bool) -> set[int]:
+        """Candidates said in, or naming, a date the question spells out.
+
+        Only for questions that don't ask "when", and only spelled-out dates
+        ("October 2023"): a relative one ("last month") is better left to the
+        ``time`` ranker. Their scores get ``time_match_boost``.
+        """
+        if self.config.time_match_boost == 1.0 or when:
+            return set()
+        ranges = list(dict.fromkeys((t.t_start, t.t_end) for t in T.find(query, now) if not t.relative))
+        return self.store.in_time_ranges(ids, ranges) if ranges else set()
 
     def _add_neighbours(self, fused: list[tuple[int, float]], sid,
                         cue: bool) -> tuple[list[tuple[int, float]], list[int]]:
@@ -287,12 +301,15 @@ class Retriever:
         return sh is not None and ksh is not None and A.hamming(sh, ksh) <= self.config.near_dup_bits
 
 
-def _reasons(lists: dict[str, list[int]]) -> dict[int, list[str]]:
-    """Each message's ranks in the ranker lists, e.g. ``["keyword#1", "entity#3"]``."""
+def _reasons(lists: dict[str, list[int]], named: set[int] = frozenset()) -> dict[int, list[str]]:
+    """Each message's ranks in the ranker lists, e.g. ``["keyword#1", "entity#3"]``,
+    plus ``in-named-time`` for messages in a date the question named."""
     reasons: dict[int, list[str]] = {}
     for name, lst in lists.items():
         for rank, i in enumerate(lst):
             reasons.setdefault(i, []).append(f"{name}#{rank + 1}")
+    for i in named:
+        reasons.setdefault(i, []).append("in-named-time")
     return reasons
 
 
