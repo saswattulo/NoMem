@@ -12,8 +12,8 @@ evidence in front of it, verbatim and dated, within a budget. Deciding what a
 memory means is left to the model that is already reading the prompt.
 
 **Is it slower or worse than an LLM-based memory?**
-Writes are much faster (well under a millisecond, versus one or more model
-calls per message) and free. For retrieval quality, see
+Writes are much faster (about 3 ms on disk, versus one or more model calls
+per message) and free. For retrieval quality, see
 [Benchmarks](benchmarks.md) and [NoMem vs Mem0](comparison.md). What NoMem
 cannot do is answer a question that needs a fact the user never stated in a
 retrievable way; an LLM extractor sometimes infers those, and sometimes
@@ -41,6 +41,23 @@ One user with 100,000 real chat messages: `search` takes 34 ms and
 is about 6 KB per message (see [Scaling](scaling.md)). Vector search switches
 to an approximate index above 200,000 vectors. It is one SQLite file, so the
 usual SQLite limits apply.
+
+**How do I delete everything about one user?**
+`mem.erase_user()` (or `MemoryService.erase_user(user_id)`, `DELETE
+/v1/users/{user_id}` on the HTTP API, or the MCP tool `erase_all_memories`
+with `nomem mcp --allow-erase`) deletes the
+user's messages in every session, their pinned and extracted facts, and
+every index built from them; other users are untouched. It then scrubs the
+file: SQLite's `secure_delete` zeroes freed space, the keyword index is
+rebuilt so it keeps no terms from deleted rows, the file is rewritten with
+`VACUUM`, and a WAL log is truncated. Afterwards none of the user's text can
+be read back from the database file (`tests/test_erase.py` checks the raw
+bytes). The scrub rewrites the whole file: 0.35 s for a 44 MB store with 50
+users. `forget(ids)` zeroes the deleted text too; pass `scrub=True` to also
+clear its keyword-index terms. Copies outside the file (backups, a deleted
+rollback journal still on disk, your own logs) are up to you. Because NoMem
+calls no LLM, stored text is never sent to a model provider in the first
+place.
 
 **Can several processes share the database?**
 SQLite allows one writer at a time. For many clients, run one

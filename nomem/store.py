@@ -196,6 +196,9 @@ class SQLiteStore:
         self.path = path
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
+        # Overwrite deleted content with zeros instead of leaving it in free
+        # space, so forget() and erase_user() don't leave readable text behind.
+        self.conn.execute("PRAGMA secure_delete = ON")
         self.conn.executescript(_SCHEMA)
         self.fts_enabled = True
         try:
@@ -695,6 +698,44 @@ class SQLiteStore:
         if commit:
             self.conn.commit()
         return gone
+
+    # Every table that holds rows for a user (the FTS index is handled apart).
+    _USER_TABLES = ("messages", "summaries", "annotations", "entities", "times", "slots",
+                    "vectors", "frames", "conflicts", "facts")
+
+    def erase_user(self, user_id: str) -> dict[str, int]:
+        """Delete everything stored for ``user_id``, then :meth:`scrub` the file.
+
+        Messages in every session, pinned and extracted facts, and every index
+        built from them go. Returns rows deleted per table (non-zero only).
+        """
+        gone: dict[str, int] = {}
+        for table in self._USER_TABLES:
+            n = self.conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,)).rowcount
+            if n:
+                gone[table] = n
+        if self.fts_enabled:
+            self.conn.execute("DELETE FROM messages_fts WHERE user_id = ?", (user_id,))
+        self.conn.commit()
+        self.scrub()
+        return gone
+
+    def scrub(self) -> None:
+        """Remove what deleted rows left behind in the file.
+
+        ``secure_delete`` zeroes freed space, but the keyword index keeps the
+        terms of deleted rows until it is rebuilt, and pages written before
+        ``secure_delete`` was on (stores from NoMem 0.4.0 and earlier) can
+        still hold old copies. This rebuilds the keyword index, rewrites the
+        whole file with ``VACUUM`` and, in WAL mode, truncates the log. It
+        takes time in proportion to the store's size.
+        """
+        if self.fts_enabled:
+            self.conn.execute("INSERT INTO messages_fts(messages_fts) VALUES ('optimize')")
+            self.conn.commit()
+        self.conn.execute("VACUUM")
+        if self.conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal":
+            self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
     def session_ids(self, user_id: str) -> list[str]:
         """This user's sessions with stored messages, oldest first."""

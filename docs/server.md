@@ -50,6 +50,7 @@ or the query string for `GET`), both defaulting to `"default"`.
 | `POST` | `/v1/facts` | `{"key", "value"}` | The pinned fact |
 | `GET` | `/v1/conflicts` | | `{"conflicts": [{older, newer, older_at, newer_at, kind, detail, confidence}]}` |
 | `GET` | `/v1/stats` | | `{"messages": n}` for the user and session |
+| `DELETE` | `/v1/users/{user_id}` | | Erase everything stored for that user, in every session, pinned facts included, and scrub the file: `{"deleted": {table: rows}}`. Cannot be undone; percent-encode the id. |
 
 Errors come back as `{"error": "..."}` with status 400, 401, 404 or 413.
 
@@ -110,6 +111,7 @@ gets its own `--session-id`.
 | `list_facts` | `history=False` | Extracted and pinned facts |
 | `pin_fact` | `key`, `value` | Pin a durable fact |
 | `list_conflicts` | | Memories a newer one has changed, with both dates |
+| `erase_all_memories` | `confirm="erase everything"` | Only with `nomem mcp --allow-erase`. Deletes everything stored for the server's user; any other `confirm` value erases nothing. Off by default so a model can't wipe the memory by mistake. |
 
 The server also sends instructions telling the model to `remember` things
 worth keeping and to `recall` before answering questions about the past.

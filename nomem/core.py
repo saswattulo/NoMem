@@ -801,23 +801,43 @@ class NoMem:
 
     # -- forgetting ------------------------------------------------------
 
-    def forget(self, message_ids: Union[int, list[int]]) -> int:
+    def forget(self, message_ids: Union[int, list[int]], *, scrub: bool = False) -> int:
         """Delete stored messages of this user, and every index built from them.
 
         This is the one way to undo :meth:`add`: the text, its search index,
         vectors, extracted facts and conflict links all go. Facts the message
         had replaced become current again. Returns how many messages went.
+
+        With ``scrub=True`` the file is also cleaned of what the deleted rows
+        left behind (see :meth:`SQLiteStore.scrub`): slower, but nothing of
+        the text stays in the file.
         """
         ids = [message_ids] if isinstance(message_ids, int) else list(message_ids)
         if not ids:
             return 0
         n = self.store.delete_messages(self.user_id, ids)
         self._drop_vector_cache()
+        self._log, self._why = [], {}
+        if scrub:
+            self.store.scrub()
         return n
 
-    def forget_session(self) -> int:
+    def forget_session(self, *, scrub: bool = False) -> int:
         """Delete every message of this ``user_id`` + ``session_id``. Pinned facts stay."""
-        return self.forget(self.store.message_ids(self.user_id, self.session_id))
+        return self.forget(self.store.message_ids(self.user_id, self.session_id), scrub=scrub)
+
+    def erase_user(self) -> dict[str, int]:
+        """Delete everything stored for this ``user_id``, in every session.
+
+        Messages, pinned and extracted facts, conflict links, vectors and the
+        keyword index all go, and the file is scrubbed so the deleted text
+        can't be read back from it (:meth:`SQLiteStore.scrub`). Other users'
+        memories are untouched. Returns rows deleted per table.
+        """
+        gone = self.store.erase_user(self.user_id)
+        self._drop_vector_cache()
+        self._log, self._why = [], {}
+        return gone
 
     def _drop_vector_cache(self) -> None:
         cache = getattr(self.embedder, "_mats", None)

@@ -144,3 +144,39 @@ def test_budget_readouts():
     assert g.startswith("▕") and f"{res.tokens_used}/200 tokens" in g
     assert res.explain().splitlines()[0].startswith("context ▕")
     assert "\033" in res.explain(color=True)
+
+
+def test_http_api_erase_user(api):
+    api("POST", "/v1/messages", {"content": "I live in Quuxville.", "user_id": "alice x"})
+    api("POST", "/v1/messages", {"content": "My trip is to Lisbon.", "user_id": "alice x", "session_id": "t"})
+    api("POST", "/v1/facts", {"key": "passport", "value": "XQ1", "user_id": "alice x"})
+    api("POST", "/v1/messages", {"content": "I like gardening.", "user_id": "bob"})
+    assert api("DELETE", "/v1/users/alice%20x", key=None)[0] == 401
+    st, out = api("DELETE", "/v1/users/alice%20x")
+    assert st == 200 and out["deleted"]["messages"] == 2 and out["deleted"]["facts"] == 1
+    assert api("GET", "/v1/stats?user_id=alice%20x")[1]["messages"] == 0
+    assert api("GET", "/v1/facts?user_id=alice%20x")[1]["pinned"] == {}
+    assert api("GET", "/v1/stats?user_id=bob")[1]["messages"] == 1
+    assert api("DELETE", "/v1/users/")[0] == 404
+    assert api("DELETE", "/v1/users/a/b")[0] == 404
+    assert api("DELETE", "/v1/facts")[0] == 404
+
+
+def test_mcp_erase_tool_is_opt_in():
+    pytest.importorskip("mcp")
+    from nomem.mcp_server import build_server
+
+    svc = MemoryService(":memory:")
+    plain, erasing = build_server(svc), build_server(svc, allow_erase=True)
+
+    async def go():
+        assert "erase_all_memories" not in {t.name for t in await plain.list_tools()}
+        assert "erase_all_memories" in {t.name for t in await erasing.list_tools()}
+        await erasing.call_tool("remember", {"content": "I am allergic to peanuts."})
+        with pytest.raises(Exception):
+            await erasing.call_tool("erase_all_memories", {"confirm": "yes"})
+        assert svc.stats()["messages"] == 1
+        await erasing.call_tool("erase_all_memories", {"confirm": "erase everything"})
+        assert svc.stats()["messages"] == 0
+
+    asyncio.run(go())

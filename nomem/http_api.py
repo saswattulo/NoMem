@@ -13,6 +13,7 @@ GET     /v1/facts               Current facts (``?history=true`` for all)
 POST    /v1/facts               Pin a fact: ``{"key", "value"}``
 GET     /v1/conflicts           Memories that a newer one may contradict
 GET     /v1/stats               Message count for a user and session
+DELETE  /v1/users/{user_id}     Erase everything stored for that user
 ======  ======================  ==============================================
 
 Every request may carry ``user_id`` and ``session_id`` (in the JSON body, or
@@ -29,7 +30,7 @@ import sys
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Optional
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from .service import MemoryService
 
@@ -41,6 +42,15 @@ class _Error(Exception):
         super().__init__(message)
         self.status = status
         self.message = message
+
+
+def _user_in_path(path: str) -> str:
+    """The user id in ``/v1/users/{user_id}`` (percent-decoded)."""
+    prefix = "/v1/users/"
+    user = unquote(path[len(prefix):]) if path.startswith(prefix) else ""
+    if not user or "/" in user:
+        raise _Error(404, f"no route for DELETE {path}")
+    return user
 
 
 def make_handler(service: MemoryService, api_key: Optional[str] = None, version: str = ""):
@@ -96,6 +106,8 @@ def make_handler(service: MemoryService, api_key: Optional[str] = None, version:
                 ids = {"user_id": str(data.get("user_id") or q.get("user_id") or "default")}
                 sess = str(data.get("session_id") or q.get("session_id") or "default")
                 route = (method, url.path.rstrip("/"))
+                if method == "DELETE":
+                    return self._send(200, service.erase_user(_user_in_path(route[1])))
                 if route == ("POST", "/v1/messages"):
                     if "messages" in data:
                         if not isinstance(data["messages"], list):
@@ -138,6 +150,9 @@ def make_handler(service: MemoryService, api_key: Optional[str] = None, version:
 
         def do_POST(self):
             self._dispatch("POST")
+
+        def do_DELETE(self):
+            self._dispatch("DELETE")
 
     return Handler
 
