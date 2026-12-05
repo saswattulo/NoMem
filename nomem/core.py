@@ -65,6 +65,9 @@ class NoMem:
             :class:`~nomem.retrieval.RetrievalConfig`).
         embedder: Optional :class:`~nomem.embed.Embedder` adding semantic
             (vector) retrieval. ``None`` keeps NoMem model-free.
+        reranker: Optional second pass that reorders the top matches, e.g.
+            :class:`~nomem.rerank.CrossEncoderReranker` (``nomem-ai[rerank]``,
+            a small cross-encoder, no LLM). ``None`` (default) skips it.
         annotate: Extract entities, dates, keyphrases and slot facts on
             write (deterministic rules, no model). Default ``True``.
         facts_ratio: Most of the post-core budget the "known facts" state
@@ -107,6 +110,7 @@ class NoMem:
         archival_max_ratio: float = 0.9,
         retrieval: Optional[RetrievalConfig] = None,
         embedder=None,
+        reranker=None,
         annotate: bool = True,
         facts_ratio: float = 0.1,
         summary_ratio: float = 0.0,
@@ -148,7 +152,7 @@ class NoMem:
         self.embedder = embedder
         self.conflict_config = conflicts or ConflictConfig()
         self.resolve_dates = resolve_dates
-        self.retriever = Retriever(self.store, user_id, session_id, retrieval, embedder)
+        self.retriever = Retriever(self.store, user_id, session_id, retrieval, embedder, reranker)
 
     # -- writing ---------------------------------------------------------
 

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Optional reranker:** `NoMem(reranker=CrossEncoderReranker())` (new
+  `nomem.rerank`, `pip install "nomem-ai[rerank]"`; `nomem serve/mcp
+  --rerank`) rescores the first pass's top 50 matches with a small
+  cross-encoder (`cross-encoder/ms-marco-MiniLM-L6-v2`, int8 ONNX, 22M
+  parameters, no LLM) and blends its order with the first pass's. The int8
+  build for the CPU is picked automatically. If the model fails, search keeps
+  the first-pass order and warns. Off by default. LoCoMo (Model2Vec):
+  context recall 77.1 -> 80.5, R@5 63.8 -> 68.2, every category up, about
+  190 ms per query. LongMemEval (470 q): context recall 83.6 -> 85.9, about
+  800 ms per query (longer turns).
 - **Dates follow tense:** "on Friday", "this Friday" and a bare weekday
   ("See you Friday!", "I went for a check-up Monday") now resolve forward for
   plans ("I'll", "going to", "is on", "how about") and back for retold events,
