@@ -24,6 +24,7 @@ nomem serve --db memory.db --port 8420
 | `--max-tokens` | `3000` | Default context budget (each request can override it) |
 | `--core` | empty | Persona or rules placed first in every context |
 | `--embedder` | `none` | `model2vec` (needs `nomem-ai[embed]`) or `hashing` |
+| `--rerank` | off | Rerank the top 50 matches with a small cross-encoder (needs `nomem-ai[rerank]`, about 190 ms per query). Or set `$NOMEM_RERANK`. |
 | `--api-key` | `$NOMEM_API_KEY` | Require `Authorization: Bearer <key>` |
 | `--verbose` | off | Log every request |
 
