@@ -26,7 +26,8 @@ each ranker gives a candidate (`fusion="score"`, the default):
   it is taken relative to the query's best keyword hit, and squared so a hit
   far behind the best one counts for little.
 - **near**: BM25 over the words of each turn's neighbours (the turn just
-  before and just after it, up to 400 characters each), taken relative to the
+  before and just after it, in the same session; only short exchanges link,
+  each turn at most 400 characters), taken relative to the
   best *direct* keyword hit and squared, at weight 0.95. A short reply
   ("Three times a week; it keeps us on track.") shares no word with a
   question about it; the question's words are in the turn it answers. With a
