@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Neighbour-aware indexing:** a short reply ("Three times a week; it keeps
+  us on track.") is now found through the turn it answers. Each turn's
+  neighbours' words are indexed apart (`near_fts`, a new `near` ranker at
+  weight 0.95, scaled by the best direct keyword hit so a turn that says the
+  words itself stays first), and each stored vector mixes in half the
+  embedding of the neighbours' text (`Embedder.neighbour_weight`, 0 turns it
+  off). Only short exchanges link: a turn and its neighbour must each be at
+  most 400 characters, as long answers blurred the turns around them on
+  LongMemEval. Kept current on `add`, `forget` and `erase_user`; older stores
+  are indexed once when opened. LoCoMo context recall (Model2Vec) 77.1 ->
+  80.3; LongMemEval (470 q) unchanged at 83.6. See `benchmarks/TRAJECTORY.md`
+  step 14.
 - **Erase a user:** `NoMem.erase_user()` and `MemoryService.erase_user(user_id)`
   delete everything stored for a user in every session, pinned facts
   included, and scrub the file so none of their text can be read back from

@@ -158,7 +158,10 @@ CREATE VIRTUAL TABLE IF NOT EXISTS near_fts USING fts5(
     tokenize = 'porter'
 );
 """
-NEAR_CHARS = 400  # characters of each neighbour indexed (long pastes are cut)
+# Only short exchanges link: a turn and a neighbour each at most NEAR_CHARS
+# long. A long answer or a pasted document is about itself; mixing it into
+# the turns around it (or them into it) blurs both (LongMemEval, step 14).
+NEAR_CHARS = 400
 
 
 # A small English stop-word set so keyword retrieval matches on meaningful
@@ -534,18 +537,22 @@ class SQLiteStore:
             (user_id, session_id, msg_id)).fetchone()[0]
 
     def near_contents(self, msg_id: int) -> Optional[tuple[str, str, str, str]]:
-        """``(user_id, session_id, previous, next)`` for one message, the neighbours'
-        text cut to ``NEAR_CHARS`` ("" at a session's edge); None if it is gone."""
-        row = self.conn.execute("SELECT user_id, session_id FROM messages WHERE id = ?", (msg_id,)).fetchone()
+        """``(user_id, session_id, previous, next)`` for one message: the text of
+        the turns either side, "" at a session's edge or when either turn is
+        longer than ``NEAR_CHARS``; None if the message is gone."""
+        row = self.conn.execute("SELECT user_id, session_id, length(content) AS n FROM messages WHERE id = ?",
+                                (msg_id,)).fetchone()
         if row is None:
             return None
         u, sid = row["user_id"], row["session_id"]
+        if row["n"] > NEAR_CHARS:
+            return u, sid, "", ""
         out = []
         for op, order in (("<", "DESC"), (">", "ASC")):
             r = self.conn.execute(
                 f"SELECT content FROM messages WHERE user_id = ? AND session_id = ? AND id {op} ?"
                 f" ORDER BY id {order} LIMIT 1", (u, sid, msg_id)).fetchone()
-            out.append(r[0][:NEAR_CHARS] if r else "")
+            out.append(r[0] if r and len(r[0]) <= NEAR_CHARS else "")
         return u, sid, out[0], out[1]
 
     def _near_text(self, msg_id: int) -> Optional[tuple[str, str, str]]:
