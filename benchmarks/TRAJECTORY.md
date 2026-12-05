@@ -348,3 +348,53 @@ All 470 LongMemEval questions after the retune (`run_all.py
 --longmemeval-limit 0`): context recall 83.8 with Model2Vec (76.5 before),
 78.2 rules only (70.3 before). Turn R@5 79.3 / 72.9, session R@5 93.3 / 89.7.
 Query p50 at 50k messages is 9 ms with Model2Vec, 3 ms rules only.
+
+## Neighbour-aware indexing (step 14, 2026-12-05)
+
+Why: sorting the 403 wrong LoCoMo answers of the 73.8 run by cause, 155
+need an evidence turn that is not in the top 100 at all. 179 of those 237
+missing turns share no word with the question (after stemming), and 121 of
+them share one with the turn before or after: short replies such as "Thanks,
+Maria! Three times a week; it keeps us on track." answering "How often do you
+work out with your family?".
+
+What: each turn's neighbours' words go in `near_fts`, a new `near` ranker
+(BM25 scaled by the best direct keyword hit, weight 0.95), and each vector is
+`own + 0.5 * neighbours` (both normalised). Only short exchanges link: a turn
+and its neighbour must each be at most 400 characters.
+
+Tuned on LoCoMo conversations 0-4, checked on 5-9 (packed `search`, 1,000
+tokens; "net" = wrong answers whose evidence now fits minus right answers
+whose evidence no longer does):
+
+| Variant | Evidence in context (tune / held-out) | Net (tune / held-out) |
+| --- | --- | --- |
+| main | 79.8 / 77.7 | 0 / 0 |
+| `near` only, weight 1.5, own-best scaling | 82.9 / 79.5 | +21 / +9 |
+| `near` only, weight 0.95, direct-hit scaling | 82.0 / 80.0 | +12 / +9 |
+| neighbour-mixed vectors only | 81.1 / 80.4 | +8 / +20 |
+| both (shipped, before the length limit) | 83.0 / 80.6 | +19 / +15 |
+| both, short exchanges only (shipped) | 83.1 / 80.2 | +19 / +13 |
+
+Weight 1.5 found more but put a reply above the turn that says the
+question's words (a test caught it); 0.95 with direct-hit scaling keeps the
+direct match first. Mixing previous-turn text only into vectors (no next
+turn) gave +16 / +5.
+
+`run_all.py --embedder model2vec --longmemeval-limit 0`, main -> this step:
+
+| | LoCoMo ctx | multi-hop | temporal | open-dom | single-hop | LME 470 ctx | LME turn R@5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| main | 77.1 | 52.8 | 83.1 | 42.8 | 86.5 | 83.6 | 79.3 |
+| no length limit | 80.5 | 51.9 | 85.8 | 45.5 | 91.7 | 81.2 | 76.7 |
+| short exchanges only | **80.3** | 51.4 | **85.4** | **45.5** | **91.6** | **83.6** | **79.4** |
+
+Without the limit, LongMemEval lost 2.4 points: a user turn mixed with a
+1,600-character assistant answer (and the answer with the question) blurred
+both. LoCoMo multi-hop context recall dips 1.4; its R@10 is about flat.
+
+Cost: LoCoMo add p50 0.69 -> 1.68 ms (the previous turn is re-embedded),
+search p50 3.6 -> 5.9 ms. `scale_bench.py` at 100k messages: ingest 103 ->
+110 msg/s, search p50 50 -> 47 ms, build_context p50 77 -> 68 ms (exact
+vectors; noise between runs), disk 595 -> 598 MB, RSS unchanged. Updated-facts
+benchmark and LoCoMo conflict flags unchanged; invariants 500/500.
