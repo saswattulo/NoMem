@@ -12,7 +12,10 @@
   the share whose evidence turn reaches the 1k-token context with the gold
   date resolved rose from 80.8% to 86.2% with packed search (held-out
   conversations 5-9: 77.5% to 84.7%). Single-hop evidence in context moved
-  by -0.5 to 0 points; other categories unchanged.
+  by -0.5 to 0 points; other categories unchanged. Judged LoCoMo J
+  (gpt-4o-mini, 1k tokens): packed search 73.8 -> 74.2 (temporal 74.8 ->
+  77.0, vs Mem0 `infer=True` 75.4), `build_context` 72.3 -> 72.4 (temporal
+  74.5 -> 75.7). Docs and the results chart updated.
 
 - **Erase a user:** `NoMem.erase_user()` and `MemoryService.erase_user(user_id)`
   delete everything stored for a user in every session, pinned facts
