@@ -116,8 +116,11 @@ def test_previous_vector_is_re_embedded_with_its_new_neighbour():
     mem.add("user", "John: Three times a week.")
     after = bytes(mem.store.conn.execute("SELECT vec FROM vectors WHERE message_id = ?", (first.id,)).fetchone()[0])
     assert before != after
-    index = emb.vector_index(mem.store, "default", "default")
-    assert index is not None and sorted(index.ids.tolist()) == [first.id, first.id + 1]
+    # The cached index was updated in place: each message once, no stale copy.
+    hits = emb.similar(mem.store, "default", "default", "work out", 10)
+    assert sorted(i for i, _ in hits) == [first.id, first.id + 1]
+    index = emb.vector_index(mem.store, "default", "default")  # None without numpy
+    assert index is None or sorted(index.ids.tolist()) == [first.id, first.id + 1]
 
 
 def test_neighbour_weight_zero_keeps_plain_vectors():
