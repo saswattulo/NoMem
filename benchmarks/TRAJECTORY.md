@@ -348,3 +348,24 @@ All 470 LongMemEval questions after the retune (`run_all.py
 --longmemeval-limit 0`): context recall 83.8 with Model2Vec (76.5 before),
 78.2 rules only (70.3 before). Turn R@5 79.3 / 72.9, session R@5 93.3 / 89.7.
 Query p50 at 50k messages is 9 ms with Model2Vec, 3 ms rules only.
+
+## Photo captions (2026-12-05)
+
+LoCoMo turns that share a photo carry a BLIP description of it
+(`blip_caption`), and 61 questions have answer words that appear only there
+("What did Melanie paint?" -> the caption "a painting of a sunset"). Our
+harnesses dropped it. `add(..., caption=)` now stores it as `[attached: ...]`
+after the text. LoCoMo, Model2Vec, 1,000 tokens, captions off -> on:
+
+| | R@5 | ctx | multi-hop ctx | open-dom ctx | full answer in context | caption-only answers in context |
+| --- | --- | --- | --- | --- | --- | --- |
+| off | 63.8 | 77.1 | 52.8 | 42.8 | 905 / 1,539 | 8 / 61 |
+| on | 63.2 | 76.8 | 50.6 | 45.1 | **923 / 1,539** | **33 / 61** |
+
+"Full answer in context" = every content word of the gold answer appears in
+the `build_context` text (53 questions gained, 35 lost). Evidence-turn
+recall dips slightly because captioned turns are longer and add words to
+match; the reader, though, can now see answers that were only in photos.
+Rules only: ctx 73.9 -> 73.3, full answers 862 -> 875. LongMemEval has no
+attachments, so it is unchanged.
+

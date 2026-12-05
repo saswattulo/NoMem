@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Captions for shared photos and files:** `add(..., caption=...)` (also
+  `"caption"` on `POST /v1/messages` and the MCP `remember` tool) stores a
+  description of something shared with a message, such as a photo's
+  description, alt text or a file name, after the text as `[attached: ...]`.
+  Search finds it and the agent reads it. The LoCoMo harnesses now pass each
+  turn's photo caption (`blip_caption`, never the annotators' `query`), as
+  Mem0's and Letta's own LoCoMo harnesses do; `--no-captions` reproduces
+  earlier runs. On LoCoMo (Model2Vec, 1,000 tokens), questions whose full
+  answer appears in the context rise from 905 to 923 of 1,539; on the 61
+  questions whose answer is only in a photo, from 8 to 33. Evidence-turn
+  context recall moves 77.1 -> 76.8, because captioned turns are longer.
 - **Dates follow tense:** "on Friday", "this Friday" and a bare weekday
   ("See you Friday!", "I went for a check-up Monday") now resolve forward for
   plans ("I'll", "going to", "is on", "how about") and back for retold events,

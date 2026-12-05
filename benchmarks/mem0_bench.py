@@ -69,6 +69,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "benchmarks"))
 
 from nomem import ApproxCounter  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from locomo_text import turn_text  # noqa: E402
 
 LOCOMO = ROOT / "benchmarks" / "data" / "locomo10.json"
 LME = ROOT / "benchmarks" / "data" / "longmemeval_s_cleaned.json"
@@ -324,7 +326,7 @@ def run_locomo(r: Mem0Runner, budget=1000, ks=(5, 10)) -> dict:
                                      "%I:%M %p on %d %B, %Y").timestamp()
             for i, turn in enumerate(conv[f"session_{n}"]):
                 t0 = time.perf_counter()
-                ids = r.add(m, "user", f"{turn['speaker']}: {turn['text']}", base + i * 30, uid)
+                ids = r.add(m, "user", turn_text(turn), base + i * 30, uid)
                 add_lat.append(time.perf_counter() - t0)
                 for mid in ids:
                     origin[mid] = turn["dia_id"]

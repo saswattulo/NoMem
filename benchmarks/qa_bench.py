@@ -179,7 +179,7 @@ def _full_context(conv: dict, counter) -> tuple[str, int]:
         if n != cur:
             parts.append(f"\n--- Session {n} ({conv[f'session_{n}_date_time'].strip()}) ---")
             cur = n
-        parts.append(f"{turn['speaker']}: {turn['text']}")
+        parts.append(turn_text(turn))
     text = "\n".join(parts).strip()
     return text, counter.count(text)
 
@@ -235,7 +235,8 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
                 mem = NoMem(max_tokens=budget, counter=ApproxCounter(),
                             session_id=f"conv{ci}", **emb_kw)
                 for _, base, i, turn in _turns(conv):
-                    mem.add("user", f"{turn['speaker']}: {turn['text']}", timestamp=base + i * 30)
+                    mem.add("user", f"{turn['speaker']}: {turn['text']}", timestamp=base + i * 30,
+                            caption=turn_caption(turn))
                 for qi, qa in qs:
                     if "nomem" in systems:
                         t0 = time.perf_counter()
@@ -252,7 +253,7 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
             if mem0 is not None:
                 m, uid, meta = mem0.fresh(), f"conv{ci}", {}
                 for _, base, i, turn in _turns(conv):
-                    text = f"{turn['speaker']}: {turn['text']}"
+                    text = turn_text(turn)
                     for mid in mem0.add(m, "user", text, base + i * 30, uid):
                         meta[mid] = (base + i * 30, text)
                 for qi, qa in qs:
@@ -342,7 +343,7 @@ def _mem0_infer_contexts(data, budget, embedder, limit_q, llm, workers, turns_pe
             if sess != gkey or len(group) >= turns_per_add:
                 flush()
                 gkey = sess
-            group.append((base + i * 30, f"{turn['speaker']}: {turn['text']}"))
+            group.append((base + i * 30, turn_text(turn)))
         flush()
         res = {}
         for qi, qa in list(_questions(sample))[:limit_q]:
@@ -690,7 +691,10 @@ def main() -> None:
     ap.add_argument("--convs", type=int, help="first N conversations only")
     ap.add_argument("--rebuild", action="store_true", help="ignore saved contexts")
     ap.add_argument("--json", type=Path, help="summary output (default under results/)")
+    ap.add_argument("--no-captions", action="store_true",
+                    help="index the spoken text only, without photo captions (runs before 2026-12)")
     args = ap.parse_args()
+    locomo_text.CAPTIONS = not args.no_captions
 
     systems = [s for s in args.systems.split(",") if s]
     bad = set(systems) - set(SYSTEMS)
@@ -703,7 +707,7 @@ def main() -> None:
     # Contexts are deterministic for a given setup; save them per system so the
     # slow ones (Mem0 ingest is ~3 min per conversation) are built once.
     tag = f"b{args.budget}-{args.embedder}" + (f"-c{args.convs}" if args.convs else "") \
-        + (f"-l{args.limit}" if args.limit else "")
+        + (f"-l{args.limit}" if args.limit else "") + ("" if args.no_captions else "-cap")
     records = []
     for s in systems:
         fs = s + (f"-p{args.turns_per_add}" if s == "mem0-infer" and args.turns_per_add > 1 else "")
