@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Captions for shared photos and files:** `add(..., caption=...)` (also
+  `"caption"` on `POST /v1/messages` and the MCP `remember` tool) stores a
+  description of something shared with a message, such as a photo's
+  description, alt text or a file name, after the text as `[attached: ...]`.
+  Search finds it and the agent reads it. The LoCoMo harnesses now pass each
+  turn's photo caption (`blip_caption`, never the annotators' `query`), as
+  Mem0's and Letta's own LoCoMo harnesses do; `--no-captions` reproduces
+  earlier runs. On LoCoMo (Model2Vec, 1,000 tokens), questions whose full
+  answer appears in the context rise from 905 to 923 of 1,539; on the 61
+  questions whose answer is only in a photo, from 8 to 33. Evidence-turn
+  context recall moves 77.1 -> 76.8, because captioned turns are longer.
 - **Erase a user:** `NoMem.erase_user()` and `MemoryService.erase_user(user_id)`
   delete everything stored for a user in every session, pinned facts
   included, and scrub the file so none of their text can be read back from

@@ -52,14 +52,16 @@ def build_server(service: MemoryService, user_id: str = "default", session_id: s
         pass
 
     @mcp.tool()
-    def remember(content: str, role: str = "user") -> dict:
+    def remember(content: str, role: str = "user", caption: str = "") -> dict:
         """Store a message or fact verbatim in long-term memory.
 
         Args:
             content: The text to keep, exactly as said.
             role: Who said it: "user" (default) or "assistant".
+            caption: Optional description of an image or file shared with it.
         """
-        out = service.add(content, role, user_id=user_id, session_id=session_id)
+        out = service.add(content, role, user_id=user_id, session_id=session_id,
+                          caption=caption or None)
         return {"id": out["id"], "stored": True, "conflicts": out["conflicts"]}
 
     @mcp.tool()

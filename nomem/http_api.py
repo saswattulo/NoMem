@@ -116,7 +116,7 @@ def make_handler(service: MemoryService, api_key: Optional[str] = None, version:
                         return self._send(201, {"messages": out})
                     out = service.add(data.get("content", ""), data.get("role", "user"),
                                       session_id=sess, timestamp=data.get("timestamp"),
-                                      metadata=data.get("metadata"), **ids)
+                                      metadata=data.get("metadata"), caption=data.get("caption"), **ids)
                     return self._send(201, out)
                 if route == ("POST", "/v1/context"):
                     return self._send(200, service.context(
