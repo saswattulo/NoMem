@@ -16,4 +16,4 @@ Recall@5 asks whether the single evidence turn is among the top 5 results. The
 context an app actually hands its model packs about 30 matches into 1,000
 tokens, and holds the evidence for about three LoCoMo questions in four
 (context recall in [Benchmarks](benchmarks.md#retrieval)). That is why a
-recall@5 near 60% still yields 73.8 answer accuracy.
+recall@5 near 60% still yields 74.2 answer accuracy.

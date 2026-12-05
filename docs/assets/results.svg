@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="324" viewBox="0 0 820 324" role="img" aria-labelledby="title desc">
 <title id="title">Answer accuracy, LoCoMo and LongMemEval</title>
-<desc id="desc">NoMem search (packed, no LLM): LoCoMo 73.8, LongMemEval 76.0; NoMem build_context() (no LLM): LoCoMo 72.3, LongMemEval 74.2; Mem0 OSS (infer=True, LLM extraction): LoCoMo 69.4, LongMemEval not run; Mem0 OSS (infer=False, no LLM): LoCoMo 60.9, LongMemEval 70.4; No memory (baseline): LoCoMo 3.3, LongMemEval 9.2</desc>
+<desc id="desc">NoMem search (packed, no LLM): LoCoMo 74.2, LongMemEval 76.0; NoMem build_context() (no LLM): LoCoMo 72.4, LongMemEval 74.2; Mem0 OSS (infer=True, LLM extraction): LoCoMo 69.4, LongMemEval not run; Mem0 OSS (infer=False, no LLM): LoCoMo 60.9, LongMemEval 70.4; No memory (baseline): LoCoMo 3.3, LongMemEval 9.2</desc>
 <style>
   .bg{fill:#ffffff} .t1{fill:#191919} .t2{fill:#666666} .grid{stroke:#e6e6e6}
   .axis{stroke:#bdbdbd} .nomem{fill:#257de0} .mem0{fill:#f47230} .none{fill:#9c9c9c}
@@ -23,10 +23,10 @@
 <text class="t2" x="407.5" y="288" font-size="11" text-anchor="middle">75</text>
 <line class="grid" x1="460.0" x2="460.0" y1="72" y2="272"/>
 <text class="t2" x="460.0" y="288" font-size="11" text-anchor="middle">100</text>
-<path class="nomem" d="M250,83.0 h151.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-151.0 z"/>
-<text class="t1" x="410.98" y="96.0" font-size="12" font-weight="600">73.8</text>
-<path class="nomem" d="M250,123.0 h147.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-147.8 z"/>
-<text class="t1" x="407.83000000000004" y="136.0" font-size="12" font-weight="400">72.3</text>
+<path class="nomem" d="M250,83.0 h151.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-151.8 z"/>
+<text class="t1" x="411.82000000000005" y="96.0" font-size="12" font-weight="600">74.2</text>
+<path class="nomem" d="M250,123.0 h148.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-148.0 z"/>
+<text class="t1" x="408.04" y="136.0" font-size="12" font-weight="400">72.4</text>
 <path class="mem0" d="M250,163.0 h141.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-141.7 z"/>
 <text class="t1" x="401.74" y="176.0" font-size="12" font-weight="400">69.4</text>
 <path class="mem0" d="M250,203.0 h123.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-123.9 z"/>

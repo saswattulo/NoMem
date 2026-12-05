@@ -62,7 +62,13 @@ next to the original words in retrieved memories:
 
 It covers "yesterday", "last Friday", "two weeks ago", "a few days ago",
 "last weekend", "last August", "last summer", "next month", "earlier this
-month", "in two weeks" and the like. The same rules feed the time index, so a
+month", "in two weeks" and the like, plus short forms ("last Fri"), a day of
+the month on its own ("my album dropped on the 11th"), "August last year",
+and how long something has run ("I've had them for 3 years now (since about
+2020)"). A weekday without "last" or "next" ("on Friday", "this Friday", or a
+bare "See you Friday!") is resolved by the tense of its sentence: "I'll see
+you on Friday" points forward, "I went camping on Friday" back, and a bare
+weekday with no clear tense is left alone. The same rules feed the time index, so a
 question about "August 2023" finds a turn that said "last August" in
 September. Weeks are labelled against the day they were mentioned ("last
 week (the week before 3 July 2023)"), not by their Monday, the way people

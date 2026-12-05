@@ -13,6 +13,21 @@
   answer appears in the context rise from 905 to 923 of 1,539; on the 61
   questions whose answer is only in a photo, from 8 to 33. Evidence-turn
   context recall moves 77.1 -> 76.8, because captioned turns are longer.
+- **Dates follow tense:** "on Friday", "this Friday" and a bare weekday
+  ("See you Friday!", "I went for a check-up Monday") now resolve forward for
+  plans ("I'll", "going to", "is on", "how about") and back for retold events,
+  instead of always to the past one. Also labelled now: "last Fri" / "last
+  Tues", "on the 15th", "August last year", "for 3 years now" (since about
+  2020), "left my job after 3 years" (from about 2019), and "a year ago" to
+  the month ("about October 2022"). No LLM. On LoCoMo temporal questions,
+  the share whose evidence turn reaches the 1k-token context with the gold
+  date resolved rose from 80.8% to 86.2% with packed search (held-out
+  conversations 5-9: 77.5% to 84.7%). Single-hop evidence in context moved
+  by -0.5 to 0 points; other categories unchanged. Judged LoCoMo J
+  (gpt-4o-mini, 1k tokens): packed search 73.8 -> 74.2 (temporal 74.8 ->
+  77.0, vs Mem0 `infer=True` 75.4), `build_context` 72.3 -> 72.4 (temporal
+  74.5 -> 75.7). Docs and the results chart updated.
+
 - **Erase a user:** `NoMem.erase_user()` and `MemoryService.erase_user(user_id)`
   delete everything stored for a user in every session, pinned facts
   included, and scrub the file so none of their text can be read back from
