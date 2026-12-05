@@ -50,6 +50,7 @@ class RetrievalConfig:
     keyword_power: float = 2.0     # BM25 share is raised to this power ("score")
     weights: dict = field(default_factory=lambda: {
         "keyword": 1.0, "entity": 0.5, "time": 0.5, "vector": 1.0, "context": 0.35, "slot": 0.5,
+        "near": 0.95,
     })
     importance_weight: float = 0.3  # final *= (1 - w/2 + w * importance)
     recency_half_life_days: Optional[float] = None  # None = no recency prior
@@ -156,8 +157,7 @@ class Retriever:
         c, s, u = self.config, self.store, self.user_id
         lists: dict[str, list] = {}
         w = c.weights
-        if w.get("keyword"):
-            lists["keyword"] = s.fts_scored(u, sid, query, c.pool, c.max_query_terms)
+        lists.update(self._word_lists(query, sid))
         if w.get("entity"):
             ents = A.entities(query)
             if ents:
@@ -181,6 +181,16 @@ class Retriever:
             except Exception as e:  # degrade to the other rankers rather than fail the read
                 warnings.warn(f"vector ranker skipped, embedder failed: {e!r}", RuntimeWarning, stacklevel=3)
         return {name: lst for name, lst in lists.items() if lst}
+
+    def _word_lists(self, query: str, sid) -> dict[str, list]:
+        """BM25 over each turn's own words (``keyword``) and its neighbours' (``near``)."""
+        c, s, u = self.config, self.store, self.user_id
+        out = {}
+        if c.weights.get("keyword"):
+            out["keyword"] = s.fts_scored(u, sid, query, c.pool, c.max_query_terms)
+        if c.weights.get("near"):
+            out["near"] = s.near_scored(u, sid, query, c.pool, c.max_query_terms)
+        return out
 
     def search(self, query: str, k: int, now: float, session=_OWN) -> list[Hit]:
         """The best ``k`` messages for ``query``: fuse the rankers, adjust, de-duplicate."""
@@ -391,8 +401,12 @@ def _fuse_scores(scored: dict[str, list], weights: dict, rrf_k: int,
         w = weights.get(name, 1.0)
         if not lst or not w:
             continue
-        if name == "keyword" and lst[0][1] is not None:
-            top = max(lst[0][1], 1e-9)
+        if name in ("keyword", "near") and lst[0][1] is not None:
+            # Neighbour words are scaled by the best *direct* keyword match
+            # when there is one, so a turn found only through its neighbour
+            # stays below a turn that says the words itself (with weight < 1).
+            ref = scored.get("keyword") if name == "near" else None
+            top = max(ref[0][1] if ref and ref[0][1] is not None else lst[0][1], 1e-9)
             vals = [(i, w * min(1.0, max(0.0, s) / top) ** keyword_power) for i, s in lst]
         elif name == "vector" and lst[0][1] is not None:
             vals = [(i, w * min(1.0, max(0.0, s))) for i, s in lst]

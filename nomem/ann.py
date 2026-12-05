@@ -122,6 +122,19 @@ class VectorIndex:
         self._ids[self.n: self.n + len(vecs)] = np.asarray(ids, dtype=np.int64)
         self.n += len(vecs)
 
+    def replace(self, msg_id: int, vec) -> bool:
+        """Overwrite one message's vector in place; False if it isn't indexed.
+
+        The row keeps its IVF cluster until the next rebuild, so a replaced
+        vector may be probed from a slightly wrong cluster in the meantime.
+        """
+        rows = np.nonzero(self._ids[: self.n] == msg_id)[0]
+        if not len(rows):
+            return False
+        v = np.nan_to_num(np.asarray(vec, dtype=np.float32).reshape(self.dim), nan=0.0, posinf=0.0, neginf=0.0)
+        self._mat[rows[-1]] = v
+        return True
+
     # -- reading ----------------------------------------------------------
 
     @property
