@@ -373,7 +373,7 @@ whose evidence no longer does):
 | `near` only, weight 1.5, own-best scaling | 82.9 / 79.5 | +21 / +9 |
 | `near` only, weight 0.95, direct-hit scaling | 82.0 / 80.0 | +12 / +9 |
 | neighbour-mixed vectors only | 81.1 / 80.4 | +8 / +20 |
-| both (shipped, before the length limit) | 83.0 / 80.6 | +19 / +15 |
+| both, before the length limit | 83.0 / 80.6 | +19 / +15 |
 | both, short exchanges only (shipped) | 83.1 / 80.2 | +19 / +13 |
 
 Weight 1.5 found more but put a reply above the turn that says the
