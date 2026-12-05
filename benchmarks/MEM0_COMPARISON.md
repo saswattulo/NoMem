@@ -16,7 +16,7 @@ sits in the evaluation, never in NoMem: `benchmarks/qa_bench.py` (section
 [End-to-end answer accuracy](#end-to-end-answer-accuracy-llm-judged-j) below)
 runs NoMem, Mem0 OSS and two reference contexts through Mem0's own LoCoMo
 answer and judge prompts. With gpt-4o-mini at 1,000 tokens, NoMem's packed
-search scores J 73.8, real Mem0 OSS with its LLM extraction (`infer=True`)
+search scores J 74.2, real Mem0 OSS with its LLM extraction (`infer=True`)
 69.4, and Mem0 OSS without it (`infer=False`) 60.9.
 
 ## Measured: Mem0 with `infer=False` vs NoMem
@@ -140,7 +140,9 @@ cost; its row is Mem0's published number.
 | `nomem` (`build_context`), dates resolved 2026-12-01 | 72.0 | 79.0 | 57.4 | 74.1 | 45.8 | 51.9 | 52.7% |
 | `nomem-search` (packed), week labels + named-date boost 2026-12-02 | **73.8** | **81.7** | **58.9** | 74.8 | 45.8 | **53.5** | **56.0%** |
 | `nomem` (`build_context`), week labels + named-date boost 2026-12-02 | 72.3 | 79.6 | 57.4 | 74.5 | 45.8 | 52.4 | 54.7% |
-| `mem0-infer` (OSS 2.2.1, `infer=True`), 2026-11-30 | 69.4 | 73.8 | 56.4 | **75.4** | **49.0** | 48.0 | **50.0%** |
+| `nomem-search` (packed), tense-aware dates 2026-12-05 | **74.2** | **81.3** | **58.9** | **77.0** | 46.9 | **53.7** | **56.6%** |
+| `nomem` (`build_context`), tense-aware dates 2026-12-05 | 72.4 | 79.2 | 57.4 | 75.7 | 45.8 | 52.4 | 55.3% |
+| `mem0-infer` (OSS 2.2.1, `infer=True`), 2026-11-30 | 69.4 | 73.8 | 56.4 | 75.4 | **49.0** | 48.0 | 50.0% |
 | `mem0` (OSS 2.2.1, `infer=False`) | 60.9 | 67.5 | 48.6 | 61.1 | 38.5 | 44.7 | 40.8% |
 | `none` | 3.3 | | | | | 1.8 | 0.5% |
 | `full`, Mem0's paper (not run here) | 72.9 | | | | | | |
@@ -203,6 +205,15 @@ What it shows:
   context-only run below. This run had `mem0ai[nlp]` and `en_core_web_sm`
   installed, so Mem0's BM25 used spaCy lemmas. The earlier run's setup was
   not recorded. The J row uses this run's contexts.
+* **Tense-aware dates** (2026-12-05): a weekday without "last" or "next"
+  ("on Friday", "this Friday", "See you Friday!") is resolved by the tense of
+  its sentence, and more forms are labelled ("last Fri", "on the 15th",
+  "August last year", "I've had them for 3 years now (since about 2020)").
+  Temporal J 74.8 -> 77.0 for packed search and 74.5 -> 75.7 for
+  `build_context`, now ahead of real Mem0's 75.4 but within noise (+1.6,
+  95% interval -3.1 to +6.2). Overall 73.8 -> 74.2 and 72.3 -> 72.4;
+  single-hop -0.4. About $0.06 (Batch API, 534 uncached answer and judge
+  calls).
 
 ### Gold answer in context (no LLM)
 

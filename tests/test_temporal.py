@@ -31,7 +31,7 @@ REF = datetime(2023, 5, 25, 13, 0).timestamp()
     ("last March", "last March (March 2023)"),
     ("next month", "next month (June 2023)"),
     ("last year", "last year (2022)"),
-    ("one year ago", "one year ago (2022)"),
+    ("one year ago", "one year ago (about May 2022)"),
     ("last summer", "last summer (summer 2022)"),
     ("last winter", "last winter (winter 2022-23)"),
     ("earlier this month I quit", "earlier this month (earlier in May 2023)"),
@@ -146,3 +146,48 @@ def test_weeks_are_labelled_against_the_day_they_were_mentioned():
     assert dated("this week I applied", ts) == "this week (the week of 3 July 2023) I applied"
     assert dated("next week we go", ts) == "next week (the week after 3 July 2023) we go"
     assert dated("over the weekend I rested", ts) == "over the weekend (weekend of 1-2 July 2023) I rested"
+
+
+# Wednesday 10 May 2023, 2 PM
+WED = datetime(2023, 5, 10, 14, 0).timestamp()
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("I'll see you on Friday.", "on Friday (Friday 12 May 2023)"),
+    ("We're going camping on Friday!", "on Friday (Friday 12 May 2023)"),
+    ("My exam is on Friday.", "on Friday (Friday 12 May 2023)"),
+    ("I went camping on Friday.", "on Friday (Friday 5 May 2023)"),
+    ("On Friday, I got great news", "On Friday (Friday 5 May 2023)"),
+    ("See you Friday!", "Friday (Friday 12 May 2023)"),
+    ("How about Friday at 5?", "Friday (Friday 12 May 2023)"),
+    ("I went for a check-up Monday and", "Monday (Monday 8 May 2023)"),
+    ("This Monday I was sick", "This Monday (Monday 8 May 2023)"),
+    ("I have a recital this Friday.", "this Friday (Friday 12 May 2023)"),
+    ("Last Fri I took my kids to a workshop.", "Last Fri (Friday 5 May 2023)"),
+    ("I joined a group last Tues. Great", "last Tues (Tuesday 9 May 2023)"),
+    ("Wanna see my moves next Fri?", "next Fri (Friday 12 May 2023)"),
+    ("We'll go hiking on the weekend", "on the weekend (weekend of 13-14 May 2023)"),
+    ("I went hiking on the weekend", "on the weekend (weekend of 6-7 May 2023)"),
+    ("My album dropped on the 8th and", "on the 8th (8 May 2023)"),
+    ("I met my team on the 15th after my trip", "on the 15th (15 April 2023)"),
+    ("The party is on the 20th!", "on the 20th (20 May 2023)"),
+    ("I've had them for 3 years now", "for 3 years (since about 2020)"),
+    ("I've been playing for about four months now", "for about four months (since about January 2023)"),
+    ("I left my IT job after 3 years.", "after 3 years (from about 2020)"),
+    ("It started August last year", "August last year (August 2022)"),
+])
+def test_tense_and_more_relative_forms(text, expected):
+    assert expected in dated(text, WED)
+
+
+@pytest.mark.parametrize("text", [
+    "I love Fridays",
+    "Friday, 5 May was fun",
+    "we sat on the sun deck",
+    "we were down 10 in the 4th quarter",
+    "We were teammates for four years in high school",
+    "I stayed for a week in Phuket",
+    "Monday or Tuesday",                 # no tense: left alone
+])
+def test_tense_rules_leave_these_alone(text):
+    assert dated(text, WED) == text
