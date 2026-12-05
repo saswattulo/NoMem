@@ -18,6 +18,10 @@ A month or day named without a year ("in March", "May 7") is indexed in the
 message's year but not labelled: whether it means the last one or the next
 one depends on tense, and a wrong year shown to the reader is worse than none.
 
+A weekday without "last" or "next" ("on Friday", "See you Friday!") is
+resolved by the tense of its sentence: plans point forward, retold events
+back, and a bare weekday with no clear tense is left unlabelled.
+
 Everything is a regular expression plus calendar arithmetic. Ranges are in
 local time, like the dates NoMem prints. Expressions whose anchor is another
 event ("two days later", "the week after the party") are not resolved: their
@@ -51,6 +55,12 @@ _SEASONS = {"spring": (3, 5), "summer": (6, 8), "fall": (9, 11), "autumn": (9, 1
 _MONTH_RE = (r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
              r"sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
 _DAY_RE = r"(monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
+# Short forms ("last Fri", "last Tues."). "sat", "sun" and "wed" are words too
+# ("we sat on the sun deck"), so they only count after "last"/"next".
+_DAY_ABBR_RE = r"(mon|tues?|thu(?:rs?)?|fri)"
+_DAY_ABBR_LN_RE = r"(mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)"
+_DAY_ABBR = {"mon": 0, "tue": 1, "tues": 1, "wed": 2, "thu": 3, "thur": 3, "thurs": 3, "fri": 4,
+             "sat": 5, "sun": 6}
 _UNIT_RE = r"(day|week|month|year|weekend)s?"
 _NUM_RE = (r"(\d+|a couple of|a couple|couple of|couple|a few|few|several|an|a|one|two|three|four|five|"
            r"six|seven|eight|nine|ten|eleven|twelve)")
@@ -240,6 +250,8 @@ def _r_ago(m, now):
         a, b, label = _shifted(now, unit, k)
         if unit == "week":  # the day N weeks away, like "last week" (see _r_last_unit)
             label = f"the {unit} of {_fmt_day(now + timedelta(weeks=k))}"
+        elif unit == "year" and -2 <= k < 0:  # "a year ago" in Oct 2023: about October 2022
+            label = f"about {_fmt_month(now.year + k, now.month)}"
         return a, b, label, True
     except (ValueError, OverflowError, OSError):
         return None  # "4000 years ago": outside what datetime can represent
@@ -272,7 +284,10 @@ def _r_earlier_this(m, now):
 
 @_rule(r"\b(?:this\s+past|over\s+the|on\s+the)\s+weekend\b")
 def _r_past_weekend(m, now):
-    # the most recent weekend, the current one if it is the weekend now
+    # the most recent weekend, the current one if it is the weekend now; the
+    # coming one if a plan is told ("we'll go on the weekend")
+    if now.weekday() < 5 and not m.group(0).startswith("this") and _tense(m) == "future":
+        return (*_weekend(now), True)
     d = now if now.weekday() >= 5 else now - timedelta(days=now.weekday() + 1)
     return (*_weekend(d), True)
 
@@ -295,18 +310,113 @@ def _r_last_unit(m, now):
     return a, b, f"the {unit} {('before', 'of', 'after')[k + 1]} {_fmt_day(now)}", True
 
 
-@_rule(rf"\b(last|this|next|this\s+past|this\s+coming|on|this\s+last)\s+{_DAY_RE}\b")
-def _r_weekday(m, now):
-    which, day = re.sub(r"\s+", " ", m.group(1).lower()), m.group(2).lower()
-    diff = _WEEKDAYS[day] - now.weekday()
-    if which in ("last", "this past", "this last") or (which == "on" and not _future_tense(m)):
+def _weekday_ref(which: str, wd: int, m: re.Match, now: datetime):
+    diff = wd - now.weekday()
+    if which in ("last", "this past", "this last", "past"):
         diff = diff - 7 if diff >= 0 else diff
-    elif which == "on":
+    elif which in ("next", "this coming", "coming"):
         diff = diff + 7 if diff <= 0 else diff
-    elif which in ("next", "this coming"):
-        diff = diff + 7 if diff <= 0 else diff
+    else:  # "this/on Friday", or a bare "Friday": the tense of the sentence decides
+        tense = _tense(m)
+        if tense is None:
+            if which == "":
+                return None
+            # "on Friday" told without a tense is usually a retold event; "this
+            # Friday" is the one in the current week
+            tense = "past" if which == "on" else ("past" if diff < 0 else "future")
+        if diff == 0 and which == "this":
+            pass
+        elif tense == "past":
+            diff = diff - 7 if diff >= 0 else diff
+        else:
+            diff = diff + 7 if diff <= 0 else diff
     d = now + timedelta(days=diff)
-    return (*_days(d), f"{day.title()} {_fmt_day(d)}", True)
+    return (*_days(d), f"{_WEEKDAY_NAMES[wd].title()} {_fmt_day(d)}", True)
+
+
+@_rule(rf"\b(last|this|next|this\s+past|this\s+coming|on|this\s+last)\s+{_DAY_RE}\b(?!')")
+def _r_weekday(m, now):
+    which = re.sub(r"\s+", " ", m.group(1).lower())
+    return _weekday_ref(which, _WEEKDAYS[m.group(2).lower()], m, now)
+
+
+@_rule(rf"\b(last|this|next|on)\s+{_DAY_ABBR_RE}\b")
+def _r_weekday_abbr(m, now):
+    return _weekday_ref(m.group(1).lower(), _DAY_ABBR[m.group(2).lower()], m, now)
+
+
+@_rule(rf"\b(last|next)\s+{_DAY_ABBR_LN_RE}\b")
+def _r_weekday_abbr_ln(m, now):
+    return _weekday_ref(m.group(1).lower(), _DAY_ABBR[m.group(2).lower()], m, now)
+
+
+@_rule(rf"\b{_DAY_RE}\b(?!s\b|'s\b)")
+def _r_bare_weekday(m, now):
+    """"I went for a check-up Monday", "See you Friday!": only with a clear tense."""
+    before = m.string[max(0, m.start() - 8):m.start()]
+    if re.search(r"\b(?:every|on|last|this|next|past|coming|of)\s+$", before):
+        return None  # handled by the rules above, or habitual / a date ("Friday, 5 May")
+    if re.match(r",?\s+(?:the\s+)?\d", m.string[m.end():]):
+        return None  # "Friday 5 May": an absolute date follows
+    return _weekday_ref("", _WEEKDAYS[m.group(1).lower()], m, now)
+
+
+@_rule(r"\b(?:on|by|since|until|till)\s+the\s+(\d{1,2})(?:st|nd|rd|th)\b"
+       r"(?!\s+(?:of|quarter|place|floor|grade|row|round|inning|century|anniversary|birthday|time|street|"
+       r"avenue|ave|level|game|year|day|week|month|edition|season|half|pick|seed|stage|try|attempt|chapter|"
+       r"book|lap|hole|period|set|match|race|lesson|class|draft|version|generation|gen|degree)s?\b)", needs="digit")
+def _r_on_the_nth(m, now):
+    """"My album dropped on the 11th": the latest 11th, or the next one for a plan."""
+    n = int(m.group(1))
+    y, mo = now.year, now.month
+    future = _tense(m) == "future" and not m.group(0).startswith("since")
+    step = 1 if future else -1
+    if (n > now.day) if not future else (n <= now.day):
+        y, mo = _add_months(y, mo, step)
+    for _ in range(3):  # skip months without that day ("the 31st")
+        d = _safe_date(y, mo, n)
+        if d is not None:
+            return (*_days(d), _fmt_day(d), True)
+        y, mo = _add_months(y, mo, step)
+    return None
+
+
+@_rule(rf"\b(?:for|after)\s+(?:about\s+|almost\s+|nearly\s+|around\s+|over\s+|roughly\s+)?"
+       rf"(\d+|an|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(week|month|year)s?\b"
+       r"(?!\s+(?:in|at|ago|later|before|after|from)\b)")
+def _r_for_n(m, now):
+    """"I've had them for 3 years now" said in 2023: since about 2020.
+
+    Only in the present perfect ("I've been", "we've had", "for a month now"),
+    where the span runs up to the message time. "We were teammates for four
+    years" or "for a week in Phuket" say how long, not since when.
+    """
+    c = _clause(m)
+    after = m.string[m.end():m.end() + 6].lower()
+    perfect = re.search(r"(?:'ve|\bhave|\bhas|'s been|\bbeen)\b", c)
+    if m.group(0).startswith("after"):
+        # "left my IT job after 3 years": the job began N units before now
+        if not re.search(r"\b(?:left|quit|retired|stopped|ended|moved)\b", c):
+            return None
+    elif not (perfect or after.lstrip().startswith("now")):
+        return None
+    k, unit = _num(m.group(1)), m.group(2).lower()
+    word = "from" if m.group(0).startswith("after") else "since"
+    if unit == "year":
+        a, b, label = _year(now.year - k)
+    elif unit == "month":
+        a, b, label = _month(*_add_months(now.year, now.month, -k))
+    else:
+        d = now - timedelta(weeks=k)
+        a, b, label = *_days(d), _fmt_day(d)
+    return a, b, f"{word} about {label}", True
+
+
+@_rule(rf"\b{_MONTH_RE}\s+(?:of\s+)?(last|this|next)\s+year\b", needs="month")
+def _r_month_last_year(m, now):
+    """"It all started August last year"."""
+    y = now.year + {"last": -1, "this": 0, "next": 1}[m.group(2)]
+    return (*_month(y, _m(m.group(1))), True)
 
 
 @_rule(rf"\b(last|this|next|this\s+past|past)\s+{_SEASON_RE}\b", needs="season")
@@ -416,15 +526,51 @@ _FUTURE = re.compile(r"\b(?:will|won't|'ll|going to|gonna|plan(?:ning)?|planned|
                      re.I)
 
 
-def _future_tense(m: re.Match) -> bool:
+_PAST = re.compile(r"\b(?:was|were|did|didn't|had|went|got|made|took|saw|met|came|ran|won|lost|bought|"
+                   r"found|felt|told|said|gave|left|heard|thought|tried|began|started|finished|spent|"
+                   r"brought|caught|taught|drove|flew|wrote|read it|sang|swam|ate|drank|threw|broke|"
+                   r"fell|held|kept|sent|sold|built|became|chose|forgot|hit|hosted|joined|visited|"
+                   r"ago|yesterday|last)\b")
+_ED = re.compile(r"\b([a-z]+)\s+([a-z]{3,}ed)\b")
+_NOT_PAST_BEFORE_ED = {"am", "m", "is", "are", "re", "be", "being", "been", "get", "getting", "so", "very",
+                       "really", "super", "pretty", "feel", "feeling", "too", "more", "most", "all",
+                       "s", "need", "needs", "fully", "totally", "will", "ll"}
+
+
+def _clause(m: re.Match) -> str:
+    """The sentence around a match, lower-cased."""
     s = m.string
-    a = max(s.rfind(".", 0, m.start()), s.rfind("!", 0, m.start()), s.rfind("?", 0, m.start())) + 1
+    a = max(s.rfind(p, 0, m.start()) for p in ".!?;\n") + 1
     b = len(s)
-    for p in ".!?":
+    for p in ".!?;\n":
         j = s.find(p, m.end())
         if j != -1:
             b = min(b, j)
-    return bool(_FUTURE.search(s[a:b]))
+    return s[a:b].lower()
+
+
+def _tense(m: re.Match) -> Optional[str]:
+    """"future", "past" or None (no clear sign) for the sentence around ``m``.
+
+    Future signs win: "I went shopping and I'll wear it on Friday". Present
+    tense with a time ("my exam is on Friday", "I have a game on Monday")
+    reads as a plan, so it counts as future too.
+    """
+    c = _clause(m)
+    if _FUTURE.search(c):
+        return "future"
+    if _PAST.search(c):
+        return "past"
+    for w, v in _ED.findall(c):
+        if w not in _NOT_PAST_BEFORE_ED and v not in ("need", "excited"):
+            return "past"
+    if _PLAN.search(c):
+        return "future"
+    return None
+
+
+_PLAN = re.compile(r"\b(?:is|are|'s|have|has|got|works?|sounds?|how about|what about|until|till|"
+                   r"see you|excited|ready)\b")
 
 
 def _month_context(m: re.Match) -> bool:
