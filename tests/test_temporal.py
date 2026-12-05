@@ -125,7 +125,9 @@ def test_time_match_boost_lifts_turns_in_the_named_time():
     q = "Which hobby did Dave pick up in October 2023?"
 
     def top(boost, said_at, text):
-        mem = NoMem(retrieval=RetrievalConfig(time_match_boost=boost))
+        # near=0: in a two-turn chat each turn's neighbour words are the other turn
+        weights = {**RetrievalConfig().weights, "near": 0}
+        mem = NoMem(retrieval=RetrievalConfig(time_match_boost=boost, weights=weights))
         mem.add("user", wordy, timestamp=REF)
         mem.add("user", text, timestamp=said_at)
         return mem.search(q, 1)[0].content

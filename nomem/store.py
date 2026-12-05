@@ -145,6 +145,21 @@ CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(
 );
 """
 
+# Words of each message's neighbours (the turn before and after it in its
+# session), searchable apart from its own words. A short reply ("Three times
+# a week!") often shares no word with a question about it; the question's
+# words are in the turn it answers. Rowid = message id. Each row is derived
+# from ``messages`` (see ``SQLiteStore._near_text``), so it can be rebuilt.
+_NEAR_SCHEMA = """
+CREATE VIRTUAL TABLE IF NOT EXISTS near_fts USING fts5(
+    content,
+    user_id    UNINDEXED,
+    session_id UNINDEXED,
+    tokenize = 'porter'
+);
+"""
+NEAR_CHARS = 400  # characters of each neighbour indexed (long pastes are cut)
+
 
 # A small English stop-word set so keyword retrieval matches on meaningful
 # terms, not filler like "what" or "my". Kept intentionally short.
@@ -219,7 +234,19 @@ class SQLiteStore:
                 self.conn.execute("INSERT INTO nomem_meta (key, value) VALUES ('fts_rowid', 'message_id')")
                 row = ("message_id",)
             self.fts_rowid_is_id = row is not None and row[0] == "message_id"
+            self.conn.executescript(_NEAR_SCHEMA)
+            self._backfill_near()
         self.conn.commit()
+
+    def _backfill_near(self) -> None:
+        """Index neighbour words for stores written before ``near_fts`` existed (once)."""
+        if self.conn.execute("SELECT 1 FROM nomem_meta WHERE key = 'near_fts'").fetchone():
+            return
+        if self.conn.execute("SELECT 1 FROM near_fts LIMIT 1").fetchone() is None:
+            ids = [r[0] for r in self.conn.execute("SELECT id FROM messages ORDER BY id")]
+            for chunk in _chunks(ids):
+                self._reindex_near(chunk)
+        self.conn.execute("INSERT INTO nomem_meta (key, value) VALUES ('near_fts', '1')")
 
     # -- messages (working / archival) -----------------------------------
 
@@ -246,6 +273,8 @@ class SQLiteStore:
                 "INSERT INTO messages_fts (rowid, content, message_id, user_id, session_id) VALUES (?, ?, ?, ?, ?)",
                 (msg_id if self.fts_rowid_is_id else None, content, msg_id, user_id, session_id),
             )
+            prev = self.previous_id(user_id, session_id, msg_id)
+            self._reindex_near([msg_id] if prev is None else [prev, msg_id])
         if commit:
             self.conn.commit()
         return Message(
@@ -498,6 +527,69 @@ class SQLiteStore:
         seen: set[int] = set()
         return [i for i in ids if not (i in seen or seen.add(i))][:k]
 
+    def previous_id(self, user_id: str, session_id: str, msg_id: int) -> Optional[int]:
+        """The id of the message before ``msg_id`` in its session, if any."""
+        return self.conn.execute(
+            "SELECT MAX(id) FROM messages WHERE user_id = ? AND session_id = ? AND id < ?",
+            (user_id, session_id, msg_id)).fetchone()[0]
+
+    def near_contents(self, msg_id: int) -> Optional[tuple[str, str, str, str]]:
+        """``(user_id, session_id, previous, next)`` for one message, the neighbours'
+        text cut to ``NEAR_CHARS`` ("" at a session's edge); None if it is gone."""
+        row = self.conn.execute("SELECT user_id, session_id FROM messages WHERE id = ?", (msg_id,)).fetchone()
+        if row is None:
+            return None
+        u, sid = row["user_id"], row["session_id"]
+        out = []
+        for op, order in (("<", "DESC"), (">", "ASC")):
+            r = self.conn.execute(
+                f"SELECT content FROM messages WHERE user_id = ? AND session_id = ? AND id {op} ?"
+                f" ORDER BY id {order} LIMIT 1", (u, sid, msg_id)).fetchone()
+            out.append(r[0][:NEAR_CHARS] if r else "")
+        return u, sid, out[0], out[1]
+
+    def _near_text(self, msg_id: int) -> Optional[tuple[str, str, str]]:
+        """``(text, user_id, session_id)`` for one message's ``near_fts`` row; None if it is gone."""
+        got = self.near_contents(msg_id)
+        if got is None:
+            return None
+        u, sid, prev, nxt = got
+        return " ".join(t for t in (prev, nxt) if t), u, sid
+
+    def _reindex_near(self, ids) -> None:
+        """Rebuild the ``near_fts`` rows of ``ids`` from the messages as they stand."""
+        if not self.fts_enabled:
+            return
+        for i in dict.fromkeys(int(i) for i in ids):
+            self.conn.execute("DELETE FROM near_fts WHERE rowid = ?", (i,))
+            got = self._near_text(i)
+            if got and got[0]:
+                self.conn.execute(
+                    "INSERT INTO near_fts (rowid, content, user_id, session_id) VALUES (?, ?, ?, ?)",
+                    (i, *got))
+
+    def near_scored(self, user_id: str, session_id: Optional[str], query: str, k: int,
+                    max_terms: int = 64) -> list[tuple[int, float]]:
+        """``(message_id, bm25)`` over neighbour words, best first; higher is better."""
+        if not self.fts_enabled or k <= 0:
+            return []
+        match = _fts_query(query, max_terms)
+        if match is None:
+            return []
+        if session_id is None:
+            rs, rp = "", ()
+        else:
+            ids = self.conn.execute("SELECT MIN(id), MAX(id) FROM messages WHERE user_id = ? AND session_id = ?",
+                                    (user_id, session_id)).fetchone()
+            if ids[0] is None:
+                return []
+            rs, rp = " AND rowid BETWEEN ? AND ?", tuple(ids)
+        sc, sp = _sess("session_id", session_id)
+        rows = self.conn.execute(
+            f"SELECT rowid AS id, bm25(near_fts) AS s FROM near_fts WHERE near_fts MATCH ?{rs}"
+            f" AND user_id = ?{sc} ORDER BY s LIMIT ?", (match, *rp, user_id, *sp, k))
+        return [(int(r["id"]), -float(r["s"])) for r in rows]
+
     def neighbors(self, user_id: str, session_id: Optional[str], ids: list[int],
                   span: int = 1) -> dict[int, list[int]]:
         """For each id, the ids of the ``span`` turns before and after it.
@@ -673,6 +765,8 @@ class SQLiteStore:
         """
         ids = [int(i) for i in ids]
         gone = 0
+        # Neighbours hold a deleted message's words in their near_fts rows.
+        near = self.neighbors(user_id, None, ids) if self.fts_enabled else {}
         for chunk in _chunks(ids):
             ph = ",".join("?" * len(chunk))
             args = (user_id, *chunk)
@@ -684,6 +778,8 @@ class SQLiteStore:
             elif self.fts_enabled:
                 self.conn.execute(
                     f"DELETE FROM messages_fts WHERE user_id = ? AND message_id IN ({ph})", args)
+            if self.fts_enabled:
+                self.conn.execute(f"DELETE FROM near_fts WHERE rowid IN ({ph}) AND user_id = ?", (*chunk, user_id))
             for table in ("annotations", "entities", "times", "vectors", "frames"):
                 self.conn.execute(
                     f"DELETE FROM {table} WHERE user_id = ? AND message_id IN ({ph})", args)
@@ -695,6 +791,8 @@ class SQLiteStore:
             self.conn.execute(
                 f"UPDATE slots SET valid_to = NULL, closed_by = NULL"
                 f" WHERE user_id = ? AND closed_by IN ({ph})", args)
+        gone_ids = set(ids)
+        self._reindex_near(j for v in near.values() for j in v if j not in gone_ids)
         if commit:
             self.conn.commit()
         return gone
@@ -716,6 +814,7 @@ class SQLiteStore:
                 gone[table] = n
         if self.fts_enabled:
             self.conn.execute("DELETE FROM messages_fts WHERE user_id = ?", (user_id,))
+            self.conn.execute("DELETE FROM near_fts WHERE user_id = ?", (user_id,))
         self.conn.commit()
         self.scrub()
         return gone
@@ -732,6 +831,7 @@ class SQLiteStore:
         """
         if self.fts_enabled:
             self.conn.execute("INSERT INTO messages_fts(messages_fts) VALUES ('optimize')")
+            self.conn.execute("INSERT INTO near_fts(near_fts) VALUES ('optimize')")
             self.conn.commit()
         self.conn.execute("VACUUM")
         if self.conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal":
