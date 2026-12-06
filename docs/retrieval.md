@@ -147,3 +147,52 @@ Vectors are stored in the same SQLite file, next to the messages, and held
 in memory as one float32 matrix per scope. Search is an exact scan up to
 200,000 vectors and an approximate IVF index above that; see
 [Scaling](scaling.md) for the numbers and `IndexConfig` to tune it.
+
+## Optional reranker
+
+Search's first pass judges each message on its own words. A cross-encoder
+reads the question and a message together and scores how well the message
+answers it, which finds replies like "Three times a week" for "How often does
+Mel run?". It is too slow for every message, so it only reorders the first
+pass's top 50, and its order is blended with the first pass's (reciprocal
+rank fusion), so one bad score can't throw away a strong match. It is a small
+classifier (22M parameters), not a generative model.
+
+```python
+from nomem import NoMem, Model2VecEmbedder
+from nomem.rerank import CrossEncoderReranker
+
+mem = NoMem(embedder=Model2VecEmbedder(), reranker=CrossEncoderReranker())
+```
+
+`pip install "nomem-ai[rerank]"` adds ONNX Runtime and tokenizers. The
+default model is `cross-encoder/ms-marco-MiniLM-L6-v2` in int8 (about 23 MB,
+downloaded once; pass a local folder to run offline), and the build for your
+CPU is picked automatically. `nomem serve --rerank` and `nomem mcp --rerank`
+turn it on for the server. If the model fails, search returns the first
+pass's order with a warning.
+
+| `CrossEncoderReranker(...)` | Default | What it does |
+| --- | --- | --- |
+| `model` | `cross-encoder/ms-marco-MiniLM-L6-v2` | Hugging Face id or local folder with `tokenizer.json` and the ONNX file. |
+| `depth` | `50` | First-pass matches to rescore. Cost grows with it. |
+| `onnx_file` | for this CPU | ONNX file inside `model`. |
+| `max_length` | `256` | Tokens per question and message pair. |
+| `threads` | ONNX default | CPU threads. |
+| `rrf_k` | `60` | Blending constant. |
+
+LoCoMo (Model2Vec, 1,000 tokens, 4 CPU cores):
+
+| | R@5 | context recall | multi-hop | temporal | open-domain | single-hop | query p50 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| without | 63.8 | 77.1 | 52.8 | 83.1 | 42.8 | 86.5 | 7 ms |
+| with (`depth=50`) | **68.2** | **80.5** | **56.1** | **86.5** | **46.2** | **90.0** | 196 ms |
+
+LongMemEval (all 470 questions, Model2Vec, 1,000 tokens): context recall
+83.6 -> **85.9**, turn R@5 79.3 -> **81.6**, session R@5 93.3 -> **95.8**.
+Its turns are longer (many assistant answers), so a query costs more there:
+about 800 ms at `depth=50`. Lower `depth` to trade recall for speed.
+
+It is off by default: NoMem's own search stays a few milliseconds and needs
+no model. Turn it on when a fifth of a second per query is fine, which is
+usually the case next to an LLM call.

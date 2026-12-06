@@ -10,6 +10,16 @@
   knowledge-update questions rose 75.6 -> 84.6 but multi-session counting
   fell 66.2 -> 63.2 and LoCoMo open-domain 46.9 -> 42.7; overall LoCoMo 74.2
   -> 73.8, LongMemEval 76.0 -> 76.8 (neither significant).
+- **Optional reranker:** `NoMem(reranker=CrossEncoderReranker())` (new
+  `nomem.rerank`, `pip install "nomem-ai[rerank]"`; `nomem serve/mcp
+  --rerank`) rescores the first pass's top 50 matches with a small
+  cross-encoder (`cross-encoder/ms-marco-MiniLM-L6-v2`, int8 ONNX, 22M
+  parameters, no LLM) and blends its order with the first pass's. The int8
+  build for the CPU is picked automatically. If the model fails, search keeps
+  the first-pass order and warns. Off by default. LoCoMo (Model2Vec):
+  context recall 77.1 -> 80.5, R@5 63.8 -> 68.2, every category up, about
+  190 ms per query. LongMemEval (470 q): context recall 83.6 -> 85.9, about
+  800 ms per query (longer turns).
 - **Postgres store:** `pip install "nomem-ai[postgres]"`, then pass a
   `postgresql://` URL wherever a SQLite path goes (`NoMem(db=...)`,
   `MemoryService`, `nomem serve --db`, `nomem mcp --db`), or build a

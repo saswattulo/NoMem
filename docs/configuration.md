@@ -16,6 +16,7 @@ NoMem(
     archival_max_ratio=0.9,
     retrieval=None,
     embedder=None,
+    reranker=None,
     annotate=True,
     facts_ratio=0.1,
     summary_ratio=0.0,
@@ -41,6 +42,7 @@ NoMem(
 | `archival_max_ratio` | `0.9` | How far that share may stretch for a direct match that does not fit, taking tokens from the oldest recent turns. Set it to `archival_ratio` for a fixed slice. At 0.9 retrieval can leave 10% for recent conversation; use 0.6 to keep more. |
 | `retrieval` | `RetrievalConfig()` | Ranker weights and priors (below). |
 | `embedder` | `None` | Optional vector ranker. `None` keeps NoMem model-free. |
+| `reranker` | `None` | Optional second pass that reorders the top matches, e.g. `CrossEncoderReranker()` from `nomem.rerank`. See [Retrieval](retrieval.md#optional-reranker). |
 | `annotate` | `True` | Rule-based annotation on write (entities, dates, facts). Turning it off also turns off facts and conflicts. |
 | `facts_ratio` | `0.1` | Most of the budget the Known-facts card may use. `0` disables it. |
 | `summary_ratio` | `0.0` | Budget share for an extractive summary of turns that just left the window. Off by default. |

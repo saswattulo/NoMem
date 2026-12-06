@@ -419,6 +419,22 @@ match; the reader, though, can now see answers that were only in photos.
 Rules only: ctx 73.9 -> 73.3, full answers 862 -> 875. LongMemEval has no
 attachments, so it is unchanged.
 
+## Optional cross-encoder reranker (2026-12-05)
+
+The failure analysis found 78 LoCoMo questions whose evidence was in the top
+100 but ranked 20 or lower, too deep to fit 1,000 tokens. Reranking only the
+top 20 changed nothing (they already fit), so `CrossEncoderReranker` rescores
+the top 50 with MiniLM-L6 (int8 ONNX) and blends ranks with reciprocal rank
+fusion (k=60). Optional extra, off by default. Model2Vec, 1,000 tokens, 4 cores:
+
+| | LoCoMo R@5 | LoCoMo ctx | multi-hop | temporal | open-dom | single-hop | LoCoMo query p50 | LME ctx (470) | LME turn R@5 | LME query p50 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| off | 63.8 | 77.1 | 52.8 | 83.1 | 42.8 | 86.5 | 7 ms | 83.6 | 79.3 | 9 ms |
+| on, depth 50 | **68.2** | **80.5** | **56.1** | **86.5** | **46.2** | **90.0** | 196 ms | **85.9** | **81.6** | 805 ms |
+
+The AVX2 int8 build gives the same scores at about twice the time (383 ms on
+LoCoMo); AVX-512 VNNI is picked when the CPU has it.
+
 ## Latest-mention labels, opt-in (2026-12-06)
 
 LongMemEval knowledge-update failures had all the evidence in context 15 of

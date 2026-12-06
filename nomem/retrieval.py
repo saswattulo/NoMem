@@ -139,8 +139,9 @@ class Retriever:
     """
 
     def __init__(self, store, user_id: str, session_id: str,
-                 config: Optional[RetrievalConfig] = None, embedder=None):
+                 config: Optional[RetrievalConfig] = None, embedder=None, reranker=None):
         self.store = store
+        self.reranker = reranker
         self.user_id = user_id
         self.session_id = session_id
         self.config = config or RetrievalConfig()
@@ -221,7 +222,18 @@ class Retriever:
              for i, base in fused if i in msgs),
             key=lambda t: (-t[0], -t[1]),
         )
-        return self._dedupe(scored_ids, msgs, ann, _reasons(lists, named), k)
+        return self._finish(query, self._dedupe, (scored_ids, msgs, ann, _reasons(lists, named)), k)
+
+    def _finish(self, query: str, dedupe, args: tuple, k: int) -> list[Hit]:
+        """De-duplicate down to ``k`` hits, or to the reranker's depth and rerank."""
+        if self.reranker is None:
+            return dedupe(*args, k)
+        hits = dedupe(*args, max(k, self.reranker.depth))
+        try:
+            return self.reranker.rerank(query, hits)[:k]
+        except Exception as e:  # keep the first-pass order rather than fail the read
+            warnings.warn(f"reranker skipped: {e!r}", RuntimeWarning, stacklevel=4)
+            return hits[:k]
 
     def _in_named_time(self, query: str, now: float, ids: list[int], when: bool) -> set[int]:
         """Candidates said in, or naming, a date the question spells out.
