@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 
 
 def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--db", default=os.environ.get("NOMEM_DB", "nomem.db"),
-                   help="SQLite file (default: nomem.db, or $NOMEM_DB)")
+                   help="SQLite file or postgresql:// URL (default: nomem.db, or $NOMEM_DB)")
     p.add_argument("--max-tokens", type=int, default=3000, help="default context budget")
     p.add_argument("--core", default="", help="persona/rules placed first in every context")
     p.add_argument("--embedder", default=os.environ.get("NOMEM_EMBEDDER", "none"),
@@ -20,6 +21,11 @@ def _common(p: argparse.ArgumentParser) -> None:
                    help="what search/recall read by default: this session, or every session "
                         "of the user (cross-session recall); default session, or $NOMEM_SCOPE")
     p.add_argument("--quiet", action="store_true", help="don't print the startup banner")
+
+
+def _shown(db: str) -> str:
+    """``db`` for the banner, with any password in a URL hidden."""
+    return re.sub(r"(://[^:/@]*):[^@/]*@", r"\1:***@", db)
 
 
 def main(argv=None) -> int:
@@ -65,7 +71,7 @@ def main(argv=None) -> int:
 
         where = (f"HTTP API on http://{args.host}:{args.port}" if args.cmd == "serve"
                  else f"MCP over {args.transport} · user {args.user_id}")
-        print_banner([where, f"{args.db} · {args.max_tokens}-token budget"])
+        print_banner([where, f"{_shown(args.db)} · {args.max_tokens}-token budget"])
     if args.cmd == "serve":
         from .http_api import serve
 

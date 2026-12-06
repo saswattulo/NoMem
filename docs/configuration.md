@@ -33,7 +33,7 @@ NoMem(
 | `user_id` | `"default"` | Scope for facts and conflicts (shared across sessions). |
 | `session_id` | `"default"` | Scope for messages and the recent window. |
 | `scope` | `"session"` | What archival search reads: `"session"` (this session) or `"user"` (every session of this user, for cross-session recall). `search()`, `search_hits()` and `build_context()` take `scope=` to override it per call. |
-| `db` | `":memory:"` | SQLite path, `":memory:"`, or a shared `SQLiteStore`. |
+| `db` | `":memory:"` | SQLite path, `":memory:"`, a Postgres URL (`postgresql://...`, see [Postgres](postgres.md)), or a shared `SQLiteStore` / `PostgresStore`. |
 | `counter` | best available | A `TokenCounter`. `OpenAICounter` if `tiktoken` is installed, else `ApproxCounter`. |
 | `retrieval_top_k` | `30` | Matches `build_context` considers per query, packed best first until the archival share is full. (`search()` returns 5 unless you pass `k`.) |
 | `archival_ratio` | `0.3` | Budget share (after core) reserved for retrieved memories. Unused share rolls over. |
@@ -110,6 +110,7 @@ alice_home = NoMem(user_id="alice", session_id="home", db=store)
 
 Facts are shared between Alice's two sessions; messages are not, unless a
 `NoMem` is made with `scope="user"` (or a call passes `scope="user"`), which
-lets its search read both sessions. For a
+lets its search read both sessions. `PostgresStore` works the same way
+([Postgres](postgres.md)). For a
 server with many users, [`MemoryService`](server.md#python-memoryservice)
 does this for you and adds a lock.
