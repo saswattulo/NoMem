@@ -78,26 +78,75 @@ class Embedder(ABC):
                 tok = id(store)
         return (tok, user_id, session_id)
 
+    # Each stored vector is ``own + neighbour_weight * neighbours`` (both
+    # L2-normalised first), where ``neighbours`` embeds the turns just before
+    # and after. A short reply ("Three times a week!") then sits near a
+    # question about the turn it answers. When a message arrives, the one
+    # before it is re-embedded with its new next turn. 0 turns this off.
+    neighbour_weight: float = 0.5
+
+    def _mixed(self, own: list, near: Optional[list]) -> list[float]:
+        own = _normalise(own)
+        if near is None or not self.neighbour_weight:
+            return own
+        near = _normalise(near)
+        return _normalise([a + self.neighbour_weight * b for a, b in zip(own, near)])
+
     def index(self, store, msg, user_id: str, session_id: str) -> None:
-        vec = _normalise(self.encode([msg.content])[0])
-        store.add_vector(msg.id, user_id, session_id, array("f", vec).tobytes(), commit=False)
+        mix = self.neighbour_weight and hasattr(store, "near_contents")
+        prev = store.previous_id(user_id, session_id, msg.id) if mix else None
+        if not mix:
+            self._put(store, msg.id, user_id, session_id, _normalise(self.encode([msg.content])[0]))
+            return
+        _, _, before, _ = store.near_contents(msg.id)
+        texts = [msg.content, before]
+        if prev is not None:
+            pm = store.get_messages([prev]).get(prev)
+            _, _, pb, pn = store.near_contents(prev)
+            texts += [pm.content, " ".join(t for t in (pb, pn) if t)]
+        enc = self.encode(texts)
+        self._put(store, msg.id, user_id, session_id, self._mixed(enc[0], enc[1] if before else None))
+        if prev is not None:
+            self._put(store, prev, user_id, session_id, self._mixed(enc[2], enc[3]), replace=True)
+
+    def reindex(self, store, ids) -> None:
+        """Re-embed ``ids`` from the messages as they stand (after a neighbour was deleted)."""
+        for i in ids:
+            got = store.near_contents(i) if hasattr(store, "near_contents") else None
+            m = store.get_messages([i]).get(i)
+            if got is None or m is None:
+                continue
+            u, sid, before, after = got
+            near = " ".join(t for t in (before, after) if t)
+            enc = self.encode([m.content, near] if near else [m.content])
+            vec = self._mixed(enc[0], enc[1] if near else None)
+            store.add_vector(i, u, sid, array("f", vec).tobytes(), commit=False)
+
+    def _put(self, store, msg_id: int, user_id: str, session_id: str, vec: list,
+             replace: bool = False) -> None:
+        store.add_vector(msg_id, user_id, session_id, array("f", vec).tobytes(), commit=False)
         # Keep both cached views current: this session's and the user-wide
         # one (``session_id=None``) used by cross-session search.
         for sid in (session_id, None):
             entry = self._cache().get(self._key(store, user_id, sid))
-            if entry is None:
-                continue
-            if _np is None:
-                entry["ids"].append(msg.id)
-                entry["rows"].append(vec)
-                entry["mat"] = None  # rebuilt lazily on next search
-            elif entry["index"] is None:
-                entry["index"] = VectorIndex(len(vec), self.index_config)
-                entry["index"].add([msg.id], [vec])
-            elif entry["index"].dim == len(vec):
-                entry["index"].add([msg.id], [vec])
+            if entry is not None:
+                self._cache_put(entry, msg_id, vec, replace)
+
+    def _cache_put(self, entry: dict, msg_id: int, vec: list, replace: bool) -> None:
+        if _np is None:
+            if replace and msg_id in entry["ids"]:
+                entry["rows"][entry["ids"].index(msg_id)] = vec
             else:
-                entry["skipped"] += 1
+                entry["ids"].append(msg_id)
+                entry["rows"].append(vec)
+            entry["mat"] = None  # rebuilt lazily on next search
+        elif entry["index"] is None:
+            entry["index"] = VectorIndex(len(vec), self.index_config)
+            entry["index"].add([msg_id], [vec])
+        elif entry["index"].dim != len(vec):
+            entry["skipped"] += 1
+        elif not (replace and entry["index"].replace(msg_id, vec)):
+            entry["index"].add([msg_id], [vec])
 
     def forget(self, store=None) -> None:
         """Drop cached vectors (all, or one store's) so the next search reloads them."""

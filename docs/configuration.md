@@ -59,7 +59,7 @@ from nomem import RetrievalConfig
 | `fusion` | `"score"` | `"score"` adds keyword and vector scores; `"rrf"` is rank-only Reciprocal Rank Fusion. |
 | `rrf_k` | `60` | RRF constant (Cormack et al., 2009); also shapes the rank bonus of rank-only rankers. |
 | `keyword_power` | `2.0` | BM25 share of the query's best hit is raised to this power (`"score"` only). |
-| `weights` | `keyword 1.0, entity 0.5, time 0.5, vector 1.0, context 0.35, slot 0.5` | Weight of each ranker in the fusion. |
+| `weights` | `keyword 1.0, near 0.95, entity 0.5, time 0.5, vector 1.0, context 0.35, slot 0.5` | Weight of each ranker in the fusion. `near` searches the words of each turn's neighbours; `0` turns it off. |
 | `length_penalty` | `0.3` | Hits longer than `length_pivot` characters are scaled by `(pivot / length) ** penalty`. |
 | `length_pivot` | `400` | Length (characters) where the penalty starts. |
 | `context_same_role` | `True` | Only neighbours said in the same role as the hit get the context lift. |
