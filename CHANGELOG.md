@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Postgres store:** `pip install "nomem-ai[postgres]"`, then pass a
+  `postgresql://` URL wherever a SQLite path goes (`NoMem(db=...)`,
+  `MemoryService`, `nomem serve --db`, `nomem mcp --db`), or build a
+  `PostgresStore(dsn, schema="nomem")` to share. SQLite stays the default.
+  Keyword search is BM25 computed in SQL with FTS5's formula, word splitting
+  and Porter stemming, so scores match SQLite's; vectors use pgvector when the
+  extension is available (exact search in the database), else bytes searched
+  in memory. `erase_user()` ends with `VACUUM FULL` on NoMem's tables.
+  `benchmarks/run_all.py --postgres URL` runs the benchmarks on it. No model
+  is involved. See `docs/postgres.md`.
+
 ## 0.5.0 (2026-12-06)
 
 - **MCP server in one line:** `uvx nomem-mcp` starts NoMem's MCP server with

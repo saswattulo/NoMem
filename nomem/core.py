@@ -25,7 +25,7 @@ import time
 import warnings
 from datetime import datetime
 from functools import lru_cache
-from typing import Optional, Union
+from typing import Any, Optional, Union
 
 from . import annotate as A
 from .compactor import Compactor, ExtractiveCompactor
@@ -33,7 +33,7 @@ from .conflicts import (ConflictConfig, detect as detect_conflicts, slot_conflic
                         snippet, speaker_key)
 from .models import ContextResult, LogEntry, Message, with_captions
 from .retrieval import Hit, RetrievalConfig, Retriever, slot_matches
-from .store import SQLiteStore
+from .store import SQLiteStore, open_store
 from .tokens import TokenCounter, default_counter
 
 
@@ -47,7 +47,9 @@ class NoMem:
     Args:
         max_tokens: Hard cap on the assembled context. Never exceeded.
         core: Fixed persona/rules, always included first.
-        db: SQLite path, ``":memory:"``, or a shared ``SQLiteStore``.
+        db: SQLite path, ``":memory:"``, a Postgres URL (``postgresql://...``,
+            ``pip install nomem-ai[postgres]``), or a shared store
+            (``SQLiteStore`` / ``PostgresStore``).
         counter: How tokens are counted (pluggable). Defaults to the best
             available local counter.
         retrieval_top_k: How many archival matches ``build_context`` considers
@@ -100,7 +102,7 @@ class NoMem:
         *,
         user_id: str = "default",
         session_id: str = "default",
-        db: Union[str, SQLiteStore] = ":memory:",
+        db: Union[str, SQLiteStore, Any] = ":memory:",
         counter: Optional[TokenCounter] = None,
         retrieval_top_k: int = 30,
         archival_ratio: float = 0.3,
@@ -137,8 +139,8 @@ class NoMem:
         self.retrieval_top_k = retrieval_top_k
         self.archival_ratio = archival_ratio
         self.archival_max_ratio = archival_max_ratio
-        self._owns_store = not isinstance(db, SQLiteStore)
-        self.store = db if isinstance(db, SQLiteStore) else SQLiteStore(db)
+        self._owns_store = isinstance(db, str)
+        self.store = open_store(db)
         self._log: list[LogEntry] = []
         self.annotate = annotate
         self.facts_ratio = facts_ratio
@@ -875,7 +877,7 @@ class NoMem:
     def close(self) -> None:
         """Close the store if this instance created it.
 
-        A ``SQLiteStore`` passed in via ``db`` may be shared with other
+        A store passed in via ``db`` may be shared with other
         instances, so its lifetime stays with whoever constructed it.
         """
         if self._owns_store:

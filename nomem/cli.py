@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 
 
@@ -12,7 +13,7 @@ MCP_DEFAULT_DB = "~/.nomem/memory.db"
 
 def _common(p: argparse.ArgumentParser, default_db: str = "nomem.db") -> None:
     p.add_argument("--db", default=os.environ.get("NOMEM_DB", default_db),
-                   help=f"SQLite file (default: {default_db}, or $NOMEM_DB)")
+                   help=f"SQLite file or postgresql:// URL (default: {default_db}, or $NOMEM_DB)")
     p.add_argument("--max-tokens", type=int, default=3000, help="default context budget")
     p.add_argument("--core", default="", help="persona/rules placed first in every context")
     p.add_argument("--embedder", default=os.environ.get("NOMEM_EMBEDDER", "none"),
@@ -25,9 +26,14 @@ def _common(p: argparse.ArgumentParser, default_db: str = "nomem.db") -> None:
     p.add_argument("--quiet", action="store_true", help="don't print the startup banner")
 
 
+def _shown(db: str) -> str:
+    """``db`` for the banner, with any password in a URL hidden."""
+    return re.sub(r"(://[^:/@]*):[^@/]*@", r"\1:***@", db)
+
+
 def _db_path(path: str) -> str:
     """Expand ``~`` (MCP client configs don't) and create the parent folder."""
-    if path == ":memory:":
+    if path == ":memory:" or path.startswith(("postgresql://", "postgres://")):
         return path
     path = os.path.expanduser(path)
     parent = os.path.dirname(path)
@@ -92,7 +98,7 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
 
         where = (f"HTTP API on http://{args.host}:{args.port}" if args.cmd == "serve"
                  else f"MCP over {args.transport} · user {args.user_id}")
-        print_banner([where, f"{args.db} · {args.max_tokens}-token budget"])
+        print_banner([where, f"{_shown(args.db)} · {args.max_tokens}-token budget"])
     if args.cmd == "serve":
         from .http_api import serve
 

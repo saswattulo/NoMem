@@ -116,6 +116,21 @@ def test_cli_version(capsys):
     assert "nomem" in capsys.readouterr().out
 
 
+def test_cli_hides_database_passwords():
+    from nomem.cli import _shown
+    url = "postgresql://bob:" + "x" * 8 + "@db:5432/app"  # built, so secret scanners skip it
+    assert _shown(url) == "postgresql://bob:***@db:5432/app"
+    assert _shown("postgresql://bob@db/app") == "postgresql://bob@db/app"
+    assert _shown("memory.db") == "memory.db"
+
+
+def test_open_store_picks_the_backend():
+    from nomem.store import SQLiteStore, open_store
+    assert isinstance(open_store(":memory:"), SQLiteStore)
+    store = SQLiteStore()
+    assert open_store(store) is store
+
+
 def test_logo_and_banner(capsys):
     from nomem.banner import WORDMARK, banner
     from nomem.cli import main

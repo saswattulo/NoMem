@@ -176,8 +176,8 @@ _STOPWORDS = {
 }
 
 
-def _fts_query(text: str, max_terms: int = 64) -> Optional[str]:
-    """Turn arbitrary user text into a safe FTS5 MATCH expression.
+def query_terms(text: str, max_terms: int = 64) -> list[str]:
+    """The distinct words of a query that keyword search keys on.
 
     Stop words are dropped so retrieval keys on meaningful terms; if a query is
     *only* stop words we fall back to using them so it still returns something.
@@ -188,11 +188,17 @@ def _fts_query(text: str, max_terms: int = 64) -> Optional[str]:
     terms = list(dict.fromkeys(re.findall(r"\w+", text.lower())))
     meaningful = [t for t in terms if t not in _STOPWORDS]
     terms = meaningful or terms
-    if not terms:
-        return None
     if max_terms and len(terms) > max_terms:
         keep = set(sorted(terms, key=lambda t: (-len(t), t))[:max_terms])
         terms = [t for t in terms if t in keep]
+    return terms
+
+
+def _fts_query(text: str, max_terms: int = 64) -> Optional[str]:
+    """Turn arbitrary user text into a safe FTS5 MATCH expression (see :func:`query_terms`)."""
+    terms = query_terms(text, max_terms)
+    if not terms:
+        return None
     return " OR ".join(f'"{t}"' for t in terms)
 
 
@@ -889,3 +895,23 @@ class SQLiteStore:
 
     def close(self) -> None:
         self.conn.close()
+
+
+POSTGRES_PREFIXES = ("postgresql://", "postgres://")
+
+
+def open_store(db):
+    """A store for ``db``: a SQLite path or ``":memory:"``, a Postgres URL, or a store object.
+
+    ``postgresql://...`` (or ``postgres://...``) opens a
+    :class:`~nomem.pg_store.PostgresStore` (``pip install nomem-ai[postgres]``);
+    any other string is a SQLite file. Anything that is not a string is taken
+    to be a store already and returned as is.
+    """
+    if not isinstance(db, str):
+        return db
+    if db.startswith(POSTGRES_PREFIXES):
+        from .pg_store import PostgresStore  # lazy: psycopg is an optional extra
+
+        return PostgresStore(db)
+    return SQLiteStore(db)
