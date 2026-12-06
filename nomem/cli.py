@@ -23,6 +23,9 @@ def _common(p: argparse.ArgumentParser, default_db: str = "nomem.db") -> None:
                    choices=["session", "user"],
                    help="what search/recall read by default: this session, or every session "
                         "of the user (cross-session recall); default session, or $NOMEM_SCOPE")
+    p.add_argument("--rerank", action="store_true", default=bool(os.environ.get("NOMEM_RERANK")),
+                   help="rerank the top 50 matches with a small cross-encoder "
+                        "(needs nomem-ai[rerank]; about 200 ms per query), or set $NOMEM_RERANK")
     p.add_argument("--quiet", action="store_true", help="don't print the startup banner")
 
 
@@ -90,9 +93,14 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
 
     from .service import MemoryService
 
+    extra = {}
+    if args.rerank:
+        from .rerank import CrossEncoderReranker
+
+        extra["reranker"] = CrossEncoderReranker()
     args.db = _db_path(args.db)
     service = MemoryService(args.db, max_tokens=args.max_tokens, core=args.core,
-                            embedder=args.embedder, scope=args.scope)
+                            embedder=args.embedder, scope=args.scope, **extra)
     if not args.quiet:
         from .banner import print_banner
 
