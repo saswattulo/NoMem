@@ -109,6 +109,7 @@ def test_vectors_of_another_size_are_skipped_with_a_warning():
     store = SQLiteStore()
     NoMem(db=store, embedder=HashingEmbedder(dim=32)).add("user", "old embedder text")
     emb = HashingEmbedder(dim=64)
+    emb.neighbour_weight = 0  # else the new embedder re-embeds the turn before
     mem = NoMem(db=store, embedder=emb)
     new = mem.add("user", "new embedder text")
     with warnings.catch_warnings(record=True) as w:

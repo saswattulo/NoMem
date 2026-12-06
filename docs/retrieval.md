@@ -25,8 +25,20 @@ each ranker gives a candidate (`fusion="score"`, the default):
 - **keyword**: `weight * (bm25 / best bm25) ** 2`. BM25 has no fixed scale, so
   it is taken relative to the query's best keyword hit, and squared so a hit
   far behind the best one counts for little.
+- **near**: BM25 over the words of each turn's neighbours (the turn just
+  before and just after it, in the same session; only short exchanges link,
+  each turn at most 400 characters), taken relative to the
+  best *direct* keyword hit and squared, at weight 0.95. A short reply
+  ("Three times a week; it keeps us on track.") shares no word with a
+  question about it; the question's words are in the turn it answers. With a
+  weight under 1, a turn found only this way stays below a turn that says the
+  words itself.
 - **vector**: `weight * cosine`. Cosine already has a fixed scale, so a weak
-  semantic match stays weak even when it is the best one.
+  semantic match stays weak even when it is the best one. Each stored vector
+  is the turn's own embedding plus half the embedding of its neighbours'
+  text (both normalised first), for the same reason as `near`; the turn
+  before is re-embedded when a new one arrives (`Embedder.neighbour_weight`,
+  0 turns it off).
 - **entity, time, slot**: these only rank, so they add
   `weight * (rrf_k + 1) / (rrf_k + rank + 1)`, worth `weight` at rank 1.
 
@@ -82,7 +94,7 @@ size (from an earlier embedder) are skipped with a warning.
 from nomem import NoMem, RetrievalConfig
 
 mem = NoMem(retrieval=RetrievalConfig(
-    weights={"keyword": 1.0, "entity": 0.5, "time": 0.5,
+    weights={"keyword": 1.0, "near": 0.95, "entity": 0.5, "time": 0.5,
              "vector": 1.0, "context": 0.35, "slot": 0.5},
     recency_half_life_days=30,   # favour the last month
 ))

@@ -512,7 +512,7 @@ class NoMem:
 
         Stretching costs recent turns, so it is kept for direct matches:
         never for one found only as the neighbour of another match
-        (``context`` ranker), and never for one in ``shown`` (a turn the
+        (``context`` ranker) or through its neighbours' words (``near``), and never for one in ``shown`` (a turn the
         window holds with only the fixed slice reserved), which would just
         move it out of the window.
         """
@@ -559,7 +559,7 @@ class NoMem:
                     0, max(cap, used) - used, m.id))
                 continue
             found_by = [x for x in why.get(m.id, "").split(", ") if x]
-            strong = any(not x.startswith(("context#", "repeats ")) for x in found_by) or not found_by
+            strong = any(not x.startswith(("context#", "near#", "repeats ")) for x in found_by) or not found_by
             cost = cost_with(m) if flex > cap and strong else flex + 1
             if cost <= flex:
                 log.append(LogEntry("retrieved", "archival",
@@ -815,7 +815,13 @@ class NoMem:
         ids = [message_ids] if isinstance(message_ids, int) else list(message_ids)
         if not ids:
             return 0
+        # Neighbours' vectors were embedded with the deleted text: redo them.
+        near = self.store.neighbors(self.user_id, None, ids) if self.embedder is not None else {}
         n = self.store.delete_messages(self.user_id, ids)
+        if near:
+            gone = set(ids)
+            self.embedder.reindex(self.store, [j for v in near.values() for j in v if j not in gone])
+            self.store.commit()
         self._drop_vector_cache()
         self._log, self._why = [], {}
         if scrub:
