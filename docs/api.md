@@ -11,7 +11,7 @@ The engine for one `user_id` and `session_id`. Constructor arguments are in
 
 | Method | Returns | What it does |
 | --- | --- | --- |
-| `add(role, content, *, metadata=None, timestamp=None)` | `Message` | Store a message verbatim, annotate it, extract facts, detect conflicts. `timestamp` is epoch seconds. `metadata={"speaker": "Name"}` attributes facts to a named speaker. |
+| `add(role, content, *, metadata=None, timestamp=None, caption=None)` | `Message` | Store a message verbatim, annotate it, extract facts, detect conflicts. `timestamp` is epoch seconds. `metadata={"speaker": "Name"}` attributes facts to a named speaker. `caption` (a string or list) describes something shared with the message, such as a photo's description, alt text or a file name: it is stored after the text as `[attached: ...]` so search finds it and the agent reads it, and kept in `metadata["captions"]`. |
 | `add_user(content, **kw)` | `Message` | `add("user", ...)` |
 | `add_assistant(content, **kw)` | `Message` | `add("assistant", ...)` |
 | `remember(key, value)` | `None` | Pin a durable fact for this user. |

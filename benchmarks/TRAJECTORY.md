@@ -399,6 +399,26 @@ search p50 3.6 -> 5.9 ms. `scale_bench.py` at 100k messages: ingest 103 ->
 vectors; noise between runs), disk 595 -> 598 MB, RSS unchanged. Updated-facts
 benchmark and LoCoMo conflict flags unchanged; invariants 500/500.
 
+## Photo captions (2026-12-05)
+
+LoCoMo turns that share a photo carry a BLIP description of it
+(`blip_caption`), and 61 questions have answer words that appear only there
+("What did Melanie paint?" -> the caption "a painting of a sunset"). Our
+harnesses dropped it. `add(..., caption=)` now stores it as `[attached: ...]`
+after the text. LoCoMo, Model2Vec, 1,000 tokens, captions off -> on:
+
+| | R@5 | ctx | multi-hop ctx | open-dom ctx | full answer in context | caption-only answers in context |
+| --- | --- | --- | --- | --- | --- | --- |
+| off | 63.8 | 77.1 | 52.8 | 42.8 | 905 / 1,539 | 8 / 61 |
+| on | 63.2 | 76.8 | 50.6 | 45.1 | **923 / 1,539** | **33 / 61** |
+
+"Full answer in context" = every content word of the gold answer appears in
+the `build_context` text (53 questions gained, 35 lost). Evidence-turn
+recall dips slightly because captioned turns are longer and add words to
+match; the reader, though, can now see answers that were only in photos.
+Rules only: ctx 73.9 -> 73.3, full answers 862 -> 875. LongMemEval has no
+attachments, so it is unchanged.
+
 ## Optional cross-encoder reranker (2026-12-05)
 
 The failure analysis found 78 LoCoMo questions whose evidence was in the top

@@ -35,6 +35,23 @@ class Message:
         return dated(self.content, self.created_at)
 
 
+def with_captions(content: str, captions) -> str:
+    """``content`` followed by ``[attached: ...]`` for each caption.
+
+    A caption is text that stands for something shared with a message: an
+    image's description or alt text, a file's name. Stored with the message
+    so keyword and vector search find it and the agent reads it.
+    """
+    if captions is None:
+        return content
+    if isinstance(captions, str):
+        captions = [captions]
+    tail = " ".join(f"[attached: {c.strip()}]" for c in captions if c and c.strip())
+    if not tail:
+        return content
+    return f"{content} {tail}" if content.strip() else tail
+
+
 @dataclass
 class LogEntry:
     """One transparent decision made while assembling context.

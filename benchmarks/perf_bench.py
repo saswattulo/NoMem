@@ -57,6 +57,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "benchmarks"))
 
+from locomo_text import turn_text  # noqa: E402
+
 LOCOMO = ROOT / "benchmarks" / "data" / "locomo10.json"
 CATEGORIES = {1, 2, 3, 4}
 BUDGET = 1000
@@ -258,7 +260,7 @@ def run_one(system: str, convs_spec: str, llm: str, turn_limit: int, q_limit: in
                 if turn_limit and done >= turn_limit:
                     break
                 t = time.perf_counter()
-                ids = s.add(m, f"{turn['speaker']}: {turn['text']}", base + i * 30, uid)
+                ids = s.add(m, turn_text(turn), base + i * 30, uid)
                 add_lat.append(time.perf_counter() - t)
                 for mid in ids:
                     origin[mid] = turn["dia_id"]

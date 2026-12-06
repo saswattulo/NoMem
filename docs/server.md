@@ -44,7 +44,7 @@ or the query string for `GET`), both defaulting to `"default"`.
 | Method | Path | Body or query | Returns |
 | --- | --- | --- | --- |
 | `GET` | `/health` | | `{"status": "ok", "version": "0.4.0"}` (no auth) |
-| `POST` | `/v1/messages` | `{"role", "content", "timestamp"?, "metadata"?}` or `{"messages": [...]}` | The stored message(s) with `id` and any `conflicts` |
+| `POST` | `/v1/messages` | `{"role", "content", "timestamp"?, "metadata"?, "caption"?}` or `{"messages": [...]}` | The stored message(s) with `id` and any `conflicts` |
 | `POST` | `/v1/context` | `{"query"?, "max_tokens"?, "explain"?, "scope"?}` | `{"text", "messages", "tokens_used", "max_tokens", "usage"}`, plus `explain` and `log` if asked |
 | `POST` | `/v1/search` | `{"query", "k"?, "scope"?}` | `{"hits": [{id, role, content, created_at, session_id, score, reasons}]}` |
 | `GET` | `/v1/facts` | `?history=true` | `{"facts": [...], "pinned": {...}}` |
@@ -106,7 +106,7 @@ gets its own `--session-id`.
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `remember` | `content`, `role="user"` | Store text verbatim; returns its id and any conflicts it created |
+| `remember` | `content`, `role="user"`, `caption=""` | Store text verbatim; returns its id and any conflicts it created |
 | `recall` | `query`, `max_tokens=1500` | Dated, budgeted memory for a question, as text |
 | `search_memory` | `query`, `k=5` | Ranked hits with scores and the rankers that found them |
 | `list_facts` | `history=False` | Extracted and pinned facts |
