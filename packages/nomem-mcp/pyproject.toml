@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Thin launcher so `uvx nomem-mcp` starts NoMem's MCP server with no install
+# step. All the code lives in nomem-ai; keep both versions equal (a test
+# checks this, and server.json too).
+[project]
+name = "nomem-mcp"
+version = "0.5.0"
+description = "NoMem as an MCP server: LLM-free, local, token-budgeted memory for Claude, Cursor and any MCP client. Run with `uvx nomem-mcp`."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Saswat Tulo", email = "tulosaswat@gmail.com" }]
+keywords = ["mcp", "mcp-server", "memory", "agent-memory", "claude", "cursor", "llm", "nomem"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["nomem-ai[mcp]==0.5.0"]
+
+[project.optional-dependencies]
+embed = ["nomem-ai[embed]==0.5.0"]
+
+[project.scripts]
+nomem-mcp = "nomem_mcp:main"
+
+[project.urls]
+Homepage = "https://saswattulo.github.io/NoMem/server/"
+Repository = "https://github.com/saswattulo/NoMem"
+Issues = "https://github.com/saswattulo/NoMem/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["nomem_mcp"]

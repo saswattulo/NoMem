@@ -13,6 +13,21 @@
   `benchmarks/run_all.py --postgres URL` runs the benchmarks on it. No model
   is involved. See `docs/postgres.md`.
 
+
+## 0.5.0 (2026-12-06)
+
+- **MCP server in one line:** `uvx nomem-mcp` starts NoMem's MCP server with
+  no install step (`claude mcp add nomem -- uvx nomem-mcp`, or
+  `{"command": "uvx", "args": ["nomem-mcp"]}` in Claude Desktop, Cursor and
+  Windsurf). `nomem-mcp` is a new thin PyPI package that depends on
+  `nomem-ai[mcp]` at the same version; its memory defaults to
+  `~/.nomem/memory.db`. The server is listed in the official MCP Registry as
+  `io.github.saswattulo/nomem` (`server.json`); the publish workflow uploads
+  both packages and then publishes to the registry with GitHub OIDC.
+  `--db` now expands `~` (JSON client configs pass it literally) and creates
+  the folder. The server reports NoMem's version to clients on `mcp` 2.x.
+  `scripts/check_versions.py` checks every version string agrees.
+
 - **Captions for shared photos and files:** `add(..., caption=...)` (also
   `"caption"` on `POST /v1/messages` and the MCP `remember` tool) stores a
   description of something shared with a message, such as a photo's

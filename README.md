@@ -25,7 +25,7 @@ of every decision. Writes take about 3 ms on disk and cost nothing.
 ```bash
 pip install nomem-ai               # core, zero dependencies
 pip install "nomem-ai[embed]"      # optional vector ranker (Model2Vec, CPU)
-pip install "nomem-ai[mcp]"        # MCP server
+pip install "nomem-ai[mcp]"        # MCP server (or run it with: uvx nomem-mcp)
 pip install "nomem-ai[postgres]"   # Postgres store (pgvector optional) instead of SQLite
 pip install "nomem-ai[langgraph]"  # or langchain, openai-agents, anthropic, llamaindex, crewai
 ```
@@ -71,7 +71,7 @@ pgvector runs vector search in the database when it is installed. See
 
 ```bash
 nomem serve --db memory.db                                   # HTTP API on :8420
-claude mcp add nomem -- nomem mcp --db ~/.nomem/memory.db    # MCP for Claude Code
+claude mcp add nomem -- uvx nomem-mcp                         # MCP for Claude Code
 ```
 
 ```python

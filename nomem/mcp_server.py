@@ -45,11 +45,15 @@ def build_server(service: MemoryService, user_id: str = "default", session_id: s
     """
     from . import __version__
 
-    mcp = _server_class()("nomem", instructions=INSTRUCTIONS)
-    try:
-        mcp._mcp_server.version = __version__  # best effort; not all versions expose it
-    except AttributeError:
-        pass
+    cls = _server_class()
+    try:  # mcp >= 2 takes the version in the constructor
+        mcp = cls("nomem", instructions=INSTRUCTIONS, version=__version__)
+    except TypeError:
+        mcp = cls("nomem", instructions=INSTRUCTIONS)
+        try:
+            mcp._mcp_server.version = __version__  # best effort; not all versions expose it
+        except AttributeError:
+            pass
 
     @mcp.tool()
     def remember(content: str, role: str = "user", caption: str = "") -> dict:
