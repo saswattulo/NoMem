@@ -129,3 +129,43 @@ NoMem(conflicts=ConflictConfig(enabled=False))  # turn it off
 ```
 
 All fields are listed in [Configuration](configuration.md#conflictconfig).
+
+## Latest-mention labels
+
+Conflict detection catches changes it has a rule for, such as a slot value
+("gym time: 7 pm -> 6 pm"). Many updates don't fit a rule: "I got
+pre-approved for $350,000" in August and "remember when I got pre-approved
+for $400,000?" in November. Both turns are retrieved, and the reader has to
+guess which is current. Often it picks the first one it reads.
+
+`NoMem(update_labels=True)` shows retrieved memories oldest to newest. When
+two or more of them, said on different days, share the question's topic
+words, the newest is marked `(latest mention of this)` and the others
+`(earlier mention; a later one exists)`:
+
+```text
+- [11 August 2023] user: ... I got pre-approved for $350,000 from Wells Fargo. (earlier mention; a later one exists)
+- [30 November 2023] user: ... remember when I got pre-approved for $400,000 from Wells Fargo? (latest mention of this)
+```
+
+The rule is plain word overlap with the question, no model.
+`nomem.updates.mention_labels(messages, query)` gives the same labels for
+your own search results.
+
+It is off by default, because it helps one kind of question and hurts
+another. Measured with gpt-4o-mini answering and judging, 1,000-token
+contexts, packed search (December 2026):
+
+| | Off | On |
+| --- | --- | --- |
+| LongMemEval knowledge-update (78 q) | 75.6 | **84.6** |
+| LongMemEval multi-session counting (133 q) | **66.2** | 63.2 |
+| LongMemEval, all 500 | 76.0 | 76.8 (95% CI of the change -1.8 to +3.6) |
+| LoCoMo open-domain (96 q) | **46.9** | 42.7 |
+| LoCoMo, all 1,540 | 74.2 | 73.8 (95% CI -1.8 to +1.0) |
+
+Turn it on for an assistant whose users' facts change (plans, preferences,
+numbers, where things are). Leave it off for one that mostly answers "how
+many" or "list everything" questions: the reader then skips "earlier"
+items it should have counted.
+

@@ -35,6 +35,7 @@ from .models import ContextResult, LogEntry, Message, with_captions
 from .retrieval import Hit, RetrievalConfig, Retriever, slot_matches
 from .store import SQLiteStore
 from .tokens import TokenCounter, default_counter
+from .updates import mention_labels
 
 
 SEARCH_K = 5  # default k for search() / search_hits()
@@ -91,6 +92,12 @@ class NoMem:
             is shown as "yesterday (7 May 2023)" (rules in
             :mod:`nomem.temporal`, no model). The stored text is untouched.
             Default ``True``.
+        update_labels: Show retrieved memories oldest to newest and mark,
+            among those that share the question's topic on different days,
+            the newest ``(latest mention of this)`` and the rest ``(earlier
+            mention; a later one exists)`` (see :mod:`nomem.updates`). Helps
+            questions about facts that changed; hurts "how many" questions
+            that must count every mention. Default ``False``.
     """
 
     def __init__(
@@ -114,6 +121,7 @@ class NoMem:
         conflicts: Optional[ConflictConfig] = None,
         scope: str = "session",
         resolve_dates: bool = True,
+        update_labels: bool = False,
     ):
         if max_tokens < 1:
             raise ValueError(f"max_tokens must be >= 1, got {max_tokens}")
@@ -148,6 +156,8 @@ class NoMem:
         self.embedder = embedder
         self.conflict_config = conflicts or ConflictConfig()
         self.resolve_dates = resolve_dates
+        self.update_labels = update_labels
+        self._query = None
         self.retriever = Retriever(self.store, user_id, session_id, retrieval, embedder)
 
     # -- writing ---------------------------------------------------------
@@ -476,6 +486,7 @@ class NoMem:
 
         hits = self.search_hits(query, self.retrieval_top_k, scope=scope)
         self._why = {h.message.id: ", ".join(h.reasons) for h in hits}
+        self._query = query
         candidates = [h.message for h in hits]
         # Only turns that name a time can gain a date label; skip the rest.
         self._timed = self.store.timed_ids([m.id for m in candidates]) if self.annotate else None
@@ -723,8 +734,13 @@ class NoMem:
         both versions and decides, instead of meeting a silent contradiction.
         """
         notes = self._conflict_notes(items) if items else {}
+        labels: dict[int, str] = {}
+        if self.update_labels and items:
+            items = sorted(items, key=lambda m: (m.created_at, m.id))
+            labels = mention_labels(items, self._query or "")
         lines = ["Relevant earlier context:"] + [
-            f"- [{_date(m.created_at)}{self._where(m)}] {m.role}: {self._shown(m)}{notes.get(m.id, '')}"
+            f"- [{_date(m.created_at)}{self._where(m)}] {m.role}: {self._shown(m)}{labels.get(m.id, '')}"
+            f"{notes.get(m.id, '')}"
             for m in items
         ]
         return {"role": "system", "content": "\n".join(lines)}
