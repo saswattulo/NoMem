@@ -13,7 +13,6 @@
   `benchmarks/run_all.py --postgres URL` runs the benchmarks on it. No model
   is involved. See `docs/postgres.md`.
 
-
 ## 0.5.0 (2026-12-06)
 
 - **MCP server in one line:** `uvx nomem-mcp` starts NoMem's MCP server with

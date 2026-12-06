@@ -88,7 +88,14 @@ machine (Unix socket), 1,000-token budget, no model in the default rows:
 | 100,000 messages: ingest, search p50 | 1,828/s, 10.8 ms | 177/s, 26.6 ms |
 | Stress invariants, updated-facts benchmark | 0 violations, 40/40 | 0 violations, 40/40 |
 
-With the Model2Vec embedder (`--embedder model2vec`), on SQLite: LoCoMo 64.1 / 74.7 / 80.4, LongMemEval 79.2 / 86.7 / 82.1 (same columns). Postgres + pgvector: M2V_PG.
+With the Model2Vec embedder (`--embedder model2vec`, vectors in pgvector):
+
+| | SQLite | Postgres |
+|---|---|---|
+| LoCoMo search R@5 / R@10 / context recall | 64.1 / 74.7 / 80.4 | 64.1 / 74.6 / 80.4 |
+| LongMemEval (100 q) turn R@5 / R@10 / context recall | 79.2 / 86.7 / 82.1 | 79.2 / 86.7 / 82.1 |
+| LoCoMo `add` / `search` p50 | 1.7 / 5.8 ms | 9.7 / 16.1 ms |
+| 100,000 messages: ingest, search p50 | 691/s, 29.6 ms | 119/s, 65.7 ms |
 
 Retrieval quality is the same as SQLite. The 0.1-point LoCoMo differences
 come from scores that differ only in the 15th decimal place (floating-point
