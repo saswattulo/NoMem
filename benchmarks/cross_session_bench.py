@@ -37,6 +37,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from nomem import NoMem  # noqa: E402
 from nomem.store import SQLiteStore  # noqa: E402
 from nomem.tokens import ApproxCounter  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from locomo_text import turn_text  # noqa: E402
 
 DATA = Path(__file__).parent / "data"
 KS = (5, 10)
@@ -69,7 +71,7 @@ def _locomo_sessions(conv: dict):
     n = 1
     while f"session_{n}" in conv:
         base = _parse_session_time(conv[f"session_{n}_date_time"])
-        yield f"s{n}", [(t["dia_id"], f"{t['speaker']}: {t['text']}", base + i * 30)
+        yield f"s{n}", [(t["dia_id"], turn_text(t), base + i * 30)
                         for i, t in enumerate(conv[f"session_{n}"])]
         n += 1
 

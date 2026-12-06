@@ -81,28 +81,34 @@ class MemoryService:
 
     def add(self, content: str, role: str = "user", *, user_id: str = "default",
             session_id: str = "default", timestamp: Optional[float] = None,
-            metadata: Optional[dict] = None) -> dict:
-        """Store one message verbatim. Returns it with its id and conflicts."""
-        if not isinstance(content, str) or not content.strip():
+            metadata: Optional[dict] = None, caption=None) -> dict:
+        """Store one message verbatim. Returns it with its id and conflicts.
+
+        ``caption`` (a string or list) describes an attached image or file; see
+        :meth:`NoMem.add`. With a caption, ``content`` may be empty.
+        """
+        if caption is not None and not isinstance(caption, (str, list)):
+            raise ValueError("caption must be a string or a list of strings")
+        if not isinstance(content, str) or not (content.strip() or caption):
             raise ValueError("content must be a non-empty string")
         if role not in VALID_ROLES:
             raise ValueError(f"role must be one of {', '.join(VALID_ROLES)}")
         with self._lock:
             mem = self._mem(user_id, session_id)
-            msg = mem.add(role, content, metadata=metadata, timestamp=timestamp)
+            msg = mem.add(role, content, metadata=metadata, timestamp=timestamp, caption=caption)
             conflicts = [c for c in mem.conflicts(msg.id) if c["newer_id"] == msg.id]
             return _message(msg) | {"conflicts": [_conflict(c) for c in conflicts]}
 
     def add_many(self, messages: list[dict], *, user_id: str = "default",
                  session_id: str = "default") -> list[dict]:
-        """Store several ``{"role", "content", "timestamp"?, "metadata"?}`` messages in order."""
+        """Store several ``{"role", "content", "timestamp"?, "metadata"?, "caption"?}`` messages in order."""
         out = []
         for m in messages:
             if not isinstance(m, dict):
                 raise ValueError("each message must be an object with role and content")
             out.append(self.add(m.get("content", ""), m.get("role", "user"), user_id=user_id,
                                 session_id=session_id, timestamp=m.get("timestamp"),
-                                metadata=m.get("metadata")))
+                                metadata=m.get("metadata"), caption=m.get("caption")))
         return out
 
     def remember(self, key: str, value: str, *, user_id: str = "default") -> dict:

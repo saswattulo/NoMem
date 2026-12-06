@@ -31,7 +31,7 @@ from . import annotate as A
 from .compactor import Compactor, ExtractiveCompactor
 from .conflicts import (ConflictConfig, detect as detect_conflicts, slot_conflict_confidence,
                         snippet, speaker_key)
-from .models import ContextResult, LogEntry, Message
+from .models import ContextResult, LogEntry, Message, with_captions
 from .retrieval import Hit, RetrievalConfig, Retriever, slot_matches
 from .store import SQLiteStore
 from .tokens import TokenCounter, default_counter
@@ -159,13 +159,23 @@ class NoMem:
         *,
         metadata: Optional[dict] = None,
         timestamp: Optional[float] = None,
+        caption: Union[str, list[str], None] = None,
     ) -> Message:
         """Persist a message verbatim, then index it.
 
         ``timestamp`` (epoch seconds) backdates the message, e.g. when
         importing an existing transcript; it anchors relative dates such as
         "yesterday" and the dates shown on retrieved memories.
+
+        ``caption`` describes something shared with the message (an image's
+        description or alt text, a file name; one string or a list). It is
+        stored after the text as ``[attached: ...]``, so search finds it and
+        the agent reads it, and kept in ``metadata["captions"]``.
         """
+        if caption:
+            caps = [caption] if isinstance(caption, str) else [c for c in caption if c]
+            content = with_captions(content, caps)
+            metadata = {**(metadata or {}), "captions": caps}
         tokens = self.counter.count_message(role, content)
         msg = self.store.add_message(
             self.user_id, self.session_id, role, content, tokens, metadata,

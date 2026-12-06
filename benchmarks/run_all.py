@@ -46,7 +46,10 @@ def main() -> None:
     ap.add_argument("--vector-weight", type=float, help="override the vector ranker's RRF weight")
     ap.add_argument("--longmemeval-limit", type=int,
                     help="LongMemEval questions to run (default 100, 30 with --quick; 0 = all)")
+    ap.add_argument("--no-captions", action="store_true", help="LoCoMo: spoken text only, no photo captions")
     args = ap.parse_args()
+    import locomo_text
+    locomo_text.CAPTIONS = not args.no_captions
 
     mem_kwargs = {}
     if args.embedder:

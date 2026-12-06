@@ -30,6 +30,10 @@ sys.path.insert(0, str(ROOT))
 
 from nomem import ApproxCounter, NoMem  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "benchmarks"))
+import locomo_text  # noqa: E402
+from locomo_text import turn_caption, turn_text  # noqa: E402
+
 CATEGORIES = {1: "multi-hop", 2: "temporal", 3: "open-domain", 4: "single-hop"}
 DEFAULT_DATA = ROOT / "benchmarks" / "data" / "locomo10.json"
 
@@ -47,15 +51,20 @@ def _searcher(mem: NoMem):
 
 def ingest(mem: NoMem, conv: dict) -> tuple[dict, list[float]]:
     """Load one LoCoMo conversation; return dia_id -> message, and add latencies."""
-    supports_ts = "timestamp" in inspect.signature(mem.add).parameters
+    params = inspect.signature(mem.add).parameters
+    supports_ts = "timestamp" in params
     by_dia: dict = {}
     lat: list[float] = []
     n = 1
     while f"session_{n}" in conv:
         base = _parse_session_time(conv[f"session_{n}_date_time"])
         for i, turn in enumerate(conv[f"session_{n}"]):
-            text = f"{turn['speaker']}: {turn['text']}"
             kwargs = {"timestamp": base + i * 30} if supports_ts else {}
+            if "caption" in params:
+                text = f"{turn['speaker']}: {turn['text']}"
+                kwargs["caption"] = turn_caption(turn)
+            else:
+                text = turn_text(turn)
             t0 = time.perf_counter()
             msg = mem.add("user", text, **kwargs)
             lat.append(time.perf_counter() - t0)
@@ -131,9 +140,11 @@ def main() -> None:
     ap.add_argument("--data", type=Path, default=DEFAULT_DATA)
     ap.add_argument("--budget", type=int, default=1000)
     ap.add_argument("--json", type=Path)
+    ap.add_argument("--no-captions", action="store_true", help="spoken text only, no photo captions")
     args = ap.parse_args()
     if not args.data.exists():
         sys.exit(f"LoCoMo data not found at {args.data}; see benchmarks/README.md")
+    locomo_text.CAPTIONS = not args.no_captions
     out = run(args.data, args.budget)
     print(json.dumps(out, indent=2))
     if args.json:
