@@ -435,3 +435,28 @@ fusion (k=60). Optional extra, off by default. Model2Vec, 1,000 tokens, 4 cores:
 The AVX2 int8 build gives the same scores at about twice the time (383 ms on
 LoCoMo); AVX-512 VNNI is picked when the CPU has it.
 
+## Latest-mention labels, opt-in (2026-12-06)
+
+LongMemEval knowledge-update failures had all the evidence in context 15 of
+19 times; the reader picked the older value ("the first mention is
+consistent"). Test: the saved packed-search contexts (LoCoMo after the
+tense-aware dates, LongMemEval baseline) were rewritten oldest to newest,
+with `(latest mention of this)` / `(earlier mention; a later one exists)` on
+lines that share 2-3 of the question's topic words across different days,
+then answered and judged by gpt-4o-mini (Batch API, about $0.36):
+
+| | before | after | gained / lost |
+| --- | --- | --- | --- |
+| LME knowledge-update (78) | 75.6 | **84.6** | 10 / 3 |
+| LME multi-session (133) | 66.2 | 63.2 | 3 / 7 |
+| LME temporal (133) | 74.4 | 72.9 | 5 / 7 |
+| LME all (500) | 76.0 | 76.8 | 24 / 20 |
+| LoCoMo open-domain (96) | 46.9 | 42.7 | 5 / 9 |
+| LoCoMo multi-hop (282) | 58.9 | 57.8 | 13 / 16 |
+| LoCoMo single-hop (841) | 81.3 | 81.8 | 32 / 28 |
+| LoCoMo all (1,540) | 74.2 | 73.8 | 59 / 64 |
+
+Paired 95% CIs of the overall change: LoCoMo -1.8 to +1.0, LME -1.8 to
++3.6. Shipped as `NoMem(update_labels=True)`, off by default; the headline
+numbers do not use it.
+

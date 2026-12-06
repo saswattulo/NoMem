@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Latest-mention labels (opt-in):** `NoMem(update_labels=True)` shows
+  retrieved memories oldest to newest and marks, among those that share the
+  question's topic on different days, the newest `(latest mention of this)`
+  and the rest `(earlier mention; a later one exists)`. Rules only
+  (`nomem.updates`). Off by default: with gpt-4o-mini, LongMemEval
+  knowledge-update questions rose 75.6 -> 84.6 but multi-session counting
+  fell 66.2 -> 63.2 and LoCoMo open-domain 46.9 -> 42.7; overall LoCoMo 74.2
+  -> 73.8, LongMemEval 76.0 -> 76.8 (neither significant).
 - **Optional reranker:** `NoMem(reranker=CrossEncoderReranker())` (new
   `nomem.rerank`, `pip install "nomem-ai[rerank]"`; `nomem serve/mcp
   --rerank`) rescores the first pass's top 50 matches with a small

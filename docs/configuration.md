@@ -24,6 +24,7 @@ NoMem(
     conflicts=None,
     scope="session",
     resolve_dates=True,
+    update_labels=False,
 )
 ```
 
@@ -48,6 +49,7 @@ NoMem(
 | `compactor` | `ExtractiveCompactor()` | How dropped turns are summarised. `NullCompactor()` for none. |
 | `conflicts` | `ConflictConfig()` | Contradiction detection (below). |
 | `resolve_dates` | `True` | Retrieved memories show the date each relative time expression means: "yesterday" said on 8 May 2023 reads "yesterday (7 May 2023)". Rules only; the stored text is unchanged. |
+| `update_labels` | `False` | Show retrieved memories oldest to newest and mark the newest of those that share the question's topic on different days `(latest mention of this)`. Helps questions about facts that changed, hurts "how many" questions. See [Facts and conflicts](facts-and-conflicts.md#latest-mention-labels). |
 
 ## `RetrievalConfig`
 
