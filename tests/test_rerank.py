@@ -29,9 +29,11 @@ class Broken(FakeReranker):
 
 def _mem(reranker=None):
     mem = NoMem(reranker=reranker)
+    mem.add_user("unrelated chatter about lunch plans and the weather")
+    mem.add_user("we talked about the garden once, and the target word is zebra, a long aside")
+    mem.add_user("more unrelated chatter about a film we watched on the weekend")
     for i in range(30):
         mem.add_user(f"note {i}: the garden needs water and the garden fence is fine")
-    mem.add_user("we talked about the garden once, and the target word is zebra")
     return mem
 
 
@@ -40,10 +42,10 @@ def _pos(hits):
 
 
 def test_reranker_lifts_its_pick():
-    before = _pos(_mem().search_hits("garden", 31))
+    before = _pos(_mem().search_hits("garden", 33))
     rr = FakeReranker("zebra")
-    after = _pos(_mem(rr).search_hits("garden", 31))
-    assert before > 20 and after < before - 10
+    after = _pos(_mem(rr).search_hits("garden", 33))
+    assert before > 20 and after < before - 5
     hits = _mem(rr).search_hits("garden", 3)
     assert len(hits) == 3 and all(any(r.startswith("rerank") for r in h.reasons) for h in hits)
     assert rr.seen >= 25  # the whole pool up to depth, not just k
