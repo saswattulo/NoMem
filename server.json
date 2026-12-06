@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.saswattulo/nomem",
+  "title": "NoMem",
+  "description": "LLM-free long-term memory: local SQLite, token-budgeted recall, dated facts and conflicts.",
+  "repository": {
+    "url": "https://github.com/saswattulo/NoMem",
+    "source": "github"
+  },
+  "websiteUrl": "https://saswattulo.github.io/NoMem/",
+  "version": "0.4.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "nomem-mcp",
+      "version": "0.4.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "NOMEM_DB",
+          "description": "SQLite file for the memory. Defaults to ~/.nomem/memory.db.",
+          "isRequired": false
+        },
+        {
+          "name": "NOMEM_USER_ID",
+          "description": "Whose memory this server reads and writes. Defaults to 'default'.",
+          "isRequired": false
+        },
+        {
+          "name": "NOMEM_SCOPE",
+          "description": "What recall reads: 'session' (default) or 'user' (every session of the user).",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

@@ -89,17 +89,34 @@ print(ctx["text"])
 
 ## MCP server
 
+One line, no install step, with [uv](https://docs.astral.sh/uv/):
+
 ```bash
-pip install "nomem-ai[mcp]"
-nomem mcp --db ~/.nomem/memory.db
+uvx nomem-mcp
 ```
+
+`nomem-mcp` is a thin launcher package for `nomem-ai[mcp]`; memory goes to
+`~/.nomem/memory.db` unless you pass `--db` or set `$NOMEM_DB`. It is also
+listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
+`io.github.saswattulo/nomem`.
+
+!!! note
+    `nomem-mcp` is first published with the release after 0.4.0. On 0.4.0,
+    use `pip install "nomem-ai[mcp]"` and `nomem mcp --db <path>`, which
+    takes the same flags.
 
 It speaks stdio by default; `--transport streamable-http` (or `sse`) with
 `--host` and `--port` serves it over HTTP instead. `--user-id` and
 `--session-id` (or `$NOMEM_USER_ID`, `$NOMEM_SESSION_ID`) pick whose memory
 it is. Add `--scope user` (or `$NOMEM_SCOPE=user`) so `recall` and
 `search_memory` read every session of that user, for example when each chat
-gets its own `--session-id`.
+gets its own `--session-id`. `--embedder model2vec` adds the small static
+embedding ranker; it needs the extra:
+`uvx --from "nomem-mcp[embed]" nomem-mcp --embedder model2vec`.
+
+`nomem mcp` (from `pip install "nomem-ai[mcp]"`) is the same server; its
+`--db` defaults to `nomem.db` in the working folder. Both expand `~` in
+`--db` and create the folder.
 
 ### Tools
 
@@ -111,39 +128,47 @@ gets its own `--session-id`.
 | `list_facts` | `history=False` | Extracted and pinned facts |
 | `pin_fact` | `key`, `value` | Pin a durable fact |
 | `list_conflicts` | | Memories a newer one has changed, with both dates |
-| `erase_all_memories` | `confirm="erase everything"` | Only with `nomem mcp --allow-erase`. Deletes everything stored for the server's user; any other `confirm` value erases nothing. Off by default so a model can't wipe the memory by mistake. |
+| `erase_all_memories` | `confirm="erase everything"` | Only with `--allow-erase`. Deletes everything stored for the server's user; any other `confirm` value erases nothing. Off by default so a model can't wipe the memory by mistake. |
 
 The server also sends instructions telling the model to `remember` things
 worth keeping and to `recall` before answering questions about the past.
 
-### Claude Desktop
+### Claude Code
 
-Add this to `claude_desktop_config.json` (Settings, Developer, Edit Config):
+```bash
+claude mcp add nomem -- uvx nomem-mcp
+```
+
+Add `--scope user` after `claude mcp add` to have it in every project.
+
+### Claude Desktop, Cursor, Windsurf
+
+Claude Desktop: `claude_desktop_config.json` (Settings, Developer, Edit
+Config). Cursor: `~/.cursor/mcp.json`. Windsurf:
+`~/.codeium/windsurf/mcp_config.json`. The entry is the same:
 
 ```json
 {
   "mcpServers": {
-    "nomem": {
-      "command": "nomem",
-      "args": ["mcp", "--db", "/Users/you/.nomem/memory.db"]
-    }
+    "nomem": { "command": "uvx", "args": ["nomem-mcp"] }
   }
 }
 ```
 
-If `nomem` is not on Claude Desktop's `PATH`, use the full path from
-`which nomem`, or `"command": "uvx", "args": ["--from", "nomem-ai[mcp]", "nomem", "mcp", ...]`.
+Pass flags in `args`, for example
+`["nomem-mcp", "--db", "~/notes/memory.db", "--scope", "user"]`. If the
+client can't find `uvx`, use its full path from `which uvx`.
 
-### Claude Code
+### VS Code
 
 ```bash
-claude mcp add nomem -- nomem mcp --db ~/.nomem/memory.db
+code --add-mcp '{"name":"nomem","command":"uvx","args":["nomem-mcp"]}'
 ```
 
-### Cursor and others
+### Other clients
 
-Any client that launches a stdio MCP server works with the same command:
-`nomem mcp --db <path>`.
+Any client that launches a stdio MCP server works with `uvx nomem-mcp`, or
+`nomem mcp --db <path>` from a `pip install "nomem-ai[mcp]"`.
 
 ## Python: `MemoryService`
 
