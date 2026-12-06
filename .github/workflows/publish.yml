@@ -1,26 +1,49 @@
 name: publish to PyPI
 
-# Runs when a GitHub release is published. Uses PyPI trusted publishing,
-# so no API token is stored in the repository. One-time setup on PyPI:
-# https://pypi.org/manage/account/publishing/ -> add a pending publisher with
-# project "nomem-ai", owner "saswattulo", repo "NoMem", workflow "publish.yml",
-# environment "pypi".
+# Runs when a GitHub release is published. Uploads two packages:
+#   nomem-ai   the library (pyproject.toml)
+#   nomem-mcp  a thin launcher so `uvx nomem-mcp` starts the MCP server
+#              (packages/nomem-mcp)
+# and then lists the MCP server in the official MCP Registry (server.json).
+#
+# Uses PyPI trusted publishing and GitHub OIDC, so no token is stored in the
+# repository. One-time setup (see docs/releasing.md): on PyPI add a
+# (pending) trusted publisher for EACH of "nomem-ai" and "nomem-mcp" with
+# owner "saswattulo", repo "NoMem", workflow "publish.yml", environment "pypi".
 
 on:
   release:
     types: [published]
   workflow_dispatch:
 
+env:
+  # Pinned on purpose: bump deliberately. "invalid audience" from the
+  # registry means this is too old.
+  MCP_PUBLISHER_VERSION: v1.8.22
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check every version matches (and the tag, on a release)
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(python scripts/check_versions.py)
+          if [ -n "$TAG" ] && [ "v$version" != "$TAG" ]; then
+            echo "release tag $TAG does not match version $version"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: pip install build twine
       - run: python -m build
+      - run: python -m build packages/nomem-mcp --outdir dist
       - run: twine check --strict dist/*
       - uses: actions/upload-artifact@v4
         with:
@@ -41,3 +64,38 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  mcp-registry:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for nomem-mcp on PyPI
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://pypi.org/pypi/nomem-mcp/$VERSION/json" > /dev/null; then exit 0; fi
+            sleep 10
+          done
+          echo "nomem-mcp $VERSION not on PyPI after 5 minutes"; exit 1
+      - uses: sigstore/cosign-installer@v3
+      - name: Fetch and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/$archive.sigstore.json"
+          cosign verify-blob --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+      - name: Log in to the MCP Registry with GitHub OIDC
+        run: ./mcp-publisher login github-oidc
+      - name: Publish server.json
+        run: ./mcp-publisher publish

@@ -2,12 +2,17 @@
 
 Usage:
     python benchmarks/run_all.py [--label NAME] [--quick] [--embedder model2vec|hashing|MODEL]
-                                 [--longmemeval-limit N]
+                                 [--longmemeval-limit N] [--postgres URL]
 
 Runs LoCoMo retrieval, LongMemEval retrieval (an even spread of 100 of its 470
 answerable questions by default; ``--longmemeval-limit 0`` runs all of them,
 ~25 minutes), the scale/invariant stress test and the updated-facts
 (contradiction) benchmark.
+
+``--postgres URL`` runs everything on :class:`~nomem.pg_store.PostgresStore`
+instead of SQLite: each memory the benchmarks create gets its own fresh schema
+in that database (dropped when the next one starts), as each gets its own
+in-memory SQLite store by default. Scores should match the SQLite run.
 
 Writes full results to benchmarks/results/<label>.json (git-ignored).
 """
@@ -15,8 +20,10 @@ Writes full results to benchmarks/results/<label>.json (git-ignored).
 from __future__ import annotations
 
 import argparse
+import atexit
 import json
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -38,6 +45,37 @@ def make_embedder(name: str):
     return Model2VecEmbedder(name)
 
 
+def use_postgres(url: str) -> None:
+    """Make every benchmark's ``NoMem`` use a fresh Postgres schema (see module docs)."""
+    import psycopg
+
+    from nomem import NoMem
+    from nomem.pg_store import PostgresStore
+
+    prefix = f"bench_{int(time.time())}_"
+    state = {"n": 0, "last": None}
+
+    def drop_last() -> None:
+        last = state["last"]
+        if last is not None:
+            last.close()
+            with psycopg.connect(url, autocommit=True) as c:
+                c.execute(f'DROP SCHEMA IF EXISTS "{last.schema}" CASCADE')
+            state["last"] = None
+
+    class PgNoMem(NoMem):
+        def __init__(self, *a, **kw):
+            if "db" not in kw:
+                drop_last()
+                state["n"] += 1
+                kw["db"] = state["last"] = PostgresStore(url, schema=f"{prefix}{state['n']}")
+            super().__init__(*a, **kw)
+
+    for mod in (locomo_bench, longmemeval_bench, stress, updates_bench):
+        mod.NoMem = PgNoMem
+    atexit.register(drop_last)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--label", default="latest")
@@ -46,11 +84,14 @@ def main() -> None:
     ap.add_argument("--vector-weight", type=float, help="override the vector ranker's RRF weight")
     ap.add_argument("--longmemeval-limit", type=int,
                     help="LongMemEval questions to run (default 100, 30 with --quick; 0 = all)")
+    ap.add_argument("--postgres", metavar="URL", help="run on Postgres (a fresh schema per memory) instead of SQLite")
     ap.add_argument("--no-captions", action="store_true", help="LoCoMo: spoken text only, no photo captions")
     args = ap.parse_args()
     import locomo_text
     locomo_text.CAPTIONS = not args.no_captions
 
+    if args.postgres:
+        use_postgres(args.postgres)
     mem_kwargs = {}
     if args.embedder:
         mem_kwargs["embedder"] = make_embedder(args.embedder)
@@ -60,7 +101,8 @@ def main() -> None:
         cfg.weights["vector"] = args.vector_weight
         mem_kwargs["retrieval"] = cfg
 
-    out = {"label": args.label, "embedder": args.embedder, "vector_weight": args.vector_weight}
+    out = {"label": args.label, "embedder": args.embedder, "vector_weight": args.vector_weight,
+           "store": "postgres" if args.postgres else "sqlite"}
     if locomo_bench.DEFAULT_DATA.exists():
         out["locomo"] = locomo_bench.run(mem_kwargs=mem_kwargs)
     else:

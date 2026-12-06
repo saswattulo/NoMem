@@ -18,8 +18,9 @@ Embedders:
   offline and in tests.
 - Subclass :class:`Embedder` and implement :meth:`encode` for anything else.
 
-Vectors are stored in the same SQLite file and held in memory as one float32
-matrix per scope. Search is an exact cosine scan up to 200,000 vectors and an
+Vectors are stored with the messages. With SQLite (and Postgres without
+pgvector) they are held in memory as one float32 matrix per scope; with
+Postgres + pgvector the store runs the search itself (exact, in the database). Search is an exact cosine scan up to 200,000 vectors and an
 approximate IVF index above that (pure numpy, see :mod:`nomem.ann`); set
 ``embedder.index_config = IndexConfig(...)`` to tune or turn it off.
 """
@@ -241,6 +242,9 @@ class Embedder(ABC):
         if k <= 0:
             return []
         q = _normalise(self.encode([text])[0])
+        if getattr(store, "native_vector_search", False):
+            # The store searches its own vectors (Postgres + pgvector).
+            return store.vector_scored(user_id, session_id, q, k)
         if _np is not None:
             index = self._load(store, user_id, session_id, len(q))["index"]
             return index.search(q, k, exact=exact) if index is not None else []

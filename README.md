@@ -25,7 +25,8 @@ of every decision. Writes take about 3 ms on disk and cost nothing.
 ```bash
 pip install nomem-ai               # core, zero dependencies
 pip install "nomem-ai[embed]"      # optional vector ranker (Model2Vec, CPU)
-pip install "nomem-ai[mcp]"        # MCP server
+pip install "nomem-ai[mcp]"        # MCP server (or run it with: uvx nomem-mcp)
+pip install "nomem-ai[postgres]"   # Postgres store (pgvector optional) instead of SQLite
 pip install "nomem-ai[langgraph]"  # or langchain, openai-agents, anthropic, llamaindex, crewai
 ```
 
@@ -59,11 +60,18 @@ back with their dates, and the old flight time carries a `[CONFLICT: ...]`
 marker pointing at the change. `mem.conflicts()` lists both pairs. All of it
 comes from rules over what the user said.
 
+SQLite is the default. To keep memory in Postgres (several processes or
+machines sharing it), pass a URL instead of a path:
+`NoMem(db="postgresql://app@db.example.com/app")`, or `nomem serve --db
+postgresql://...`. Keyword search returns the same results as SQLite, and
+pgvector runs vector search in the database when it is installed. See
+[Postgres](https://saswattulo.github.io/NoMem/postgres/).
+
 ## Server, MCP and adapters
 
 ```bash
 nomem serve --db memory.db                                   # HTTP API on :8420
-claude mcp add nomem -- nomem mcp --db ~/.nomem/memory.db    # MCP for Claude Code
+claude mcp add nomem -- uvx nomem-mcp                         # MCP for Claude Code
 ```
 
 ```python

@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 
 
-def _common(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--db", default=os.environ.get("NOMEM_DB", "nomem.db"),
-                   help="SQLite file (default: nomem.db, or $NOMEM_DB)")
+MCP_DEFAULT_DB = "~/.nomem/memory.db"
+
+
+def _common(p: argparse.ArgumentParser, default_db: str = "nomem.db") -> None:
+    p.add_argument("--db", default=os.environ.get("NOMEM_DB", default_db),
+                   help=f"SQLite file or postgresql:// URL (default: {default_db}, or $NOMEM_DB)")
     p.add_argument("--max-tokens", type=int, default=3000, help="default context budget")
     p.add_argument("--core", default="", help="persona/rules placed first in every context")
     p.add_argument("--embedder", default=os.environ.get("NOMEM_EMBEDDER", "none"),
@@ -25,7 +29,35 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--quiet", action="store_true", help="don't print the startup banner")
 
 
-def main(argv=None) -> int:
+def _shown(db: str) -> str:
+    """``db`` for the banner, with any password in a URL hidden."""
+    return re.sub(r"(://[^:/@]*):[^@/]*@", r"\1:***@", db)
+
+
+def _db_path(path: str) -> str:
+    """Expand ``~`` (MCP client configs don't) and create the parent folder."""
+    if path == ":memory:" or path.startswith(("postgresql://", "postgres://")):
+        return path
+    path = os.path.expanduser(path)
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    return path
+
+
+def mcp_main(argv=None) -> int:
+    """``nomem-mcp``: the MCP server, storing memory in ~/.nomem/memory.db by default.
+
+    This is what ``uvx nomem-mcp`` runs (the ``nomem-mcp`` package on PyPI),
+    so an MCP client needs no install step and no path in its config.
+    """
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args[:1] != ["--version"]:
+        args = ["mcp", *args]
+    return main(args, mcp_default_db=MCP_DEFAULT_DB)
+
+
+def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
     from . import __version__
 
     ap = argparse.ArgumentParser(prog="nomem", description="NoMem: LLM-free memory for agents.")
@@ -41,7 +73,7 @@ def main(argv=None) -> int:
     s.add_argument("--verbose", action="store_true", help="log every request")
 
     m = sub.add_parser("mcp", help="run the MCP server (stdio by default)")
-    _common(m)
+    _common(m, mcp_default_db)
     m.add_argument("--user-id", default=os.environ.get("NOMEM_USER_ID", "default"))
     m.add_argument("--session-id", default=os.environ.get("NOMEM_SESSION_ID", "default"))
     m.add_argument("--transport", default="stdio", choices=["stdio", "sse", "streamable-http"])
@@ -66,6 +98,7 @@ def main(argv=None) -> int:
         from .rerank import CrossEncoderReranker
 
         extra["reranker"] = CrossEncoderReranker()
+    args.db = _db_path(args.db)
     service = MemoryService(args.db, max_tokens=args.max_tokens, core=args.core,
                             embedder=args.embedder, scope=args.scope, **extra)
     if not args.quiet:
@@ -73,7 +106,7 @@ def main(argv=None) -> int:
 
         where = (f"HTTP API on http://{args.host}:{args.port}" if args.cmd == "serve"
                  else f"MCP over {args.transport} · user {args.user_id}")
-        print_banner([where, f"{args.db} · {args.max_tokens}-token budget"])
+        print_banner([where, f"{_shown(args.db)} · {args.max_tokens}-token budget"])
     if args.cmd == "serve":
         from .http_api import serve
 
