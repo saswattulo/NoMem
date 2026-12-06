@@ -152,8 +152,7 @@ conflict marker are rules over what the user actually said.
 === "MCP (Claude Desktop, Claude Code)"
 
     ```bash
-    pip install "nomem-ai[mcp]"
-    claude mcp add nomem -- nomem mcp --db ~/.nomem/memory.db
+    claude mcp add nomem -- uvx nomem-mcp   # no install step; memory in ~/.nomem/memory.db
     ```
 
 ## How it compares

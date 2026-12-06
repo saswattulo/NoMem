@@ -1,7 +1,8 @@
 """NoMem — Not Only Memory.
 
 A transparent, token-budgeted memory layer for agentic and RAG applications.
-Framework-neutral core; local-first (SQLite); no LLM anywhere, by design.
+Framework-neutral core; local-first (SQLite, or Postgres with the
+``postgres`` extra); no LLM anywhere, by design.
 """
 
 from .ann import IndexConfig, VectorIndex
@@ -21,7 +22,17 @@ from .tokens import (
     default_counter,
 )
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
+
+
+def __getattr__(name):
+    # Lazy: PostgresStore needs psycopg (pip install nomem-ai[postgres]).
+    if name == "PostgresStore":
+        from .pg_store import PostgresStore
+
+        return PostgresStore
+    raise AttributeError(f"module 'nomem' has no attribute {name!r}")
+
 
 __all__ = [
     "NoMem",
@@ -29,6 +40,7 @@ __all__ = [
     "LogEntry",
     "ContextResult",
     "SQLiteStore",
+    "PostgresStore",
     "MemoryService",
     "TokenCounter",
     "ApproxCounter",

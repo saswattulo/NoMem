@@ -125,6 +125,12 @@ FTS5, annotations, vectors, facts and conflicts. Pass it as `db=` to share
 one file between several `NoMem` instances. If your SQLite build lacks FTS5,
 keyword search is disabled and everything else still works.
 
+`PostgresStore(dsn, schema="nomem", vector=None)` (`pip install
+"nomem-ai[postgres]"`): the same store on Postgres, with BM25 keyword search
+in SQL and pgvector for vectors. A `postgresql://` URL passed as `db=` (or to
+`MemoryService`, `nomem serve --db`, `nomem mcp --db`) opens one. See
+[Postgres](postgres.md).
+
 ## Servers
 
 - `MemoryService(db="nomem.db", *, max_tokens=3000, core="", embedder="none", **nomem_kwargs)`:

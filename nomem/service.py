@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 from .core import NoMem
-from .store import SQLiteStore
+from .store import open_store
 from .tokens import default_counter
 
 VALID_ROLES = ("user", "assistant", "system", "tool")
@@ -44,7 +44,8 @@ class MemoryService:
     """Many users and sessions over one SQLite file.
 
     Args:
-        db: SQLite path (or ``":memory:"``). Created if missing.
+        db: SQLite path (or ``":memory:"``), created if missing, or a Postgres
+            URL (``postgresql://...``, ``pip install nomem-ai[postgres]``).
         max_tokens: Default context budget; each :meth:`context` call may
             pass its own.
         core: Default persona/rules placed first in every context.
@@ -59,7 +60,7 @@ class MemoryService:
 
     def __init__(self, db: str = "nomem.db", *, max_tokens: int = 3000, core: str = "",
                  embedder: Any = "none", **nomem_kwargs):
-        self.store = SQLiteStore(db)
+        self.store = open_store(db)
         self.max_tokens = max_tokens
         self.core = core
         self.embedder = _make_embedder(embedder)

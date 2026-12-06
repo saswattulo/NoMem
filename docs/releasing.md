@@ -1,8 +1,11 @@
 # Releasing
 
 For maintainers. Releases go to PyPI as
-[`nomem-ai`](https://pypi.org/project/nomem-ai/) through GitHub Actions with
-PyPI trusted publishing, so no API token is stored anywhere.
+[`nomem-ai`](https://pypi.org/project/nomem-ai/) and
+[`nomem-mcp`](https://pypi.org/project/nomem-mcp/) (the `uvx nomem-mcp`
+launcher in `packages/nomem-mcp`) through GitHub Actions with PyPI trusted
+publishing, and then to the [MCP Registry](https://registry.modelcontextprotocol.io)
+from `server.json` with GitHub OIDC. No token is stored anywhere.
 
 ## One-time setup
 
@@ -15,26 +18,46 @@ PyPI trusted publishing, so no API token is stored anywhere.
     - Repository: `NoMem`
     - Workflow: `publish.yml`
     - Environment: `pypi`
-3. In the GitHub repository, open Settings, Environments, and create an
+3. Add a second pending publisher, identical except PyPI project name
+   `nomem-mcp`. Both packages are uploaded by the same job, so both need it.
+4. In the GitHub repository, open Settings, Environments, and create an
    environment named `pypi` (optionally require your approval for it).
+
+The MCP Registry needs no setup: the workflow logs in with GitHub OIDC,
+which lets this repository publish names under `io.github.saswattulo/`.
+The registry checks that the PyPI README of `nomem-mcp` contains
+`mcp-name: io.github.saswattulo/nomem` (it is in
+`packages/nomem-mcp/README.md`; keep it there).
 
 ## Each release
 
-1. Bump `version` in `pyproject.toml` and `__version__` in
-   `nomem/__init__.py`, and add a section to `CHANGELOG.md`.
+1. Bump the version everywhere it appears, and add a section to
+   `CHANGELOG.md`:
+    - `version` in `pyproject.toml` and `__version__` in `nomem/__init__.py`
+    - `version` and both `nomem-ai[...]==` pins in
+      `packages/nomem-mcp/pyproject.toml`
+    - both `version` fields in `server.json`
+
+    `python scripts/check_versions.py` prints the version, or lists what
+    differs. The tests and the publish workflow run it too, and the workflow
+    also stops if the release tag is not `v<version>`.
 2. Check locally:
 
     ```bash
     pip install -e ".[dev]"
     pytest
     python -m build
+    python -m build packages/nomem-mcp --outdir dist
     twine check --strict dist/*
     ```
 
 3. Merge to `main`, then create a GitHub release with a tag such as
-   `v0.4.0`. The `publish to PyPI` workflow builds the sdist and wheel and
-   uploads them.
-4. Check `pip install nomem-ai==0.4.0` in a fresh environment.
+   `v0.5.0`. The `publish to PyPI` workflow builds both packages, uploads
+   them, waits for `nomem-mcp` to appear on PyPI, and publishes
+   `server.json` to the MCP Registry.
+4. Check `pip install nomem-ai==0.5.0` and `uvx nomem-mcp@0.5.0 --version`
+   in a fresh environment, and
+   `curl "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.saswattulo/nomem"`.
 
 To try the upload first, add a pending publisher on
 [test.pypi.org](https://test.pypi.org) the same way and point a copy of the
