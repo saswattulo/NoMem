@@ -42,7 +42,7 @@ or the query string for `GET`), both defaulting to `"default"`.
 
 | Method | Path | Body or query | Returns |
 | --- | --- | --- | --- |
-| `GET` | `/health` | | `{"status": "ok", "version": "0.4.0"}` (no auth) |
+| `GET` | `/health` | | `{"status": "ok", "version": "0.5.0"}` (no auth) |
 | `POST` | `/v1/messages` | `{"role", "content", "timestamp"?, "metadata"?, "caption"?}` or `{"messages": [...]}` | The stored message(s) with `id` and any `conflicts` |
 | `POST` | `/v1/context` | `{"query"?, "max_tokens"?, "explain"?, "scope"?}` | `{"text", "messages", "tokens_used", "max_tokens", "usage"}`, plus `explain` and `log` if asked |
 | `POST` | `/v1/search` | `{"query", "k"?, "scope"?}` | `{"hits": [{id, role, content, created_at, session_id, score, reasons}]}` |
@@ -101,8 +101,7 @@ listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
 `io.github.saswattulo/nomem`.
 
 !!! note
-    `nomem-mcp` is first published with the release after 0.4.0. On 0.4.0,
-    use `pip install "nomem-ai[mcp]"` and `nomem mcp --db <path>`, which
+    `nomem-mcp` needs NoMem 0.5.0 or later. On 0.4.0, use `pip install "nomem-ai[mcp]"` and `nomem mcp --db <path>`, which
     takes the same flags.
 
 It speaks stdio by default; `--transport streamable-http` (or `sse`) with

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-12-06)
 
 - **MCP server in one line:** `uvx nomem-mcp` starts NoMem's MCP server with
   no install step (`claude mcp add nomem -- uvx nomem-mcp`, or
