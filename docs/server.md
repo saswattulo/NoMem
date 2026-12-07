@@ -43,7 +43,7 @@ or the query string for `GET`), both defaulting to `"default"`.
 
 | Method | Path | Body or query | Returns |
 | --- | --- | --- | --- |
-| `GET` | `/health` | | `{"status": "ok", "version": "0.5.0"}` (no auth) |
+| `GET` | `/health` | | `{"status": "ok", "version": "0.6.0"}` (no auth) |
 | `POST` | `/v1/messages` | `{"role", "content", "timestamp"?, "metadata"?, "caption"?}` or `{"messages": [...]}` | The stored message(s) with `id` and any `conflicts` |
 | `POST` | `/v1/context` | `{"query"?, "max_tokens"?, "explain"?, "scope"?}` | `{"text", "messages", "tokens_used", "max_tokens", "usage"}`, plus `explain` and `log` if asked |
 | `POST` | `/v1/search` | `{"query", "k"?, "scope"?}` | `{"hits": [{id, role, content, created_at, session_id, score, reasons}]}` |

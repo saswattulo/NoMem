@@ -52,10 +52,10 @@ The registry checks that the PyPI README of `nomem-mcp` contains
     ```
 
 3. Merge to `main`, then create a GitHub release with a tag such as
-   `v0.5.0`. The `publish to PyPI` workflow builds both packages, uploads
+   `v0.6.0`. The `publish to PyPI` workflow builds both packages, uploads
    them, waits for `nomem-mcp` to appear on PyPI, and publishes
    `server.json` to the MCP Registry.
-4. Check `pip install nomem-ai==0.5.0` and `uvx nomem-mcp@0.5.0 --version`
+4. Check `pip install nomem-ai==0.6.0` and `uvx nomem-mcp@0.6.0 --version`
    in a fresh environment, and
    `curl "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.saswattulo/nomem"`.
 

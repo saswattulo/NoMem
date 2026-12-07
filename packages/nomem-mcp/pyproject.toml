@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 # checks this, and server.json too).
 [project]
 name = "nomem-mcp"
-version = "0.5.0"
+version = "0.6.0"
 description = "NoMem as an MCP server: LLM-free, local, token-budgeted memory for Claude, Cursor and any MCP client. Run with `uvx nomem-mcp`."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,10 +22,10 @@ classifiers = [
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-dependencies = ["nomem-ai[mcp]==0.5.0"]
+dependencies = ["nomem-ai[mcp]==0.6.0"]
 
 [project.optional-dependencies]
-embed = ["nomem-ai[embed]==0.5.0"]
+embed = ["nomem-ai[embed]==0.6.0"]
 
 [project.scripts]
 nomem-mcp = "nomem_mcp:main"

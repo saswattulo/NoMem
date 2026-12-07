@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (2026-12-07)
 
 - **Contradiction rules, third round:** counts in words ("two cars" = "2
   cars"), ordinals ("7th floor"), lower-camel-case and handle-like names
