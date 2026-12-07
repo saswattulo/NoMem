@@ -66,8 +66,9 @@ The decisions that mattered:
 | Flexible archival slice (`archival_max_ratio`) | LongMemEval context recall +6 points | Yes |
 
 Contradiction rules were tuned on one set and measured once on a fresh
-held-out set written beforehand: 19 of 25 updates caught, 0 of 25 false
-flags, and 2 pairs flagged in 5,882 real LoCoMo turns.
+held-out set written beforehand: 21 of 30 updates caught (14 before the
+latest round of rules), 0 of 30 false flags, and 3 pairs flagged in 5,882
+real LoCoMo turns.
 
 ## Known gaps
 

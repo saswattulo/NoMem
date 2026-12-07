@@ -92,6 +92,7 @@ from nomem import ConflictConfig
 | `enabled` | `True` | Run the detectors at all. |
 | `frame` | `True` | The same-sentence, changed-value detector. |
 | `update` | `True` | The update-cue detector. |
+| `ended` | `True` | Endings: "I quit / stopped / sold X" links to the earlier present-tense statement about X. |
 | `candidates` | `20` | Earlier messages checked per update sentence. |
 | `min_confidence` | `0.6` | Weakest link that is stored. |
 | `vector_min_similarity` | `0.55` | Cosine that counts as "same topic" when an embedder is set. |

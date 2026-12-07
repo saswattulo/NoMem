@@ -239,3 +239,57 @@ def test_value_less_and_third_party_lookalikes_are_not_flagged(x, y):
     mem = mk()
     a, b = chat(mem, x, y)
     assert not linked(mem, a, b)
+
+
+# -- third round: counts in words, ordinals, odd names, endings, guards ----------
+
+def test_counts_in_words_ordinals_and_odd_names_are_values():
+    ref = T0
+    assert C.sentence_values("I own two cars now.", ref).num == {"2"}
+    assert C.sentence_values("I own 2 cars.", ref).num == {"2"}             # same value either way
+    assert C.sentence_values("My office is on the 7th floor.", ref).num == {"7th"}
+    assert C.sentence_values("I use an iPhone.", ref).ent == {"iphone"}
+    assert C.sentence_values("My username is nightowl42.", ref).ent == {"nightowl42"}
+    # "one" as a pronoun is not a count
+    for s in ("The blue one is mine.", "No one came.", "One of my friends is here.", "One more thing."):
+        assert not C.sentence_values(s, ref).num, s
+    assert C.frame("I own one car.") == C.frame("I own two cars now.")
+
+
+def test_last_weekday_of_the_month_is_a_schedule():
+    assert C.sentence_values("The club meets on the last Thursday of the month.", T0).day == {"thursday"}
+    assert not C.sentence_values("I saw her last Friday.", T0).day
+
+
+@pytest.mark.parametrize("old,new,detail", [
+    ("I own one car.", "I own two cars now.", "1 -> 2"),
+    ("My office is on the 3rd floor.", "My office moved to the 7th floor.", "office: 3rd -> 7th"),
+    ("My go-to drink is tea.", "My go-to drink is coffee these days.", "drink/go-to: tea -> coffee"),
+    ("I study at Leeds University.", "I transferred to Manchester University.",
+     "university: leeds university -> manchester university"),
+    ("I'm on the keto diet.", "I stopped keto, I'm doing intermittent fasting now.", "keto: stopped"),
+    ("My car is a red Mazda.", "I traded in the Mazda for a blue Kia.", "mazda: traded in"),
+    ("I play guitar in a band called The Drifters.", "I quit The Drifters and joined Night Owls.",
+     "drifter: quit"),
+])
+def test_third_round_updates_are_linked(old, new, detail):
+    if not fts():
+        pytest.skip("FTS5 not available")
+    mem = mk()
+    a, b = chat(mem, old, new)
+    [c] = linked(mem, a, b)
+    assert c["detail"] == detail
+
+
+@pytest.mark.parametrize("x,y", [
+    ("Piano practice is on Tuesday evenings.", "Swimming practice is on Saturday mornings now."),  # two things
+    ("I'm reading Dune.", "I'm also reading Project Hail Mary now."),       # adds, replaces nothing
+    ("I tried keto in 2019.", "I stopped keto for good."),                  # ends a past thing
+    ("My sister is on the keto diet.", "I stopped keto."),                  # someone else's fact
+    ("I'm on the keto diet.", "I might quit keto next month."),             # not done yet
+    ("I own one car.", "My parents own two cars."),
+])
+def test_third_round_lookalikes_are_not_flagged(x, y):
+    mem = mk()
+    a, b = chat(mem, x, y)
+    assert not linked(mem, a, b)

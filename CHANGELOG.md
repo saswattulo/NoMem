@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Contradiction rules, third round:** counts in words ("two cars" = "2
+  cars"), ordinals ("7th floor"), lower-camel-case and handle-like names
+  ("iPhone", "nightowl42") and "last Thursday of the month" are now values;
+  more change cues ("transferred", "upgraded", "went up", "raised", "traded
+  in", "from next week" ...); "these days" / "nowadays" can carry a one-word
+  swap; endings ("I quit X", "I stopped X", "I sold the X") link to the
+  earlier present-tense statement about X. Two new guards: "also"/"another"
+  adds rather than replaces, and "piano practice" vs "swimming practice" are
+  different things. Fresh held-out set (30 updates, 30 controls, committed
+  before the changes): 14 -> **21 of 30 caught, 0 false flags**. LoCoMo
+  pairs flagged unchanged (3 in 5,882 turns). No LLM.
 - **Latest-mention labels (opt-in):** `NoMem(update_labels=True)` shows
   retrieved memories oldest to newest and marks, among those that share the
   question's topic on different days, the newest `(latest mention of this)`

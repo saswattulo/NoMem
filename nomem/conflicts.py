@@ -46,20 +46,32 @@ UPDATE_CUE = re.compile(
     r"\b(now|no longer|not anymore|anymore|any more|actually|instead|changed|change|"
     r"switched|switching|moved|moving|relocated|rescheduled|postponed|pushed back|"
     r"brought forward|bumped|cancell?ed|updated?|correction|turns out|"
-    r"i meant|scratch that|used to|from now on|these days|nowadays)\b",
+    r"i meant|scratch that|used to|from now on|these days|nowadays|"
+    r"transferred|upgraded|downgraded|went up|went down|gone up|gone down|raised|lowered|"
+    r"traded in|from next (?:week|month)|starting (?:next|tomorrow|monday|tuesday|wednesday|thursday|"
+    r"friday|saturday|sunday))\b",
     re.I,
 )
 # Cues that say outright "the earlier statement is wrong or out of date".
 STRONG_CUE = re.compile(
     r"\b(no longer|not anymore|anymore|actually|instead|changed|switched|moved|relocated|"
     r"rescheduled|postponed|pushed back|brought forward|cancell?ed|updated?|correction|"
-    r"i meant|scratch that|from now on|now)\b",
+    r"i meant|scratch that|from now on|now|"
+    r"transferred|upgraded|downgraded|went up|went down|gone up|gone down|raised|lowered|"
+    r"traded in|from next (?:week|month)|starting (?:next|tomorrow|monday|tuesday|wednesday|thursday|"
+    r"friday|saturday|sunday))\b",
     re.I,
 )
+# Cues that say the wording of a fact changed, even with no value in it
+# ("my go-to drink is coffee these days"): a strong cue or a "these days".
+WORDING_CUE = re.compile(STRONG_CUE.pattern[:-3] + r"|these days|nowadays)\b", re.I)
+# A statement that adds to an earlier one rather than replacing it.
+ADDITIVE = re.compile(r"\b(?:also|too|as well|another|second|additionally|both)\b", re.I)
 _CUE_WORDS = frozenset("""
 now longer anymore any more actually instead changed change switched switching moved
 moving relocated rescheduled postponed pushed back brought forward bumped cancelled
 canceled update updated correction new newly turns meant scratch used nowadays days
+transferred upgraded downgraded went gone up down raised lowered traded starting
 """.split())
 
 # Verbs that state a current fact, not an event: a frame needs one of these
@@ -75,6 +87,8 @@ time today tomorrow yesterday week weeks month months year years day days mornin
 evening night tonight weekend am pm i'm i've it's that's really totally next last
 soon ago still always sometimes finally able hope look looks looking makes love
 happy sounds sound great fun awesome glad keep trying find perfect lot bit way
+""".split()) | frozenset(_NUMBER_WORDS := """
+one two three four five six seven eight nine ten eleven twelve dozen
 """.split())
 _GREETING = re.compile(r"\b(?:hey|hi|hello|thanks|thank you|wow|congrats|congratulations|sure|yeah|"
                        r"oh|ok|okay|bye|dear|cheers|sorry|yo|aw|aww|omg|haha|good luck|go)\W*$", re.I)
@@ -85,7 +99,40 @@ def clauses(sent: str) -> list[str]:
     return [c for c in _CLAUSE_SPLIT.split(sent) if c and c.strip()]
 
 _TIME_OF_DAY = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s?(am|pm|a\.m\.|p\.m\.)(?![a-z])|\b(\d{1,2}):(\d{2})\b", re.I)
-_MONEY_OR_NUM = re.compile(r"(?:[$£€]\s?)?\b\d[\d,]*(?:\.\d+)?\b(?:\s?(?:%|k\b|m\b|bn\b))?")
+_MONEY_OR_NUM = re.compile(r"(?:[$£€]\s?)?\b\d[\d,]*(?:\.\d+)?(?:st|nd|rd|th)?\b(?:\s?(?:%|k\b|m\b|bn\b))?")
+# A count in words ("two cars", "one sibling"), not a pronoun ("the blue
+# one", "no one", "one of them"): it needs a following word and no
+# determiner in front.
+_WORD_NUM = {w: str(i) for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve".split())}
+_COUNT_WORD = re.compile(r"\b(" + "|".join(_WORD_NUM) + r")\s+([a-z][a-z'\-]*)", re.I)
+_NOT_COUNT_BEFORE = frozenset("no any some every the this that each which another".split())
+_NOT_COUNTED = frozenset({"thing", "things", "day", "time"})
+
+
+def _counts(text: str) -> list[tuple[int, int, str]]:
+    """``(start, end, digits)`` for each count in words in ``text``."""
+    out = []
+    for m in _COUNT_WORD.finditer(text):
+        nxt = m.group(2).lower()
+        if nxt in A.STOPWORDS or nxt in _NOT_COUNTED:
+            continue
+        before = text[: m.start()].split()
+        if before and before[-1].lower() in _NOT_COUNT_BEFORE:
+            continue
+        out.append((m.start(1), m.end(1), _WORD_NUM[m.group(1).lower()]))
+    return out
+
+
+def _mask_counts(text: str, mask: str) -> str:
+    for a, b, _ in reversed(_counts(text)):
+        text = text[:a] + mask + text[b:]
+    return text
+
+
+# Handles and model names with letters and digits ("nightowl42") or a
+# lower-case first letter ("iPhone", "eBay"): names the capitals rule misses.
+_ODD_NAME = re.compile(r"\b(?:[a-z]+[A-Z][A-Za-z]*|[A-Za-z]{3,}\d{1,4})\b")
 _DATE_WORDS = re.compile(
     r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?)?" + A._MONTH_RE + r"\b(?:\s+\d{1,2}(?:st|nd|rd|th)?)?(?:,?\s*\d{4})?"
     r"|\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b",
@@ -94,7 +141,8 @@ _DATE_WORDS = re.compile(
 # A weekday that names a schedule ("on Wednesday", "Thursdays", "every
 # Sunday"), not a past day ("last Friday"): compared by name, never dated.
 _SCHEDULE_DAY = re.compile(
-    r"(?<!\blast )(?<!\bthis )(?<!\bnext )\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b", re.I)
+    r"(?<!\bthis )(?<!\bnext )\b(?:(?<=\blast )(?=\w+day\s+of\s+(?:the|every|each)\s+month)|(?<!\blast ))"
+    r"(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b", re.I)
 
 
 def stem(word: str) -> str:
@@ -169,10 +217,14 @@ def clause_values(sent: str, ref: float) -> Values:
         v.date.add(datetime.fromtimestamp(a).strftime("%Y-%m-%d") + (
             "" if b - a < 86400 else "/" + datetime.fromtimestamp(b).strftime("%Y-%m-%d")))
     rest = _DATE_WORDS.sub(" ", rest)
+    for m in _ODD_NAME.finditer(rest):
+        v.ent.add(m.group(0).lower())
+    rest = _ODD_NAME.sub(" ", rest)
     for n in _MONEY_OR_NUM.findall(rest):
         n = n.replace(",", "").replace(" ", "").lower()
         if n:
             v.num.add(n)
+    v.num.update(d for _, _, d in _counts(rest))
     low = rest.lower()
     for e in A.entities(rest):
         if any(ch.isdigit() for ch in e) or any(w in A.STOPWORDS or w in _CUE_WORDS for w in e.split()):
@@ -233,7 +285,9 @@ def _frame_tokens(body: str) -> Optional[list[str]]:
     """Stemmed words with each run of values masked to one ``\\x00``; None without a value."""
     masked = _TIME_OF_DAY.sub("\x00", body)
     masked = _DATE_WORDS.sub("\x00", masked)
+    masked = _ODD_NAME.sub("\x00", masked)
     masked = _MONEY_OR_NUM.sub("\x00", masked)
+    masked = _mask_counts(masked, "\x00")
     # Capitalised spans past the first word are names/places.
     masked = re.sub(r"(?<=[\w,;:] )[A-Z][a-zA-Z'\-]+(?:\s+[A-Z][a-zA-Z'\-]+)*", "\x00", masked)
     if "\x00" not in masked:
@@ -336,7 +390,9 @@ def term_swap(old: str, new_clauses: list[str], shared: set[str]) -> Optional[tu
 
 def anchors(sent: str, vals: Values) -> set[str]:
     """Topic words: content terms that are not values, cues or filler."""
-    ent_words = {w for e in vals.ent for w in e.split()}
+    # A name's last word stays a topic word when the name has several:
+    # "Leeds University" and "Manchester University" are both universities.
+    ent_words = {w for e in vals.ent for w in (e.split()[:-1] if len(e.split()) > 1 else e.split())}
     return {stem(t) for t in A.content_terms(A._SPEAKER_PREFIX.sub("", sent))
             if t not in _WEAK_ANCHORS and t not in ent_words and not any(ch.isdigit() for ch in t)
             and len(t) > 2}
@@ -361,6 +417,7 @@ class ConflictConfig:
     enabled: bool = True
     frame: bool = True
     update: bool = True
+    ended: bool = True            # "I quit X" / "I sold the X" ends an earlier "I ... X"
     candidates: int = 20          # earlier messages checked per update sentence
     min_confidence: float = 0.6
     vector_min_similarity: float = 0.55  # cosine that counts as "same topic"
@@ -386,7 +443,7 @@ def detect(store, user_id: str, session_id: str, msg, speaker: str,
         if sent.rstrip().endswith("?"):
             continue
         vals = sentence_values(sent, msg.created_at)
-        if not vals.any() and not STRONG_CUE.search(sent):
+        if not vals.any() and not WORDING_CUE.search(sent):
             continue
         if config.frame:
             out += _frame_conflicts(store, user_id, msg, speaker, sent, seen, frames_to_add)
@@ -396,6 +453,8 @@ def detect(store, user_id: str, session_id: str, msg, speaker: str,
             if found is not None:
                 out.append(found)
                 seen.add(found.older_id)
+    if config.ended:  # last, so a richer frame or update link to the same message wins
+        out += _ended_conflicts(store, user_id, session_id, msg, speaker, seen, config)
     for fh, sent in frames_to_add:
         store.add_frame(user_id, session_id, fh, msg.id, speaker, sent, msg.created_at)
     out.sort(key=lambda c: -c.confidence)
@@ -439,6 +498,8 @@ class _UpdateCue:
     values: Values             # values in the clauses that carry the cue
     strong: bool               # "correction", "instead": a new value alone is enough
     cue_clauses: list[str]
+    wording: bool = False      # a cue that can carry a change of wording with no value
+    sent: str = ""
 
 
 def _update_conflict(store, user_id: str, session_id: str, msg, speaker: str, sent: str,
@@ -471,18 +532,21 @@ def _update_conflict(store, user_id: str, session_id: str, msg, speaker: str, se
 def _read_cue(sent: str, ref: float, vals: Values) -> Optional[_UpdateCue]:
     """The parts of an update-cue sentence the detector compares, or None if it can't change anything."""
     strong = bool(STRONG_CUE.search(sent))
+    wording = bool(WORDING_CUE.search(sent))
     # The changed value must sit in the clause that carries the cue:
     # "the party starts at 9pm instead", not "Wow Dave, ... now".
     cue_clauses = [c for c in clauses(sent) if UPDATE_CUE.search(c)]
+    if any(ADDITIVE.search(c) for c in cue_clauses):
+        return None  # "I'm also reading X now" adds a fact, it replaces nothing
     new_vals = Values()
     for c in cue_clauses:
         new_vals.update(clause_values(c, ref))
     anc = anchors(sent, vals)
     # With no value at all, only a strong cue can carry a change of
     # wording ("I commute by train now instead").
-    if not anc or not (new_vals.any() or strong):
+    if not anc or not (new_vals.any() or wording):
         return None
-    return _UpdateCue(anc, people(sent), new_vals, strong, cue_clauses)
+    return _UpdateCue(anc, people(sent), new_vals, strong, cue_clauses, wording, sent)
 
 
 def _update_candidates(store, user_id: str, session_id: str, sent: str, anc: set[str],
@@ -513,13 +577,13 @@ def _update_pair(osent: str, m, newer_id: int, cue: _UpdateCue, sim: Optional[fl
     if osent.rstrip().endswith("?"):
         return None
     ovals = sentence_values(osent, m.created_at)
-    shared = cue.anchors & anchors(osent, ovals)
+    shared = _same_thing(cue.anchors & anchors(osent, ovals), osent, cue.sent)
     if not shared or people(osent) != cue.who:
         return None
     diff = values_conflict(ovals, cue.values, cue.strong)
     if diff:
         conf = 0.4 + 0.1 * min(3, len(shared)) + (0.1 if cue.strong else 0.0)
-    elif cue.strong:
+    elif cue.wording:
         diff = term_swap(osent, cue.cue_clauses, shared)
         if not diff:
             return None
@@ -532,6 +596,107 @@ def _update_pair(osent: str, m, newer_id: int, cue: _UpdateCue, sim: Optional[fl
     if conf < config.min_confidence:
         return None
     return Conflict(m.id, newer_id, "update", f"{'/'.join(sorted(shared))}: {diff[1]} -> {diff[2]}", conf)
+
+
+_PLAIN_MODIFIERS = frozenset("""
+new old current usual main regular weekly daily monthly favourite favorite go-to first next
+last own little big
+""".split())
+
+
+def _modifier(sent: str, word: str) -> Optional[str]:
+    """The content word right before ``word`` in ``sent`` ("piano" in "piano practice")."""
+    raw = A.words(A._SPEAKER_PREFIX.sub("", sent))
+    toks = [stem(w.lower()) for w in raw]
+    for i, t in enumerate(toks):
+        if t == word and i > 0:
+            prev = toks[i - 1]
+            if i > 1 and raw[i - 1][0].isupper():
+                return None  # a name ("Leeds University"): a value, compared elsewhere
+            if prev in A.STOPWORDS or prev in _WEAK_ANCHORS or prev in _PLAIN_MODIFIERS or prev.endswith("'s"):
+                return None
+            return prev
+    return None
+
+
+def _same_thing(shared: set[str], old: str, new: str) -> set[str]:
+    """Shared topic words that name the same thing in both sentences.
+
+    "Piano practice" and "swimming practice" share "practice" but are two
+    different things: a shared word whose modifier differs on each side is
+    dropped, unless the modifier is itself shared.
+    """
+    out = set()
+    for w in shared:
+        a, b = _modifier(old, w), _modifier(new, w)
+        if a and b and a != b and a not in shared and b not in shared:
+            continue
+        out.add(w)
+    return out
+
+
+# "I quit The Drifters", "I stopped keto", "we sold the Mazda": the speaker
+# ends something an earlier statement said was true now.
+_ENDED = re.compile(
+    r"\b(?:i|we)(?:'ve| have)?\s+(?:just\s+|finally\s+|already\s+)?"
+    r"(quit|stopped|gave up(?: on)?|dropped out of|sold|traded in|got rid of|cancell?ed)\s+"
+    r"(?:the\s+|my\s+|our\s+|doing\s+|being\s+(?:an?\s+)?)?"
+    r"([A-Za-z][\w'\-]*(?-i:(?:\s+[A-Z][\w'\-]*)*))", re.I)
+_NOT_REAL = re.compile(r"\b(?:if|might|should|would|could|will|going to|gonna|want to|thinking|never|didn't|not)\b", re.I)
+_PAST_MARK = re.compile(r"\b(?:was|were|did|had|used to|tried|went|ago|last|yesterday|once|in (?:19|20)\d\d)\b", re.I)
+
+
+def _ended_terms(sent: str) -> Optional[tuple[str, set[str]]]:
+    """``(verb, object stems)`` when ``sent`` ends something, else None."""
+    m = _ENDED.search(sent)
+    if not m or _NOT_REAL.search(sent[: m.start()]):
+        return None
+    terms = {stem(w) for w in A.content_terms(m.group(2))
+             if w not in _WEAK_ANCHORS and not any(ch.isdigit() for ch in w)}
+    return (m.group(1).lower(), terms) if terms else None
+
+
+def _ends_this(osent: str, terms: set[str], who: set[str]) -> bool:
+    """``osent`` says, in the present, something about ``terms`` that can be ended."""
+    if osent.rstrip().endswith("?") or not _OWN.search(osent) or _PAST_MARK.search(osent):
+        return False
+    if _ENDED.search(osent) or people(osent) != who:
+        return False
+    return terms <= {stem(w.lower()) for w in A.words(osent)}
+
+
+def _ended_conflict(store, user_id: str, session_id: str, msg, speaker: str, sent: str,
+                    seen: set[int], config: ConflictConfig) -> Optional[Conflict]:
+    """The latest earlier present-tense statement about the thing ``sent`` ends."""
+    got = _ended_terms(sent)
+    if got is None:
+        return None
+    verb, terms = got
+    who = people(sent)
+    cand = [i for i in store.fts_ranked(user_id, session_id, " ".join(sorted(terms)), config.candidates)
+            if i != msg.id and i not in seen]
+    msgs = store.get_messages(cand) if cand else {}
+    hits = [m for m in msgs.values()
+            if _said_before(m, msg) and speaker_key(m.role, m.content, m.metadata) == speaker
+            and any(_ends_this(o, terms, who) for o in A.sentences(A._SPEAKER_PREFIX.sub("", m.content)))]
+    if not hits:
+        return None
+    latest = max(hits, key=lambda m: (m.created_at, m.id))
+    return Conflict(latest.id, msg.id, "update", f"{' '.join(sorted(terms))}: {verb}", 0.7)
+
+
+def _ended_conflicts(store, user_id: str, session_id: str, msg, speaker: str,
+                     seen: set[int], config: ConflictConfig) -> list[Conflict]:
+    """Ending links for every sentence of ``msg`` (run after the other detectors)."""
+    out: list[Conflict] = []
+    for sent in A.sentences(A._SPEAKER_PREFIX.sub("", msg.content)):
+        if sent.rstrip().endswith("?"):
+            continue
+        found = _ended_conflict(store, user_id, session_id, msg, speaker, sent, seen, config)
+        if found is not None:
+            out.append(found)
+            seen.add(found.older_id)
+    return out
 
 
 # Attributes with their own extraction rule; any other attribute comes from
