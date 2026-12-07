@@ -75,6 +75,29 @@ facts and invariants are unchanged; 50k-message ingest is ~3,100 msg/s keyword
 only (was ~3,860) and ~2,260 with Model2Vec (was ~2,690), since sentences with a
 strong cue but no value are now checked too.
 
+Step 11, third round of contradiction rules. Before any change, two new sets
+of 30 updates and 30 look-alike controls were written and committed together
+(`HELDOUT3_*`, `HELDOUT4_*`). The first one's baseline misses were looked at,
+so it became a dev set (dev3); the second stayed sealed and was measured once
+at the end. The 25-case held-out set of step 9 is now dev2.
+
+| Step | Tuned | Dev (20) | Dev2 (25) | Dev3 (30) | Fresh held-out (30) | LoCoMo pairs flagged |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11a. Baseline (main at 0.5.0 + #33-#36) | 40/40, 0/30 ff | 20/20, 1/20 ff | 20/25, 0/25 ff | 14/30, 2/30 ff | **14/30, 0/30 ff** | 3 |
+| 11b. Counts in words ("two cars" = "2 cars") and ordinals ("7th") are values | 40/40 | 20/20 | 24/25 | 18/30, 2/30 ff | | 3 |
+| 11c. Lower-camel-case and handle-like names; last weekday of the month is a schedule; more cues (transferred, upgraded, went up, raised, traded in, from next week ...); "these days"/"nowadays" carry a one-word swap; a name's last word ("University") stays a topic word; "also"/"another" never replaces; a shared word with different modifiers ("piano practice" / "swimming practice") is two things | 40/40 | 20/20, 1/20 ff | 25/25 | 21/30, 0/30 ff | | 3 |
+| 11d. Endings: "I quit / stopped / gave up / sold / traded in X" link to the latest earlier present-tense first-person statement naming X | 40/40 | 20/20, 1/20 ff | 25/25 | 24/30, 0/30 ff | | 3 |
+| 11. Measured once on the fresh held-out set | | | | | **21/30, 0/30 ff** | 3 (same 3 pairs as before) |
+
+Same numbers with and without Model2Vec. Fresh held-out misses, for the next
+round (that set is now dev4): change verbs the rules don't know ("was pushed
+to", "got promoted", "I got an iPhone, the Samsung died", "I'm engaged now"),
+a change of person ("my dad" -> "my wife"), "they moved the concert" (read as
+someone else's fact), "morning" -> "evening" with "mornings" in the reason,
+"9th floor" next to "we moved", and "LastPass" -> "Bitwarden" with no shared
+word. Write cost: conflict detection takes about 0.1 ms more per message
+(LoCoMo ingest, keyword only).
+
 Step 7 held-out check: tuned weights also win on each half of LoCoMo separately
 (conversations 0-4: R@5 55.5 -> 59.4 vs old Model2Vec settings; conversations 5-9:
 52.3 -> 57.9), so the gain is not an artefact of tuning on all ten. Model2Vec

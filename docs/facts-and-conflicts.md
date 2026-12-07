@@ -76,7 +76,20 @@ Three deterministic detectors run on every write:
 | --- | --- | --- |
 | `slot` | A single-valued fact gets a new value, or a like is negated | "I live in Pune" ... "I moved to Bangalore" |
 | `frame` | The same sentence with a different number, time, date or name | "I have 2 kids" ... "I have 3 kids" |
-| `update` | An update cue ("moved", "postponed", "now", "actually", "instead" ...) plus a shared topic word and a changed value of the same type, from the same speaker | "My flight leaves at 9am" ... "Actually my flight got moved to 11am" |
+| `update` | An update cue ("moved", "postponed", "now", "actually", "instead", "transferred", "went up" ...) plus a shared topic word and a changed value of the same type, from the same speaker | "My flight leaves at 9am" ... "Actually my flight got moved to 11am" |
+| `update` (ending) | The speaker quits, stops, sells or trades in something an earlier present-tense statement of theirs named | "I'm on the keto diet" ... "I stopped keto" |
+
+Values are numbers (also in words: "two cars" is the same value as "2
+cars"), ordinals ("the 7th floor"), times, weekdays, upcoming dates and
+names, including lower-camel-case and handle-like names ("iPhone",
+"nightowl42"). With a "now", "instead" or "these days", a one-word swap in an
+otherwise identical short statement counts too ("my go-to drink is tea" ...
+"my go-to drink is coffee these days").
+
+Two guards keep look-alikes apart: a statement that adds rather than
+replaces ("I'm *also* reading X now") is never an update, and a shared word
+with a different modifier on each side ("*piano* practice" / "*swimming*
+practice") names two different things.
 
 Recency only decides direction: the later memory is marked as the update.
 A retrieved memory then reads:
@@ -104,13 +117,17 @@ With an embedder, vector neighbours add candidates and raise confidence.
 
 The rules aim for precision:
 
-- On real LoCoMo chat they flag 2 pairs in 5,882 turns.
-- On a fresh held-out set of 25 updates and 25 look-alike controls, written
-  before the latest rule changes and never tuned on, they catch **19 of 25
-  with 0 false flags**.
+- On real LoCoMo chat they flag 3 pairs in 5,882 turns.
+- On a fresh held-out set of 30 updates and 30 look-alike controls, written
+  and committed before the latest rule changes and measured once at the end,
+  they catch **21 of 30 with 0 false flags** (14 of 30 before the changes).
+- The previous held-out set (25 + 25) went from 20 of 25 to 25 of 25, but
+  its misses guided the changes, so that is not an independent number.
 
-Still missed: numbers written as words ("two cars"), ordinals ("the 7th
-floor"), and brand names in lower camel case ("iPhone").
+Still missed: changes said with a verb the rules don't know ("pushed to",
+"got promoted", "I'm engaged now"), a change of person ("my dad" -> "my
+wife"), and changes that share no topic word ("I bank with Barclays" ... "I
+moved my account to Monzo").
 
 ### Tuning
 
