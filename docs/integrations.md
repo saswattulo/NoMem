@@ -79,11 +79,12 @@ speaker, and contradictions are only checked within one speaker.
 The budget is only as exact as the counter. Pick the one for your model:
 
 ```python
-from nomem import NoMem, OpenAICounter, AnthropicCounter, ApproxCounter
+from nomem import NoMem, OpenAICounter, AnthropicCounter, ApproxCounter, ScriptCounter
 
 NoMem(counter=OpenAICounter("gpt-4o"))   # exact, local (tiktoken)
 NoMem(counter=AnthropicCounter())        # exact, one API call per count
-NoMem(counter=ApproxCounter())           # no dependency, about 15% off
+NoMem(counter=ScriptCounter())           # no dependency, any script, leans high
+NoMem(counter=ApproxCounter())           # no dependency, 4 chars per token
 ```
 
 `AnthropicCounter` makes a network call for each count, so for a hot loop

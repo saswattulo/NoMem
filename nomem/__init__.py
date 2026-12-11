@@ -18,6 +18,7 @@ from .tokens import (
     AnthropicCounter,
     ApproxCounter,
     OpenAICounter,
+    ScriptCounter,
     TokenCounter,
     default_counter,
 )
@@ -44,6 +45,7 @@ __all__ = [
     "MemoryService",
     "TokenCounter",
     "ApproxCounter",
+    "ScriptCounter",
     "OpenAICounter",
     "AnthropicCounter",
     "default_counter",

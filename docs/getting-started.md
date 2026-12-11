@@ -31,9 +31,11 @@ pytest
 ```
 
 !!! tip "Token counting"
-    Without `tiktoken`, NoMem falls back to `ApproxCounter` (about 4 characters
-    per token, roughly 15% off) and warns once. The budget is still enforced,
-    but against the approximate count. Install `nomem-ai[openai]` or pass your
+    Without `tiktoken`, or offline when `tiktoken` can't download its encoding
+    file, NoMem falls back to `ScriptCounter` (an estimate per writing system
+    that leans high) and warns once. The budget is still enforced, but against
+    the estimate. Offline, `TIKTOKEN_CACHE_DIR` can point `tiktoken` at a local
+    copy of the encoding. Install `nomem-ai[openai]` or pass your
     own [`TokenCounter`](api.md#token-counters) for an exact one.
 
 ## Your first memory

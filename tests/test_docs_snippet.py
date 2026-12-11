@@ -20,7 +20,7 @@ def test_thirty_seconds_snippet_matches_its_output(capsys):
     exec(compile(code, str(INDEX), "exec"), ns)
     capsys.readouterr()
     ctx = ns["ctx"]
-    assert ctx.tokens_used <= 300
+    assert ctx.tokens_used <= 400
     lines = ctx.text.splitlines()
     for line in shown.splitlines():
         if line.strip() and line.strip() != "...":

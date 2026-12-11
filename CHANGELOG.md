@@ -2,6 +2,43 @@
 
 ## Unreleased
 
+- **Schema version and migrations:** SQLite stores record their layout in
+  `PRAGMA user_version` (now 1; 0 is a store from 0.6 or earlier, upgraded
+  on open). Layout changes are numbered steps in `nomem.store.MIGRATIONS`
+  that run in order in one transaction, and a file from a newer NoMem is
+  refused with a clear error instead of being misread.
+- **Script-aware fallback counter:** new `ScriptCounter` estimates tokens
+  per writing system (English words, digit groups, one per CJK or Indic
+  character, other alphabets, code symbols, emoji) and adds a 10% margin.
+  It replaces `ApproxCounter` as the fallback when tiktoken is missing:
+  4 characters per token counted 947 Japanese characters as 288 tokens, so
+  a "1,000-token" context could be 2-3x over. `ApproxCounter` is unchanged
+  (the benchmarks still use it). On English it counts about 17% more than
+  `ApproxCounter`.
+- **Many processes on one SQLite file:** file stores now open in WAL mode
+  with `busy_timeout = 5000`, `add()` takes the write lock up front
+  (`BEGIN IMMEDIATE`) and retries if the file stays locked. 16 processes x
+  300 writes lost 7 messages before and lose none now. `forget()` and
+  `scrub()` checkpoint the WAL so deleted text leaves the log at once.
+- **No crash offline with tiktoken installed:** `NoMem()` and `nomem serve`
+  raised when tiktoken could not download its encoding file (no network or
+  a proxy). `default_counter()` now falls back to the approximate counter
+  with a warning on any error; `TIKTOKEN_CACHE_DIR` points tiktoken at a
+  local copy.
+- **Long messages no longer stall:** a 72 KB unpunctuated message took
+  ~49 s to add and ~22 s for each later `build_context` that retrieved it,
+  because date rules rescanned the whole text for every weekday or
+  "yesterday". The sentence read around a date is now at most 200
+  characters each side, and entities, facts and dates come from the first
+  64 KB of a message (it is still stored and keyword-indexed whole). 72 KB
+  now takes 0.5 s to add and 0.2 s to read.
+- **Thread safety:** one `NoMem` (or several on one store) can be shared
+  across threads. Every public method takes the store's reentrant lock, and
+  `add()` writes the message and all its indexes in one transaction that is
+  rolled back if anything fails, so no message is left without annotations
+  or missing from keyword search. Stores carry `thread_safe = True`. Before:
+  8 threads x 200 `add` + `build_context` raised ~300 errors and left
+  messages unsearchable.
 - **Millisecond timestamps:** `add(timestamp=...)` now rejects a value
   dates can't be computed from (milliseconds, NaN, infinity, beyond year
   9999) with a clear `ValueError` before writing anything. Before, a
