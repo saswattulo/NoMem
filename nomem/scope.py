@@ -46,7 +46,7 @@ _NEGATION = re.compile(
 
 _HYPOTHETICAL = re.compile(
     r"\b(?:if|unless|in case|whether|would|could|might|should|wish|wishes|hope to|hoping to|"
-    r"want to|wants to|wanna|plan to|planning to|thinking (?:about|of)|considering|someday)\b"
+    r"want to|wants to|wanna|(?:i|we) plan to|planning to|thinking (?:about|of)|considering|someday)\b"
     r"|\b(?:i|we|you)'d\b|\bi may\b", re.I)
 
 _HEDGE = re.compile(

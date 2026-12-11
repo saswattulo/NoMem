@@ -235,3 +235,26 @@ def test_update_verbs_ignore_look_alikes(old, new):
     m = mem()
     a, b = m.add_user(old), m.add_user(new)
     assert _linked(m, a, b) == []
+
+
+# --- hypotheticals and hedges in the update and frame detectors -------------
+
+def test_hypothetical_sentence_changes_nothing():
+    m = mem()
+    a = m.add_user("I live in Pune.")
+    b = m.add_user("If I get the job, I will move to Berlin.")
+    c = m.add_user("I'd move to Delhi now if the rent were lower.")
+    assert _linked(m, a, b) == [] and _linked(m, a, c) == []
+    assert ("location", "Pune") in {(r["attribute"], r["value"]) for r in m.facts()}
+
+
+def test_hedge_lowers_update_confidence():
+    def conf(new):
+        m = mem()
+        a = m.add_user("The team meeting is at 3pm on Tuesdays.")
+        b = m.add_user(new)
+        got = _linked(m, a, b)
+        return got[0]["confidence"] if got else 0.0
+    sure = conf("The team meeting moved to 4pm.")
+    hedged = conf("I think the team meeting moved to 4pm.")
+    assert sure > hedged

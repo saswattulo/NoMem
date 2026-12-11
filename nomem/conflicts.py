@@ -454,11 +454,15 @@ def detect(store, user_id: str, session_id: str, msg, speaker: str,
         vals = sentence_values(sent, msg.created_at)
         if not vals.any() and not WORDING_CUE.search(sent):
             continue
-        if config.frame:
+        scs = scopes(sent)
+        if scs and all(sc.hypothetical for sc in scs):
+            continue  # "If I get the job, I'll move to Berlin" changes nothing yet
+        hedged = any(sc.uncertain for sc in scs)
+        if config.frame and not hedged:
             out += _frame_conflicts(store, user_id, msg, speaker, sent, seen, frames_to_add)
         if config.update and UPDATE_CUE.search(sent):
             found = _update_conflict(store, user_id, session_id, msg, speaker, sent, vals,
-                                     seen, config, embedder)
+                                     seen, config, embedder, hedged)
             if found is not None:
                 out.append(found)
                 seen.add(found.older_id)
@@ -511,15 +515,20 @@ class _UpdateCue:
     cue_clauses: list[str]
     wording: bool = False      # a cue that can carry a change of wording with no value
     sent: str = ""
+    hedged: bool = False       # "I think", "maybe": lowers the confidence
 
 
 def _update_conflict(store, user_id: str, session_id: str, msg, speaker: str, sent: str,
                      vals: Values, seen: set[int], config: ConflictConfig,
-                     embedder=None) -> Optional[Conflict]:
-    """Update-cue detector: the best earlier sentence on the same topic with a different value."""
+                     embedder=None, hedged: bool = False) -> Optional[Conflict]:
+    """Update-cue detector: the best earlier sentence on the same topic with a different value.
+
+    A hedged sentence ("I think the meeting is at 5pm now") counts for less.
+    """
     cue = _read_cue(sent, msg.created_at, vals)
     if cue is None:
         return None
+    cue.hedged = hedged
     cand, sims = _update_candidates(store, user_id, session_id, sent, cue.anchors, config, embedder)
     cand = [i for i in cand if i != msg.id and i not in seen]
     if not cand:
@@ -603,6 +612,8 @@ def _update_pair(osent: str, m, newer_id: int, cue: _UpdateCue, sim: Optional[fl
         return None
     if sim is not None and sim >= config.vector_min_similarity:
         conf += 0.1
+    if cue.hedged:
+        conf -= 0.2
     conf = round(min(conf, 0.95), 2)
     if conf < config.min_confidence:
         return None
