@@ -317,7 +317,13 @@ class Retriever:
         return hits
 
     def _same(self, h, sh, kh, ksh) -> bool:
-        """Two messages are copies: same normalised text, or near-identical simhash."""
+        """Two messages are copies: same normalised text, or near-identical simhash.
+
+        The keys of a message with no words are never a match: stores written
+        before 0.7 gave every non-Latin message those same keys.
+        """
+        if h == A.EMPTY_HASH or kh == A.EMPTY_HASH:
+            return False
         if h and h == kh:
             return True
         return sh is not None and ksh is not None and A.hamming(sh, ksh) <= self.config.near_dup_bits

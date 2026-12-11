@@ -312,15 +312,36 @@ def importance(text: str, slots: Optional[list[Slot]] = None, ents: Optional[lis
 # ---------------------------------------------------------------------------
 # Duplicate keys
 
+def _hash_tokens(text: str) -> list[str]:
+    """Case-folded words for the duplicate keys; unspaced scripts as character
+    pairs. On ASCII text: the lower-cased words."""
+    return T.words(T.segment(T.fold(_SPEAKER_PREFIX.sub("", text))))
+
+
+def _fallback_text(text: str) -> str:
+    """Normalised text with no words in it (emoji, symbols), spaces collapsed."""
+    return " ".join(T.fold(_SPEAKER_PREFIX.sub("", text)).split())
+
+
 def norm_hash(text: str) -> str:
-    norm = " ".join(w.lower() for w in words(_SPEAKER_PREFIX.sub("", text)))
+    """Exact-duplicate key: the normalised words, or the normalised text when
+    it has none, so two different emoji-only messages don't share a key."""
+    norm = " ".join(_hash_tokens(text)) or _fallback_text(text)
     return hashlib.blake2b(norm.encode(), digest_size=8).hexdigest()
 
 
 def simhash(text: str, bits: int = 64) -> int:
-    """64-bit SimHash over word 2-shingles (signed, so it fits SQLite INTEGER)."""
-    toks = [w.lower() for w in words(_SPEAKER_PREFIX.sub("", text))]
-    shingles = [" ".join(toks[i:i + 2]) for i in range(max(1, len(toks) - 1))] or [""]
+    """64-bit SimHash over word 2-shingles (signed, so it fits SQLite INTEGER).
+
+    Text without words is shingled by character 3-grams instead, so it gets
+    its own key rather than the one every empty token list shares.
+    """
+    toks = _hash_tokens(text)
+    if toks:
+        shingles = [" ".join(toks[i:i + 2]) for i in range(max(1, len(toks) - 1))]
+    else:
+        raw = _fallback_text(text)
+        shingles = [raw[i:i + 3] for i in range(max(1, len(raw) - 2))]
     acc = [0] * bits
     for sh in shingles:
         h = int.from_bytes(hashlib.blake2b(sh.encode(), digest_size=8).digest(), "big")
@@ -328,6 +349,14 @@ def simhash(text: str, bits: int = 64) -> int:
             acc[b] += 1 if (h >> b) & 1 else -1
     v = sum(1 << b for b in range(bits) if acc[b] > 0)
     return v - (1 << 64) if v >= (1 << 63) else v
+
+
+# The keys of a message with no words. Before 0.7 every message without
+# ASCII words (all Hindi, Japanese or emoji turns) got these, so stores
+# written then hold many unrelated messages under them: they never count as
+# duplicates (see ``Retriever._same``).
+EMPTY_HASH = hashlib.blake2b(b"", digest_size=8).hexdigest()
+EMPTY_SIMHASH = simhash("")
 
 
 def hamming(a: int, b: int) -> int:
