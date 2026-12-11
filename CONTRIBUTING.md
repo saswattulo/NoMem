@@ -110,6 +110,9 @@ calls. Maintainers run them; you don't need to.
 4. Add a line under **Unreleased** in `CHANGELOG.md` for anything a user
    would notice.
 5. Update the docs in `docs/` if you changed behaviour or configuration.
+6. Add a dated entry to [docs/decisions.md](docs/decisions.md) for any
+   decision a later reader would ask "why?" about (a default, a trade-off, a
+   thing you chose not to do), with the reason.
 
 Releases are cut by the maintainer; see [docs/releasing.md](docs/releasing.md).
 
