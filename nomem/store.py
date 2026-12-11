@@ -20,6 +20,7 @@ import sqlite3
 import time
 from typing import Optional
 
+from . import textnorm as T
 from .models import Message
 
 _SCHEMA = """
@@ -135,13 +136,21 @@ CREATE TABLE IF NOT EXISTS facts (
 );
 """
 
+# Keyword tables index ``textnorm.index_text`` of each message (NFKC, case
+# folded, invisible characters removed, unspaced scripts as character pairs),
+# never the displayed text. ``unicode61`` with combining marks as token
+# characters keeps Hindi words whole (by default FTS5 splits them at every
+# vowel sign) and ``remove_diacritics 2`` matches "Malaga" to "Málaga".
+# SQLite builds older than 3.27 lack these options and get plain ``porter``.
+TOKENIZER = "porter unicode61 remove_diacritics 2 categories ''L* N* Co M*''"
+_OLD_TOKENIZER = "porter"
 _FTS_SCHEMA = """
 CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(
     content,
     message_id UNINDEXED,
     user_id    UNINDEXED,
     session_id UNINDEXED,
-    tokenize = 'porter'
+    tokenize = '{tok}'
 );
 """
 
@@ -155,7 +164,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS near_fts USING fts5(
     content,
     user_id    UNINDEXED,
     session_id UNINDEXED,
-    tokenize = 'porter'
+    tokenize = '{tok}'
 );
 """
 # Only short exchanges link: a turn and a neighbour each at most NEAR_CHARS
@@ -176,6 +185,11 @@ _STOPWORDS = {
 }
 
 
+# Letters, digits and combining marks (``\\w+`` on ASCII, so English
+# queries are unchanged), matching how the keyword tables split text.
+_QUERY_WORD = re.compile(rf"(?:\w|[{T.MARKS}])+")
+
+
 def query_terms(text: str, max_terms: int = 64) -> list[str]:
     """The distinct words of a query that keyword search keys on.
 
@@ -185,7 +199,7 @@ def query_terms(text: str, max_terms: int = 64) -> list[str]:
     its ``max_terms`` longest words, so one read can't turn into a scan of
     thousands of OR terms.
     """
-    terms = list(dict.fromkeys(re.findall(r"\w+", text.lower())))
+    terms = list(dict.fromkeys(_QUERY_WORD.findall(T.index_text(text))))
     meaningful = [t for t in terms if t not in _STOPWORDS]
     terms = meaningful or terms
     if max_terms and len(terms) > max_terms:
@@ -224,14 +238,13 @@ class SQLiteStore:
         # space, so forget() and erase_user() don't leave readable text behind.
         self.conn.execute("PRAGMA secure_delete = ON")
         self.conn.executescript(_SCHEMA)
-        self.fts_enabled = True
-        try:
-            self.conn.executescript(_FTS_SCHEMA)
-        except sqlite3.OperationalError:
-            # SQLite build without FTS5 — archival keyword search is disabled,
-            # everything else still works.
-            self.fts_enabled = False
+        self.fts_tokenizer = self._create_fts()
+        # None: SQLite build without FTS5 — archival keyword search is
+        # disabled, everything else still works.
+        self.fts_enabled = self.fts_tokenizer is not None
         self.conn.execute("CREATE TABLE IF NOT EXISTS nomem_meta (key TEXT PRIMARY KEY, value TEXT)")
+        if self.fts_enabled:
+            self._upgrade_fts()
         # Stores created from v0.4 on give each FTS row the message's id as its
         # rowid, so a session's keyword search can seek to that session's id
         # range instead of matching the whole store and filtering afterwards.
@@ -243,9 +256,40 @@ class SQLiteStore:
                 self.conn.execute("INSERT INTO nomem_meta (key, value) VALUES ('fts_rowid', 'message_id')")
                 row = ("message_id",)
             self.fts_rowid_is_id = row is not None and row[0] == "message_id"
-            self.conn.executescript(_NEAR_SCHEMA)
+            self.conn.executescript(_NEAR_SCHEMA.format(tok=self.fts_tokenizer))
             self._backfill_near()
         self.conn.commit()
+
+    def _create_fts(self) -> Optional[str]:
+        """Create ``messages_fts`` with the Unicode tokenizer, else plain ``porter``; the one used."""
+        for tok in (TOKENIZER, _OLD_TOKENIZER):
+            try:
+                self.conn.executescript(_FTS_SCHEMA.format(tok=tok))
+                return tok
+            except sqlite3.OperationalError:
+                continue
+        return None
+
+    def _upgrade_fts(self) -> None:
+        """Rebuild the keyword tables of a store written before the Unicode tokenizer (once).
+
+        Both tables are derived from ``messages``, so nothing is lost; the
+        rebuilt ``messages_fts`` also gets message ids as rowids.
+        """
+        sql = self.conn.execute("SELECT sql FROM sqlite_master WHERE name = 'messages_fts'").fetchone()[0]
+        if self.fts_tokenizer != TOKENIZER or "categories" in sql:
+            return
+        self.conn.execute("DROP TABLE messages_fts")
+        self.conn.execute("DROP TABLE IF EXISTS near_fts")
+        self.conn.executescript(_FTS_SCHEMA.format(tok=TOKENIZER) + _NEAR_SCHEMA.format(tok=TOKENIZER))
+        rows = self.conn.execute("SELECT id, content, user_id, session_id FROM messages ORDER BY id").fetchall()
+        self.conn.executemany(
+            "INSERT INTO messages_fts (rowid, content, message_id, user_id, session_id) VALUES (?, ?, ?, ?, ?)",
+            ((r[0], T.index_text(r[1]), r[0], r[2], r[3]) for r in rows))
+        for chunk in _chunks([r[0] for r in rows]):
+            self._reindex_near(chunk)
+        self.conn.execute("INSERT OR REPLACE INTO nomem_meta (key, value) VALUES ('fts_rowid', 'message_id')")
+        self.conn.execute("INSERT OR REPLACE INTO nomem_meta (key, value) VALUES ('near_fts', '1')")
 
     def _backfill_near(self) -> None:
         """Index neighbour words for stores written before ``near_fts`` existed (once)."""
@@ -280,7 +324,7 @@ class SQLiteStore:
         if self.fts_enabled:
             self.conn.execute(
                 "INSERT INTO messages_fts (rowid, content, message_id, user_id, session_id) VALUES (?, ?, ?, ?, ?)",
-                (msg_id if self.fts_rowid_is_id else None, content, msg_id, user_id, session_id),
+                (msg_id if self.fts_rowid_is_id else None, T.index_text(content), msg_id, user_id, session_id),
             )
             prev = self.previous_id(user_id, session_id, msg_id)
             self._reindex_near([msg_id] if prev is None else [prev, msg_id])
@@ -567,7 +611,7 @@ class SQLiteStore:
         if got is None:
             return None
         u, sid, prev, nxt = got
-        return " ".join(t for t in (prev, nxt) if t), u, sid
+        return T.index_text(" ".join(t for t in (prev, nxt) if t)), u, sid
 
     def _reindex_near(self, ids) -> None:
         """Rebuild the ``near_fts`` rows of ``ids`` from the messages as they stand."""

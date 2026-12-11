@@ -51,6 +51,7 @@ except ImportError as e:  # pragma: no cover - exercised only without the extra
     raise ImportError(
         "the Postgres store needs psycopg: pip install 'nomem-ai[postgres]'") from e
 
+from . import textnorm as T
 from .models import Message
 from .store import NEAR_CHARS, query_terms
 
@@ -229,20 +230,23 @@ GROUP BY t.message_id ORDER BY s DESC, t.message_id LIMIT %(k)s
 """
 
 
-_WORD = re.compile(r"[^\W_]+")
+# Combining accents (U+0300-036F and the other diacritic blocks), which
+# FTS5's ``remove_diacritics 2`` drops from Latin letters. Indic vowel signs
+# and viramas are marks too, but stay: they are part of the word.
+_DIACRITICS = re.compile("[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]")
 
 
 def _words(text: str) -> str:
-    """Text as FTS5's ``unicode61`` tokenizer splits it: letters and digits only,
-    diacritics removed, one space between words.
+    """Text as SQLite's keyword table indexes it: ``textnorm.index_text``, then
+    split as FTS5's ``unicode61`` tokenizer splits it (letters, digits and
+    combining marks), diacritics removed, one space between words.
 
     Postgres's own parser keeps "support-group", "7/8/2023" and e-mail
     addresses as extra whole tokens; splitting first gives every message the
     same words (and so the same BM25 lengths) as in SQLite.
     """
-    text = unicodedata.normalize("NFKD", text)
-    text = "".join(c for c in text if not unicodedata.combining(c))
-    return " ".join(_WORD.findall(text.lower()))
+    text = _DIACRITICS.sub("", unicodedata.normalize("NFKD", T.index_text(text)))
+    return " ".join(T.TOKEN.findall(unicodedata.normalize("NFC", text)))
 
 
 def _idf(n_docs: int, df: int) -> float:

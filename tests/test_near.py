@@ -55,7 +55,7 @@ def test_a_direct_match_stays_above_the_turn_found_through_it():
 def test_neighbour_words_are_kept_current_as_turns_arrive():
     mem = NoMem()
     ids = chat(mem)
-    assert "Three times a week" in near_row(mem.store, ids[0])  # next turn, added later
+    assert "three times a week" in near_row(mem.store, ids[0])  # next turn, added later (indexed case-folded)
     assert "work out" in near_row(mem.store, ids[1]) and "sunset" in near_row(mem.store, ids[1])
     assert "sunset" not in (near_row(mem.store, ids[0]) or "")
 
@@ -94,7 +94,7 @@ def test_an_older_store_is_backfilled_once_on_open(tmp_path):
     mem.store.conn.commit()
     mem.close()
     store = SQLiteStore(path)
-    assert "Three times a week" in near_row(store, ids[0])
+    assert "three times a week" in near_row(store, ids[0])
     flag = store.conn.execute("SELECT value FROM nomem_meta WHERE key = 'near_fts'").fetchone()
     assert flag is not None
 
