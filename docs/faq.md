@@ -28,7 +28,10 @@ See [Facts and contradictions](facts-and-conflicts.md).
 **Is the token budget exact?**
 It is exact for whatever counter you use. With `tiktoken` installed
 (`nomem-ai[openai]`), counts are exact for OpenAI tokenizers and close for
-others. Without it, `ApproxCounter` is about 15% off, so leave headroom.
+others. Without it (or offline, when tiktoken can't download its encoding),
+NoMem uses `ScriptCounter`, an estimate that knows CJK, Indic and other
+scripts and leans about 10-20% high, so the budget is "under that counter".
+Pass an exact counter when a limit must hold for one model.
 
 **Does it work for languages other than English?**
 Storage, keyword search, duplicate detection, the budget and the log work in

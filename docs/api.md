@@ -96,11 +96,12 @@ dict has `older_id`, `newer_id`, `older`, `newer`, `older_at`, `newer_at`,
 
 | Class | Needs | |
 | --- | --- | --- |
-| `ApproxCounter(chars_per_token=4.0)` | nothing | Deterministic heuristic, about 15% off |
+| `ScriptCounter(margin=1.1)` | nothing | Estimate per writing system (English words, digits, CJK and Indic characters, other alphabets, code symbols), raised 10%; leans high |
+| `ApproxCounter(chars_per_token=4.0)` | nothing | 4 characters per token; about 15% off for English, far too low for CJK and Indic text |
 | `OpenAICounter(model="gpt-4o")` | `tiktoken` | Exact and local |
 | `AnthropicCounter(model=..., client=None)` | `anthropic` and an API key | Exact, one API call per count |
 | `TokenCounter` | | Base class: implement `count(text) -> int`; `per_message_overhead` defaults to 4 |
-| `default_counter()` | | `OpenAICounter` if `tiktoken` is installed, else `ApproxCounter` |
+| `default_counter()` | | `OpenAICounter` if `tiktoken` is installed and its encoding loads, else `ScriptCounter` (with a warning) |
 
 ## Embedders
 

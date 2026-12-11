@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Script-aware fallback counter:** new `ScriptCounter` estimates tokens
+  per writing system (English words, digit groups, one per CJK or Indic
+  character, other alphabets, code symbols, emoji) and adds a 10% margin.
+  It replaces `ApproxCounter` as the fallback when tiktoken is missing:
+  4 characters per token counted 947 Japanese characters as 288 tokens, so
+  a "1,000-token" context could be 2-3x over. `ApproxCounter` is unchanged
+  (the benchmarks still use it). On English it counts about 17% more than
+  `ApproxCounter`.
 - **Many processes on one SQLite file:** file stores now open in WAL mode
   with `busy_timeout = 5000`, `add()` takes the write lock up front
   (`BEGIN IMMEDIATE`) and retries if the file stays locked. 16 processes x

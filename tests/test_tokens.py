@@ -55,3 +55,39 @@ def test_default_counter_survives_offline_tiktoken(monkeypatch):
         mem = NoMem(100)
     mem.add_user("hi")
     assert mem.build_context().messages
+
+
+def test_script_counter_counts_cjk_and_indic_per_character():
+    from nomem.tokens import ScriptCounter
+
+    c = ScriptCounter(margin=1.0)
+    ja = "東京は日本の首都です" * 95  # 950 characters
+    # Real tokenizers use about one token per Japanese character; 4 chars/token
+    # counted this as ~240 and let a "1,000-token" context run 2-3x over.
+    assert c.count(ja) >= 950
+    assert ApproxCounter().count(ja) < 300
+    hi = "मैं कल दिल्ली गया था"
+    assert c.count(hi) >= len(hi.replace(" ", ""))
+
+
+def test_script_counter_digits_code_and_margin():
+    from nomem.tokens import ScriptCounter
+
+    exact = ScriptCounter(margin=1.0)
+    assert exact.count("123456789") == 3
+    assert exact.count("Hello world") == 2
+    assert exact.count("") == 0
+    assert exact.count("{}();") == 3
+    assert ScriptCounter().count("word " * 100) == 110  # 10% margin by default
+    en = "I went to the gym last Tuesday and then met my sister for lunch."
+    assert ApproxCounter().count(en) <= ScriptCounter().count(en) <= 2 * ApproxCounter().count(en)
+
+
+def test_default_fallback_is_script_aware(monkeypatch):
+    import pytest
+
+    from nomem.tokens import ScriptCounter, default_counter
+
+    _broken_tiktoken(monkeypatch, ImportError("no tiktoken"))
+    with pytest.warns(UserWarning, match="ScriptCounter"):
+        assert isinstance(default_counter(), ScriptCounter)

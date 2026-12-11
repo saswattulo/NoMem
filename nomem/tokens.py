@@ -6,11 +6,16 @@ core ships a fast local default.
 
 - :class:`OpenAICounter` — exact and local (via ``tiktoken``).
 - :class:`AnthropicCounter` — exact via Anthropic's ``count_tokens`` API.
-- :class:`ApproxCounter` — zero-dependency heuristic, deterministic, ~15% off.
+- :class:`ScriptCounter` — zero-dependency estimate that knows scripts (CJK,
+  Indic, Cyrillic, digits, code) and leans high; the fallback default.
+- :class:`ApproxCounter` — 4 characters per token, deterministic, ~15% off
+  for English and far lower than real counts for other scripts.
 """
 
 from __future__ import annotations
 
+import math
+import re
 import warnings
 from abc import ABC, abstractmethod
 
@@ -46,6 +51,66 @@ class ApproxCounter(TokenCounter):
         if not text:
             return 0
         return max(1, round(len(text) / self.chars_per_token))
+
+
+# One alternative per kind of run; the group that matched says how to count it.
+_RUN = re.compile(
+    r"(?P<latin>[A-Za-z]+)"
+    r"|(?P<digits>[0-9]+)"
+    r"|(?P<space>\s+)"
+    r"|(?P<punct>[!-/:-@\[-`{-~]+)"
+    # Han, kana, Hangul, CJK punctuation and full-width forms
+    r"|(?P<cjk>[\u2e80-\u9fff\ua960-\ua97f\uac00-\ud7ff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef"
+    r"\U00020000-\U0003ffff])"
+    # Indic scripts, Sinhala, Thai, Lao, Tibetan, Myanmar, Khmer: no spaces
+    # inside words in some, and few merges in common tokenizers.
+    r"|(?P<brahmic>[\u0900-\u0fff\u1000-\u109f\u1780-\u17ff])"
+    r"|(?P<word>[^\W\d_]+)"  # other alphabets: Cyrillic, Greek, accented Latin, Arabic, ...
+    r"|(?P<other>.)",  # emoji and other symbols
+    re.S,
+)
+
+
+def _run_tokens(kind: str, n: int) -> float:
+    if kind == "latin":
+        return math.ceil(n / 6)  # most English words up to 6 letters are one token
+    if kind == "digits":
+        return math.ceil(n / 3)  # tokenizers split numbers into groups of up to 3 digits
+    if kind == "space":
+        return 0.0 if n < 4 else n / 4  # merged into the next word, unless indentation
+    if kind == "punct":
+        return math.ceil(n / 2)
+    if kind in ("cjk", "brahmic"):
+        return float(n)
+    if kind == "word":
+        return math.ceil(n / 2)
+    return 2.0  # an emoji is several bytes, often 2-3 tokens
+
+
+class ScriptCounter(TokenCounter):
+    """Zero-dependency token estimate that knows writing systems.
+
+    :class:`ApproxCounter` assumes 4 characters per token, which holds for
+    English but counts 947 Japanese characters as about 240 tokens when real
+    tokenizers use roughly one per character. This counter estimates each
+    run separately: English words at up to 6 letters per token, digits in groups
+    of 3, CJK and Indic characters one each, other alphabets 2 letters per
+    token, punctuation and code symbols 2 per token, emoji 2 each. The sum is
+    then raised by ``margin`` (10% by default) so a budget it enforces is
+    rarely exceeded under a real tokenizer. Use an exact counter when the
+    budget must hold for one particular model.
+    """
+
+    def __init__(self, margin: float = 1.1):
+        if margin <= 0:
+            raise ValueError(f"margin must be > 0, got {margin}")
+        self.margin = margin
+
+    def count(self, text: str) -> int:
+        if not text:
+            return 0
+        total = sum(_run_tokens(m.lastgroup, m.end() - m.start()) for m in _RUN.finditer(text))
+        return max(1, math.ceil(round(total * self.margin, 6)))  # round: 100 * 1.1 is 110.00000000000001
 
 
 class OpenAICounter(TokenCounter):
@@ -93,7 +158,7 @@ def default_counter() -> TokenCounter:
     """Best available zero-config counter.
 
     Uses ``tiktoken`` when installed and its encoding loads (exact, local);
-    otherwise falls back to the heuristic :class:`ApproxCounter` and warns.
+    otherwise falls back to the estimate :class:`ScriptCounter` and warns.
     ``tiktoken`` downloads its encoding file on first use, so offline it fails
     even when installed; set ``TIKTOKEN_CACHE_DIR`` to a folder holding the
     file to use it without a network.
@@ -105,9 +170,9 @@ def default_counter() -> TokenCounter:
     except Exception as e:  # offline, proxy, corrupt cache: never fail start-up
         why = f"tiktoken could not load its encoding ({type(e).__name__})"
     warnings.warn(
-        f"{why}; using ApproxCounter (~15% error). Install nomem[openai] "
+        f"{why}; using ScriptCounter (an estimate that leans high). Install nomem[openai] "
         "(offline: set TIKTOKEN_CACHE_DIR to a folder with the encoding file) "
         "or pass an exact TokenCounter for a strict budget.",
         stacklevel=2,
     )
-    return ApproxCounter()
+    return ScriptCounter()
