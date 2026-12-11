@@ -18,8 +18,16 @@ of the answers, never as part of NoMem.
 git clone https://github.com/saswattulo/NoMem && cd NoMem
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-pytest                      # about 5 seconds, no network, no models
+pytest                      # about 20 seconds, no network, no models
 ```
+
+The suite includes Hypothesis property tests (the context always fits the
+budget, results are deterministic, Unicode forms of a query match, erasure
+leaves nothing) and fuzz tests for odd and long text. Slow load tests are
+marked `stress` and run nightly in their own workflow; run them locally with
+`pytest -m stress`, and `HYPOTHESIS_PROFILE=stress pytest tests/test_properties.py`
+for many more random examples. A test that exposes a known, open bug is
+marked `xfail` with a link to where it is tracked; remove the mark with the fix.
 
 The core has no dependencies. Extras only matter for the code that uses
 them: `pip install -e ".[dev,embed,mcp]"` for vectors and the MCP server, or
