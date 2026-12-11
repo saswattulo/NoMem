@@ -60,7 +60,9 @@ rebuilt so it keeps no terms from deleted rows, the file is rewritten with
 be read back from the database file (`tests/test_erase.py` checks the raw
 bytes). The scrub rewrites the whole file: 0.35 s for a 44 MB store with 50
 users. `forget(ids)` zeroes the deleted text too; pass `scrub=True` to also
-clear its keyword-index terms. Copies outside the file (backups, a deleted
+clear its keyword-index terms. The servers scrub by default: `DELETE
+/v1/messages/{id}`, `MemoryService.forget()` and the MCP tool `forget_memory`
+(with `--allow-forget`) leave none of the deleted text in the file. Copies outside the file (backups, a deleted
 rollback journal still on disk, your own logs) are up to you. Because NoMem
 calls no LLM, stored text is never sent to a model provider in the first
 place.
