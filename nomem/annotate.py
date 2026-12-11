@@ -20,6 +20,8 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
+from . import textnorm as T
+
 # ---------------------------------------------------------------------------
 # Tokenising
 
@@ -41,12 +43,13 @@ going go went gonna sure great good nice cool awesome thing things lot lots much
 many something anything everything one ones did do does done make made know think
 """.split())
 
-_WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9'\-]*")
 _SENT_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
 
 def words(text: str) -> list[str]:
-    return _WORD.findall(text)
+    """Words of any script (:func:`nomem.textnorm.words`), after NFKC and with
+    zero-width characters removed."""
+    return T.words(T.clean(text))
 
 
 def content_terms(text: str) -> list[str]:
@@ -89,7 +92,13 @@ really well ok okay sure great good nice cool awesome congrats congratulations
 monday tuesday wednesday thursday friday saturday sunday
 january february march april may june july august september october november december
 """.split())
-_CAP_SPAN = re.compile(r"\b([A-Z][a-zA-Z'\-]+(?:\s+(?:of|the|de|van|von|&)?\s*[A-Z][a-zA-Z'\-]+)*)")
+# Capitals and letters of the cased European scripts (Latin, Greek,
+# Cyrillic), so "José" and "Málaga" are whole names. On ASCII text these are
+# exactly ``[A-Z]`` and ``[a-zA-Z]``.
+_UPPER = T._ranges(str.isupper, 0x530)
+_LETTER = T._ranges(str.isalpha, 0x530) + T.MARKS
+_NAME = f"[{_UPPER}][{_LETTER}'\\-]+"
+_CAP_SPAN = re.compile(rf"\b({_NAME}(?:\s+(?:of|the|de|van|von|&)?\s*{_NAME})*)")
 _ACRONYM = re.compile(r"\b[A-Z]{2,}[A-Z0-9+]*\b")
 _NUMBER = re.compile(r"(?:[$£€]\s?)?\b\d[\d,.]*\s?(?:%|k|m|bn|dollars|euros|pounds|years?|kg|km|miles)?\b")
 _SPEAKER_PREFIX = re.compile(r"^\s*([A-Z][\w'\-]*(?: [A-Z][\w'\-]*)?):\s+")
@@ -98,7 +107,7 @@ _SPEAKER_PREFIX = re.compile(r"^\s*([A-Z][\w'\-]*(?: [A-Z][\w'\-]*)?):\s+")
 def entities(text: str) -> list[str]:
     """Named-thing candidates, lower-cased and de-duplicated, in order."""
     out: list[str] = []
-    body = _SPEAKER_PREFIX.sub("", text)
+    body = T.deconfuse(_SPEAKER_PREFIX.sub("", T.clean(text)))
     for span in _CAP_SPAN.findall(body):
         span = span.strip(" '")
         first = span.split()[0].lower()
@@ -120,10 +129,14 @@ def numbers(text: str) -> list[str]:
 # ---------------------------------------------------------------------------
 # Keyphrases (RAKE-style: runs of content words between stopwords/punctuation)
 
+# A word (letters, digits, marks, ' and -) or one other non-space character.
+_PHRASE_TOKEN = re.compile(rf"(?:[^\W_]|[{T.MARKS}'\-])+|\S")
+
+
 def keyphrases(text: str, max_words: int = 3, limit: int = 8) -> list[str]:
     phrases: list[str] = []
     run: list[str] = []
-    for tok in re.findall(r"[A-Za-z0-9'\-]+|[^\sA-Za-z0-9]", _SPEAKER_PREFIX.sub("", text)):
+    for tok in _PHRASE_TOKEN.findall(_SPEAKER_PREFIX.sub("", T.clean(text))):
         low = tok.lower()
         if not tok[0].isalnum() or low in STOPWORDS or len(low) < 2:
             if run:
@@ -224,7 +237,7 @@ answer tip warning also actually ok okay so well
 
 def extract_slots(text: str, subject: str = "user") -> list[Slot]:
     """First-person facts. Conservative by design: precision over recall."""
-    body = _SPEAKER_PREFIX.sub("", text)
+    body = _SPEAKER_PREFIX.sub("", T.clean(text))
     out: list[Slot] = []
     for sent in sentences(body):
         low = sent.lower()
