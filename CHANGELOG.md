@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Thread safety:** one `NoMem` (or several on one store) can be shared
+  across threads. Every public method takes the store's reentrant lock, and
+  `add()` writes the message and all its indexes in one transaction that is
+  rolled back if anything fails, so no message is left without annotations
+  or missing from keyword search. Stores carry `thread_safe = True`. Before:
+  8 threads x 200 `add` + `build_context` raised ~300 errors and left
+  messages unsearchable.
 - **Negation, hedges and other people's facts (ConText-style, no LLM):**
   new `nomem.scope` reads each clause for negation (with scope ending at
   "but", "however" or a clause boundary, and pseudo-negations such as "not

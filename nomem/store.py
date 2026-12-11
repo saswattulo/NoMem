@@ -14,9 +14,12 @@ this user" (cross-session recall). Writes always name one session.
 
 from __future__ import annotations
 
+import functools
+import inspect
 import json
 import re
 import sqlite3
+import threading
 import time
 from typing import Optional
 
@@ -229,9 +232,43 @@ def _chunks(ids: list[int], n: int = 500):
         yield ids[i:i + n]
 
 
+def _serialized(fn):
+    """Run ``fn`` under the store's lock (generators hold it until exhausted or closed)."""
+    if inspect.isgeneratorfunction(fn):
+        @functools.wraps(fn)
+        def gen(self, *args, **kwargs):
+            with self._lock:
+                yield from fn(self, *args, **kwargs)
+        return gen
+
+    @functools.wraps(fn)
+    def call(self, *args, **kwargs):
+        with self._lock:
+            return fn(self, *args, **kwargs)
+    return call
+
+
+def thread_safe(cls):
+    """Class decorator: every public method of a store runs under ``self._lock``.
+
+    One ``sqlite3`` connection used by two threads at once raises "bad
+    parameter or other API misuse" or interleaves two writes into one
+    transaction, so calls are serialised. The lock is reentrant: NoMem takes
+    the same lock around a whole ``add()`` (see ``NoMem._lock``), which makes
+    the message and all its indexes one transaction no other thread can split.
+    """
+    for name, fn in list(vars(cls).items()):
+        if not name.startswith("_") and inspect.isfunction(fn):
+            setattr(cls, name, _serialized(fn))
+    cls.thread_safe = True
+    return cls
+
+
+@thread_safe
 class SQLiteStore:
     def __init__(self, path: str = ":memory:"):
         self.path = path
+        self._lock = threading.RLock()
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         # Overwrite deleted content with zeros instead of leaving it in free
@@ -787,6 +824,10 @@ class SQLiteStore:
 
     def commit(self) -> None:
         self.conn.commit()
+
+    def rollback(self) -> None:
+        """Undo everything written since the last commit (a failed ``add()``)."""
+        self.conn.rollback()
 
     def count_messages(self, user_id: str, session_id: Optional[str]) -> int:
         sc, sp = _sess("session_id", session_id)

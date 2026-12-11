@@ -285,6 +285,8 @@ class PostgresStore:
     """
 
     fts_enabled = True
+    #: Every statement runs under ``self._lock``; NoMem holds it around a whole ``add()``.
+    thread_safe = True
 
     def __init__(self, dsn: str, schema: str = "nomem", vector: Optional[bool] = None):
         if not _IDENT.match(schema):
@@ -737,6 +739,11 @@ class PostgresStore:
     def commit(self) -> None:
         with self._lock:
             self.conn.commit()
+
+    def rollback(self) -> None:
+        """Undo everything written since the last commit (a failed ``add()``)."""
+        with self._lock:
+            self.conn.rollback()
 
     def count_messages(self, user_id: str, session_id: Optional[str]) -> int:
         sc, sp = _sess("session_id", session_id)
