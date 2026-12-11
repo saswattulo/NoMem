@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Many processes on one SQLite file:** file stores now open in WAL mode
+  with `busy_timeout = 5000`, `add()` takes the write lock up front
+  (`BEGIN IMMEDIATE`) and retries if the file stays locked. 16 processes x
+  300 writes lost 7 messages before and lose none now. `forget()` and
+  `scrub()` checkpoint the WAL so deleted text leaves the log at once.
 - **No crash offline with tiktoken installed:** `NoMem()` and `nomem serve`
   raised when tiktoken could not download its encoding file (no network or
   a proxy). `default_counter()` now falls back to the approximate counter

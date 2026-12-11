@@ -34,7 +34,7 @@ from .conflicts import (ConflictConfig, detect as detect_conflicts, slot_conflic
                         snippet, speaker_key)
 from .models import ContextResult, LogEntry, Message, with_captions
 from .retrieval import Hit, RetrievalConfig, Retriever, slot_matches
-from .store import SQLiteStore, open_store
+from .store import SQLiteStore, open_store, retry_busy
 from .textnorm import flags as text_flags
 from .tokens import TokenCounter, default_counter
 from .updates import mention_labels
@@ -236,12 +236,20 @@ class NoMem:
             metadata = {**(metadata or {}), "text_flags": flags}
         tokens = self.counter.count_message(role, content)
         with self._lock:
-            try:
-                msg = self._write(role, content, tokens, metadata, timestamp)
-                self.store.commit()
-            except BaseException:
-                self._rollback()
-                raise
+            return retry_busy(lambda: self._transaction(role, content, tokens, metadata, timestamp))
+
+    def _transaction(self, role: str, content: str, tokens: int, metadata: Optional[dict],
+                     timestamp: Optional[float]) -> Message:
+        """One attempt at :meth:`add`: all of it is written, or none of it."""
+        begin = getattr(self.store, "begin", None)
+        try:
+            if begin is not None:
+                begin()
+            msg = self._write(role, content, tokens, metadata, timestamp)
+            self.store.commit()
+        except BaseException:
+            self._rollback()
+            raise
         return msg
 
     def _rollback(self) -> None:
