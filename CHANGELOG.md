@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **No crash offline with tiktoken installed:** `NoMem()` and `nomem serve`
+  raised when tiktoken could not download its encoding file (no network or
+  a proxy). `default_counter()` now falls back to the approximate counter
+  with a warning on any error; `TIKTOKEN_CACHE_DIR` points tiktoken at a
+  local copy.
 - **Long messages no longer stall:** a 72 KB unpunctuated message took
   ~49 s to add and ~22 s for each later `build_context` that retrieved it,
   because date rules rescanned the whole text for every weekday or

@@ -25,3 +25,33 @@ def test_custom_counter_subclass():
     c = CharCounter()
     assert c.count("abcd") == 4
     assert c.count_message("user", "hi") == len("user: hi")
+
+
+def _broken_tiktoken(monkeypatch, exc):
+    import sys
+    import types
+
+    def fail(*a, **k):
+        raise exc
+
+    fake = types.SimpleNamespace(encoding_for_model=fail, get_encoding=fail)
+    monkeypatch.setitem(sys.modules, "tiktoken", types.ModuleType("tiktoken"))
+    for k, v in vars(fake).items():
+        setattr(sys.modules["tiktoken"], k, v)
+
+
+def test_default_counter_survives_offline_tiktoken(monkeypatch):
+    # tiktoken installed, but its encoding file can't be downloaded.
+    import pytest
+
+    from nomem import NoMem
+    from nomem.tokens import default_counter
+
+    _broken_tiktoken(monkeypatch, ConnectionError("Tunnel connection failed: 403"))
+    with pytest.warns(UserWarning, match="could not load its encoding"):
+        c = default_counter()
+    assert c.count("hello world") > 0
+    with pytest.warns(UserWarning):
+        mem = NoMem(100)
+    mem.add_user("hi")
+    assert mem.build_context().messages

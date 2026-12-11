@@ -92,15 +92,22 @@ class AnthropicCounter(TokenCounter):
 def default_counter() -> TokenCounter:
     """Best available zero-config counter.
 
-    Uses ``tiktoken`` when installed (exact, local); otherwise falls back to
-    the heuristic :class:`ApproxCounter` and warns once.
+    Uses ``tiktoken`` when installed and its encoding loads (exact, local);
+    otherwise falls back to the heuristic :class:`ApproxCounter` and warns.
+    ``tiktoken`` downloads its encoding file on first use, so offline it fails
+    even when installed; set ``TIKTOKEN_CACHE_DIR`` to a folder holding the
+    file to use it without a network.
     """
     try:
         return OpenAICounter()
     except ImportError:
-        warnings.warn(
-            "tiktoken not installed; using ApproxCounter (~15% error). "
-            "Install nomem[openai] or pass an exact TokenCounter for a strict budget.",
-            stacklevel=2,
-        )
-        return ApproxCounter()
+        why = "tiktoken not installed"
+    except Exception as e:  # offline, proxy, corrupt cache: never fail start-up
+        why = f"tiktoken could not load its encoding ({type(e).__name__})"
+    warnings.warn(
+        f"{why}; using ApproxCounter (~15% error). Install nomem[openai] "
+        "(offline: set TIKTOKEN_CACHE_DIR to a folder with the encoding file) "
+        "or pass an exact TokenCounter for a strict budget.",
+        stacklevel=2,
+    )
+    return ApproxCounter()
