@@ -40,7 +40,7 @@ rerank = ["onnxruntime>=1.17", "tokenizers>=0.15", "huggingface_hub>=0.20", "num
 postgres = ["psycopg[binary]>=3.1"]
 all = ["tiktoken>=0.5", "model2vec>=0.4", "numpy>=1.24", "mcp>=1.2"]
 docs = ["mkdocs-material>=9.5"]
-dev = ["pytest>=7", "build>=1", "twine>=5", "radon>=6", "xenon>=0.9"]
+dev = ["pytest>=7", "hypothesis>=6.100", "build>=1", "twine>=5", "radon>=6", "xenon>=0.9"]
 
 [project.scripts]
 nomem = "nomem.cli:main"
@@ -60,3 +60,7 @@ include = ["nomem", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Stress tests (many threads and processes, very large inputs) run in the
+# nightly stress workflow: `pytest -m stress`.
+addopts = "-m 'not stress'"
+markers = ["stress: slow load and concurrency tests, run nightly (pytest -m stress)"]
