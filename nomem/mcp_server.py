@@ -7,8 +7,12 @@ nothing behind them calls a language model.
 
 from __future__ import annotations
 
+import hmac
+import inspect
+import json
 from typing import Optional
 
+from . import validate as V
 from .service import MemoryService
 
 ERASE_CONFIRM = "erase everything"
@@ -36,12 +40,18 @@ def _server_class():
 
 
 def build_server(service: MemoryService, user_id: str = "default", session_id: str = "default",
-                 allow_erase: bool = False):
+                 allow_erase: bool = False, allow_forget: bool = False):
     """Create an MCP server exposing NoMem tools for one user and session.
 
     With ``allow_erase`` it also offers ``erase_all_memories``, which deletes
     everything stored for the user. It is off by default because a model
-    calling it by mistake would lose the user's whole memory.
+    calling it by mistake would lose the user's whole memory. With
+    ``allow_forget`` it offers ``forget_memory``, which deletes one memory by
+    id (scrubbed from the file); off by default for the same reason.
+
+    Memories come back fenced as quoted data with instruction-like lines
+    flagged (the service's ``guard_memories``), and the model may store only
+    ``user``, ``assistant`` and ``tool`` messages, never ``system`` ones.
     """
     from . import __version__
 
@@ -61,12 +71,13 @@ def build_server(service: MemoryService, user_id: str = "default", session_id: s
 
         Args:
             content: The text to keep, exactly as said.
-            role: Who said it: "user" (default) or "assistant".
+            role: Who said it: "user" (default), "assistant" or "tool".
             caption: Optional description of an image or file shared with it.
         """
-        out = service.add(content, role, user_id=user_id, session_id=session_id,
-                          caption=caption or None)
-        return {"id": out["id"], "stored": True, "conflicts": out["conflicts"]}
+        out = service.add(V.text(content, "content", V.MAX_CONTENT_CHARS, default=""), V.role(role),
+                          user_id=user_id, session_id=session_id, caption=caption or None,
+                          provenance={"via": "mcp", "tool": "remember"})
+        return {"id": out["id"], "stored": True, "conflicts": out["conflicts"], "flags": out["flags"]}
 
     @mcp.tool()
     def recall(query: str, max_tokens: int = 1500) -> str:
@@ -76,13 +87,15 @@ def build_server(service: MemoryService, user_id: str = "default", session_id: s
             query: The question or topic to recall memories for.
             max_tokens: Largest size of the returned text, in tokens.
         """
-        return service.context(query, user_id=user_id, session_id=session_id,
-                               max_tokens=max_tokens)["text"]
+        return service.context(V.text(query, "query", V.MAX_QUERY_CHARS), user_id=user_id,
+                               session_id=session_id,
+                               max_tokens=V.integer(max_tokens, "max_tokens", 1, V.MAX_CONTEXT_TOKENS))["text"]
 
     @mcp.tool()
     def search_memory(query: str, k: int = 5) -> list[dict]:
-        """The k best matching memories, with scores and why each matched."""
-        return service.search(query, user_id=user_id, session_id=session_id, k=k)
+        """The k best matching memories, with ids, scores and why each matched."""
+        return service.search(V.text(query, "query", V.MAX_QUERY_CHARS, required=True),
+                              user_id=user_id, session_id=session_id, k=V.integer(k, "k", 1, V.MAX_K))
 
     @mcp.tool()
     def list_facts(history: bool = False) -> dict:
@@ -102,6 +115,22 @@ def build_server(service: MemoryService, user_id: str = "default", session_id: s
     def list_conflicts() -> list[dict]:
         """Pairs of memories where a newer one changes an older one, with dates."""
         return service.conflicts(user_id=user_id)
+
+    if allow_forget:
+        @mcp.tool()
+        def forget_memory(message_id: int) -> dict:
+            """Permanently delete one stored memory by its id (from search_memory).
+
+            Only call this when the user asks for that memory to be deleted.
+
+            Args:
+                message_id: The memory's id.
+            """
+            out = service.forget([V.integer(message_id, "message_id", 1, 2**63 - 1)],
+                                 user_id=user_id, session_id=session_id)
+            if not out["deleted"]:
+                raise ValueError(f"no memory with id {message_id}")
+            return out
 
     if allow_erase:
         @mcp.tool()
@@ -123,8 +152,12 @@ def build_server(service: MemoryService, user_id: str = "default", session_id: s
 
 def run(service: MemoryService, user_id: str = "default", session_id: str = "default",
         transport: str = "stdio", host: Optional[str] = None, port: Optional[int] = None,
-        allow_erase: bool = False) -> None:
-    server = build_server(service, user_id, session_id, allow_erase)
+        allow_erase: bool = False, api_key: Optional[str] = None, allow_forget: bool = False) -> None:
+    """Run the server. Over ``sse`` or ``streamable-http``, ``api_key``
+    requires ``Authorization: Bearer <key>`` on every request, as ``nomem serve`` does."""
+    server = build_server(service, user_id, session_id, allow_erase, allow_forget)
+    if transport != "stdio" and api_key:
+        return _run_http(server, transport, host, port, api_key)
     kwargs = {}
     if transport != "stdio":
         if host:
@@ -138,3 +171,41 @@ def run(service: MemoryService, user_id: str = "default", session_id: str = "def
             server.settings.host = host or server.settings.host
             server.settings.port = port or server.settings.port
         server.run(transport=transport)
+
+
+def http_app(server, transport: str, api_key: str, host: Optional[str] = None):
+    """The server's ASGI app for ``transport``, wrapped in a bearer-key check."""
+    make = server.sse_app if transport == "sse" else server.streamable_http_app
+    kwargs = {"host": host} if host and "host" in inspect.signature(make).parameters else {}
+    return BearerAuth(make(**kwargs), api_key)
+
+
+def _run_http(server, transport: str, host: Optional[str], port: Optional[int], api_key: str) -> None:
+    import uvicorn
+
+    settings = getattr(server, "settings", None)
+    host = host or getattr(settings, "host", None) or "127.0.0.1"
+    port = port or getattr(settings, "port", None) or 8000
+    uvicorn.run(http_app(server, transport, api_key, host), host=host, port=port, log_level="warning")
+
+
+class BearerAuth:
+    """ASGI middleware: 401 unless ``Authorization: Bearer <key>`` matches."""
+
+    def __init__(self, app, api_key: str):
+        self.app, self.expected = app, f"Bearer {api_key}".encode()
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "websocket":  # not used by MCP; refuse rather than pass through
+            return await send({"type": "websocket.close", "code": 1008})
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        got = dict(scope.get("headers") or []).get(b"authorization", b"")
+        if hmac.compare_digest(got, self.expected):
+            return await self.app(scope, receive, send)
+        body = json.dumps({"error": "missing or wrong bearer token", "code": "unauthorized"}).encode()
+        await send({"type": "http.response.start", "status": 401,
+                    "headers": [(b"content-type", b"application/json"),
+                                (b"content-length", str(len(body)).encode()),
+                                (b"www-authenticate", b"Bearer")]})
+        await send({"type": "http.response.body", "body": body})
