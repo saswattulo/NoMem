@@ -65,13 +65,7 @@ BAD_ADDS = {
     "nan-timestamp": dict(content="hello", timestamp=float("nan")),
     "surrogate": dict(content="hi \ud800"),
     "unserialisable-metadata": dict(content="hello", metadata={"tags": {1, 2}}),
-    "millisecond-timestamp": pytest.param(
-        dict(content="hello", timestamp=1_765_400_000_000),
-        marks=pytest.mark.xfail(strict=True, reason=(
-            "New bug: a timestamp in milliseconds (e.g. JavaScript Date.now()) makes "
-            "temporal.find() raise 'year out of range', after the row and FTS entry are "
-            "written; the next add() commits that half-indexed message. The rollback part "
-            f"is audit #1 (one transaction per add), {AUDIT}"))),
+    "millisecond-timestamp": dict(content="hello", timestamp=1_765_400_000_000),
 }
 
 
@@ -94,12 +88,7 @@ def test_an_add_that_raises_stores_nothing(kw):
 
 # -- long inputs finish in bounded time ------------------------------------------
 
-QUADRATIC = pytest.mark.xfail(strict=True, reason=(
-    "audit #2: temporal rescans the text before or around each date word (quadratic), on "
-    f"add() and again on every build_context that retrieves the message; {AUDIT}"))
-
-
-def _shapes(n: int, large: bool = False) -> dict:
+def _shapes(n: int) -> dict:
     """Text shapes that have broken memory layers before, each about ``n`` chars."""
     def rep(unit):
         return (unit * (n // len(unit) + 1))[:n]
@@ -115,20 +104,12 @@ def _shapes(n: int, large: bool = False) -> dict:
         "emoji": rep("🙂👍🏽"),
         "newlines": "\n" * n,
         "dates": rep("2024-03-05 03/04/2025 yesterday next Tuesday in 3 weeks "),
-        # The weekday tense check reads the whole unpunctuated "sentence" for
-        # each weekday; the "feels like yesterday" idiom check reads the whole
-        # text before each "yesterday".
-        "weekdays-no-punctuation": pytest.param(rep("on Monday we met and on Friday I left "),
-                                                marks=QUADRATIC),
+        # Used to be quadratic (audit #2): the weekday tense check read the whole
+        # unpunctuated "sentence" for each weekday, and the "feels like yesterday"
+        # check read the whole text before each "yesterday".
+        "weekdays-no-punctuation": rep("on Monday we met and on Friday I left "),
         "yesterday-no-punctuation": rep("I saw it yesterday and "),
     }
-    if large:
-        shapes["yesterday-no-punctuation"] = pytest.param(shapes["yesterday-no-punctuation"],
-                                                          marks=QUADRATIC)
-        # 46 s on a fast machine, over 60 s on a CI runner: the same rescan
-        # before each "yesterday", so not strict.
-        shapes["dates"] = pytest.param(shapes["dates"], marks=pytest.mark.xfail(
-            strict=False, reason=QUADRATIC.kwargs["reason"]))
     return shapes
 
 
@@ -156,7 +137,7 @@ def _bounded(text: str, seconds: float) -> None:
 
 
 _SMALL = _shapes(32_000)
-_LARGE = _shapes(500_000, large=True)
+_LARGE = _shapes(500_000)
 
 
 @pytest.mark.parametrize("text", list(_SMALL.values()), ids=list(_SMALL))
