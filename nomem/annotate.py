@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from . import textnorm as T
+from .scope import Scope, scopes
 
 # ---------------------------------------------------------------------------
 # Tokenising
@@ -185,9 +186,14 @@ class Slot:
     value: str
     multi: bool = False      # several values may hold at once (likes, allergies)
     negated: bool = False    # "I no longer like X" closes a "likes: X" slot
+    uncertain: bool = False  # hedged ("I think", "maybe"): never closes a slot on its own
 
 
 _VALUE = r"([^.,;!?\n]{2,60}?)(?=\s+(?:and|but|because|since|so|which|who|now|anymore|these days|nowadays|at|for|with|last|this|next|yesterday|today|tomorrow|recently|ago|on|in \d{4})\b|[.,;!?\n]|$)"
+# Medicine names by their usual endings, plus a few plain-word ones.
+_DRUG = (r"((?:[a-z]{3,}(?:in|ine|ol|ide|pril|sartan|statin|mab|azole|cillin|pam|lam|profen|mycin|cycline|dipine|xetine))"
+         r"|blood thinners|antidepressants|antibiotics|steroids|the pill)\b(?!\s+(?:class|classes|lessons?|courses?)\b)")
+_JOINED = r"\bi(?:'ve| have)?\s+(?:just\s+|recently\s+)?(?:joined|started at|started working at)\s+" + _VALUE
 _SINGLE_PATTERNS = [
     (r"\bmy name is\s+" + _VALUE, "name"),
     (r"\b(?:i'm|i am)\s+(\d{1,3})\s+years?\s+old\b", "age"),
@@ -199,13 +205,30 @@ _SINGLE_PATTERNS = [
     (r"\bmy job is\s+(?:an?\s+)?" + _VALUE, "job"),
     (r"\bi\s+(?:now\s+)?work(?:\s+as\s+(?:an?\s+)?[a-z]+)?\s+(?:at|for)\s+" + _VALUE, "employer"),
     (r"\bi(?:'m| am)\s+(?:a\s+)?(vegetarian|vegan|pescatarian|keto)\b", "diet"),
+    (_JOINED, "employer"),
+    (r"\bi(?:'m| am)\s+(?:now\s+)?(single|engaged|married|divorced|separated|widowed)"
+     r"(?=\s*(?:now\b|again\b|$|[.,;!?]))", "relationship"),
+    (r"\b(?:i|we)\s+(?:just\s+|finally\s+)?got\s+(engaged|married|divorced)\b", "relationship"),
     (r"\bmy\s+(?:new\s+)?(?:favou?rite\s+)?([a-z]+(?:\s[a-z]+)?)\s+is\s+(?:called\s+|named\s+)?" + _VALUE, None),
 ]
 _MULTI_PATTERNS = [
     (r"\bi(?:'m| am)\s+(?:severely\s+|very\s+|really\s+|mildly\s+)?allergic\s+to\s+" + _VALUE, "allergy"),
     (r"\bi\s+(?:really\s+|absolutely\s+)?(?:love|like|enjoy|adore|prefer)\s+" + _VALUE, "likes"),
     (r"\bi\s+(?:really\s+)?(?:hate|dislike|can't stand|cannot stand)\s+" + _VALUE, "dislikes"),
+    (r"\bi(?:'m| am)\s+(?:severely\s+|very\s+|mildly\s+)?((?:lactose|gluten|dairy|fructose|histamine|wheat)"
+     r"[- ]intolerant|coeliac|celiac)\b", "intolerance"),
+    (r"\bi(?:'m| am)\s+(?:severely\s+|very\s+|mildly\s+)?intolerant\s+to\s+" + _VALUE, "intolerance"),
+    (r"\bi(?:'m| am)\s+(?:on|taking)\s+" + _DRUG, "medication"),
+    (r"\bi\s+take\s+" + _DRUG, "medication"),
+    (r"\bi\s+use\s+(?:a\s+|an\s+)?(wheelchair|hearing aids?|cane|walking stick|walker|mobility scooter|"
+     r"screen reader|crutches)\b", "accessibility"),
+    (r"\bi(?:'m| am)\s+(deaf|blind|partially sighted|hard of hearing|colou?r ?blind|dyslexic)\b", "accessibility"),
 ]
+# Slots where a wrong answer can hurt: a negated or changed value is always
+# shown as a conflict, and a hedged mention is still recorded.
+SAFETY_ATTRIBUTES = frozenset("allergy intolerance medication diet accessibility".split())
+# Patterns whose value must be a name ("I joined Stripe", not "I joined a gym").
+_NAME_ONLY = frozenset({_JOINED})
 _NEG_LIKE = re.compile(r"\bi\s+(?:don't|do not|no longer|don't really|stopped)\s+(?:like|love|enjoy|liking|eating|drinking)\s+" + _VALUE)
 _NEG_BEFORE = re.compile(r"\b(?:not|n't|never|no longer)\b[^.]{0,12}$")
 _GENERIC_ATTR_BLOCK = frozenset("""
@@ -236,39 +259,76 @@ answer tip warning also actually ok okay so well
 
 
 def extract_slots(text: str, subject: str = "user") -> list[Slot]:
-    """First-person facts. Conservative by design: precision over recall."""
+    """First-person facts. Conservative by design: precision over recall.
+
+    Each clause is read with its scope cues (:mod:`nomem.scope`): a
+    hypothetical clause or one about someone else gives no fact, a negated
+    one gives *negated* slots ("I don't work at Google anymore" closes
+    ``employer: Google``), and a hedged one gives facts marked uncertain.
+    """
     body = _SPEAKER_PREFIX.sub("", T.clean(text))
     out: list[Slot] = []
     for sent in sentences(body):
-        low = sent.lower()
-        if low.rstrip().endswith("?"):
+        if sent.rstrip().endswith("?"):
             continue  # questions are not statements of fact
-        for m in _NEG_LIKE.finditer(low):
-            out.append(Slot(subject, "likes", _clean_value(m.group(1)), multi=True, negated=True))
-        for pattern, attr in _SINGLE_PATTERNS:
-            for m in re.finditer(pattern, low):
-                if _NEG_BEFORE.search(low[: m.start() + 6]):
-                    continue
-                if attr is None:
-                    a, v = m.group(1).strip(), m.group(2)
-                    if a in _GENERIC_ATTR_BLOCK or a in STOPWORDS:
-                        continue
-                    attr_name = a.replace(" ", "_")
-                else:
-                    attr_name, v = attr, m.group(1)
-                v = _clean_value(_restore_case(sent, v))
-                if v and len(v.split()) <= 6:
-                    out.append(Slot(subject, attr_name, v))
-        for pattern, attr in _MULTI_PATTERNS:
-            for m in re.finditer(pattern, low):
-                if _NEG_BEFORE.search(low[max(0, m.start() - 12): m.start() + 2]):
-                    continue
-                v = _clean_value(_restore_case(sent, m.group(1)))
-                if v and len(v.split()) <= 6:
-                    out.append(Slot(subject, attr, v, multi=True))
+        for sc in scopes(sent):
+            if sc.hypothetical or sc.other:
+                continue
+            if sc.negated:
+                out += _negated_slots(sc, sent, subject)
+            else:
+                out += _asserted_slots(sc, sent, subject)
     seen: set = set()
     return [s for s in out if not ((s.attribute, s.value.lower(), s.negated) in seen
                                    or seen.add((s.attribute, s.value.lower(), s.negated)))]
+
+
+def _pattern_slots(low: str, sent: str, subject: str) -> list[tuple[Slot, re.Match]]:
+    """Every slot the patterns read in ``low`` (a lower-cased clause), with its match."""
+    out: list[tuple[Slot, re.Match]] = []
+    for pattern, attr in _SINGLE_PATTERNS + _MULTI_PATTERNS:
+        multi = (pattern, attr) in _MULTI_PATTERNS
+        for m in re.finditer(pattern, low):
+            if attr is None:
+                a, v = m.group(1).strip(), m.group(2)
+                if a in _GENERIC_ATTR_BLOCK or a in STOPWORDS:
+                    continue
+                attr_name = a.replace(" ", "_")
+            else:
+                attr_name, v = attr, m.group(1)
+            v = _clean_value(_restore_case(sent, v))
+            if not v or len(v.split()) > 6 or (pattern in _NAME_ONLY and not v[0].isupper()):
+                continue
+            out.append((Slot(subject, attr_name, v, multi=multi), m))
+    return out
+
+
+def _asserted_slots(sc: Scope, sent: str, subject: str) -> list[Slot]:
+    low = sc.text.lower()
+    out = []
+    for sl, m in _pattern_slots(low, sent, subject):
+        if _NEG_BEFORE.search(low[max(0, m.start() - 12): m.start() + 6]):
+            continue
+        if sc.uncertain and sl.attribute not in SAFETY_ATTRIBUTES:
+            continue  # "I think I live in Leeds" is not a fact to store
+        out.append(Slot(sl.subject, sl.attribute, sl.value, sl.multi, uncertain=sc.uncertain))
+    return out
+
+
+# After a negated value only a post-cue may follow: "I don't use a wheelchair
+# anymore" closes the wheelchair, "I don't use a wheelchair at home" doesn't.
+_NEG_TAIL = re.compile(r"^\s*(?:[,.;!]|now\b|again\b|since\b|either\b|$)")
+
+
+def _negated_slots(sc: Scope, sent: str, subject: str) -> list[Slot]:
+    if sc.episodic:
+        return []  # "I didn't drink coffee this morning" changes no standing fact
+    out = [Slot(subject, "likes", _clean_value(m.group(1)), multi=True, negated=True, uncertain=sc.uncertain)
+           for m in _NEG_LIKE.finditer(sc.text.lower())]
+    for sl, m in _pattern_slots(sc.plain, sent, subject):
+        if _NEG_TAIL.match(sc.plain[m.end():]):
+            out.append(Slot(sl.subject, sl.attribute, sl.value, sl.multi, negated=True, uncertain=sc.uncertain))
+    return out
 
 
 def _restore_case(original: str, lowered_value: str) -> str:

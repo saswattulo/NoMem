@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- **Negation, hedges and other people's facts (ConText-style, no LLM):**
+  new `nomem.scope` reads each clause for negation (with scope ending at
+  "but", "however" or a clause boundary, and pseudo-negations such as "not
+  only" excluded), hypotheticals, hedges, who the fact is about, and
+  one-off occasions. "I don't work at Google anymore, I joined Stripe" now
+  closes `employer: Google`, opens `employer: Stripe` and links a conflict;
+  "I'm not vegetarian any more" closes `diet`. Hypotheticals ("If I get the
+  job, I will move to Berlin") and other people ("My sister isn't vegan")
+  write no fact; hedged statements ("I think ...") don't change facts and
+  lower update confidence.
+- **Safety slots:** new `medication`, `intolerance` and `accessibility`
+  slots join `allergy` and `diet` as safety slots: closing one always links
+  a visible conflict, and a hedged negation ("maybe I'm not allergic to
+  cats") links one but keeps the fact. Also new: a `relationship` slot and
+  "I joined <Name>" for `employer`.
+- **Negation detector:** "I don't have a car anymore" links to an earlier
+  "I have a car" (conflict kind `negation`, `ConflictConfig(negation=True)`).
+- **More update verbs:** "pushed to", "got promoted", "the Samsung died".
+- New negation set in `updates_bench.py` (36 + 36 dev, 20 + 20 sealed):
+  sealed held-out 2 -> **19 of 20 caught, 0 of 20 false flags**; the older
+  sealed set (now dev4) 21 -> 25 of 30; older sets and LoCoMo flags (3 in
+  5,882 turns) unchanged.
 - **Unicode-correct text handling:** what NoMem indexes and hashes is now
   NFKC-normalised, case-folded and stripped of zero-width and bidi control
   characters (new `nomem.textnorm`, standard library only); stored text is

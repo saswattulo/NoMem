@@ -69,8 +69,9 @@ turns, Model2Vec, `scope="user"`): `search` 34 ms and `build_context` 55 ms
 at p50, 252 MB peak RSS; see [Scaling](scaling.md).
 
 Also measured: all 8 planted facts recalled at 50k messages, 0 budget
-overruns in 500 randomised trials, and 21 of 30 held-out fact updates caught
-with 0 of 30 false flags.
+overruns in 500 randomised trials, 21 of 30 held-out fact updates caught
+with 0 of 30 false flags, and 19 of 20 held-out negated updates ("I don't
+work at Google anymore") caught with 0 of 20 false flags.
 
 ## Cross-session recall
 
