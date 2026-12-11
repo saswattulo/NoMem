@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 
 # Terminators: a scope never crosses one.
 _TERMINATOR = re.compile(
@@ -155,7 +156,8 @@ def undo_negation(clause: str) -> str:
     return out.lower()
 
 
-def scopes(sent: str) -> list[Scope]:
+@lru_cache(maxsize=4096)
+def scopes(sent: str) -> tuple[Scope, ...]:
     """The clauses of ``sent`` with negation, hypothetical, hedge, experiencer and episodic flags."""
     conditional = bool(_CONDITIONAL_OPEN.search(sent))
     parts = _split(sent)
@@ -172,4 +174,4 @@ def scopes(sent: str) -> list[Scope]:
             episodic=bool(_EPISODIC.search(c)),
             plain=undo_negation(c) if neg else "",
         ))
-    return out
+    return tuple(out)
