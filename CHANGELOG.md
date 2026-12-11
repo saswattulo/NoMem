@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Millisecond timestamps:** `add(timestamp=...)` now rejects a value
+  dates can't be computed from (milliseconds, NaN, infinity, beyond year
+  9999) with a clear `ValueError` before writing anything. Before, a
+  JavaScript-style millisecond timestamp crashed `add()` and left a
+  half-indexed message behind.
 - **Negation, hedges and other people's facts (ConText-style, no LLM):**
   new `nomem.scope` reads each clause for negation (with scope ending at
   "but", "however" or a clause boundary, and pseudo-negations such as "not
