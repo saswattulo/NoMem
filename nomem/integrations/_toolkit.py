@@ -63,7 +63,7 @@ class Backend:
             self.mem = None
             self.service = memory
             self.user_id, self.session_id = user_id or "default", session_id or "default"
-            self.lock = memory._lock
+            self.lock = memory.locked(self.user_id)
         else:
             raise TypeError(f"expected NoMem or MemoryService, got {type(memory).__name__}")
 
