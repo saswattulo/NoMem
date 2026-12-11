@@ -51,8 +51,8 @@ from .scope import Scope, is_negated, scopes
 
 UPDATE_CUE = re.compile(
     r"\b(now|no longer|not anymore|anymore|any more|actually|instead|changed|change|"
-    r"switched|switching|moved|moving|relocated|rescheduled|postponed|pushed back|"
-    r"brought forward|bumped|cancell?ed|updated?|correction|turns out|"
+    r"switched|switching|moved|moving|relocated|rescheduled|postponed|pushed back|pushed (?:to|out|forward)|"
+    r"brought forward|bumped|cancell?ed|updated?|correction|turns out|promoted|demoted|"
     r"i meant|scratch that|used to|from now on|these days|nowadays|"
     r"transferred|upgraded|downgraded|went up|went down|gone up|gone down|raised|lowered|"
     r"traded in|from next (?:week|month)|starting (?:next|tomorrow|monday|tuesday|wednesday|thursday|"
@@ -62,8 +62,8 @@ UPDATE_CUE = re.compile(
 # Cues that say outright "the earlier statement is wrong or out of date".
 STRONG_CUE = re.compile(
     r"\b(no longer|not anymore|anymore|actually|instead|changed|switched|moved|relocated|"
-    r"rescheduled|postponed|pushed back|brought forward|cancell?ed|updated?|correction|"
-    r"i meant|scratch that|from now on|now|"
+    r"rescheduled|postponed|pushed back|pushed (?:to|out|forward)|brought forward|cancell?ed|updated?|correction|"
+    r"i meant|scratch that|from now on|now|promoted|demoted|"
     r"transferred|upgraded|downgraded|went up|went down|gone up|gone down|raised|lowered|"
     r"traded in|from next (?:week|month)|starting (?:next|tomorrow|monday|tuesday|wednesday|thursday|"
     r"friday|saturday|sunday))\b",
@@ -79,6 +79,7 @@ now longer anymore any more actually instead changed change switched switching m
 moving relocated rescheduled postponed pushed back brought forward bumped cancelled
 canceled update updated correction new newly turns meant scratch used nowadays days
 transferred upgraded downgraded went gone up down raised lowered traded starting
+promoted demoted
 """.split())
 
 # Verbs that state a current fact, not an event: a frame needs one of these
@@ -610,7 +611,7 @@ def _update_pair(osent: str, m, newer_id: int, cue: _UpdateCue, sim: Optional[fl
 
 _PLAIN_MODIFIERS = frozenset("""
 new old current usual main regular weekly daily monthly favourite favorite go-to first next
-last own little big
+last own little big junior senior lead principal staff head chief assistant associate deputy
 """.split())
 
 
@@ -652,6 +653,10 @@ _ENDED = re.compile(
     r"(quit|stopped|gave up(?: on)?|dropped out of|sold|traded in|got rid of|cancell?ed)\s+"
     r"(?:the\s+|my\s+|our\s+|doing\s+|being\s+(?:an?\s+)?)?"
     r"([A-Za-z][\w'\-]*(?-i:(?:\s+[A-Z][\w'\-]*)*))", re.I)
+# "the Samsung died", "my bike got stolen": the thing itself ended.
+_OBJ_ENDED = re.compile(
+    r"\b(?:the|my|our)\s+([A-Za-z][\w'\-]*(?:\s+[A-Za-z][\w'\-]*)?)\s+"
+    r"(died|broke(?: down)?|got stolen|was stolen|got written off|stopped working)\b", re.I)
 _NOT_REAL = re.compile(r"\b(?:if|might|should|would|could|will|going to|gonna|want to|thinking|never|didn't|not)\b", re.I)
 _PAST_MARK = re.compile(r"\b(?:was|were|did|had|used to|tried|went|ago|last|yesterday|once|in (?:19|20)\d\d)\b", re.I)
 
@@ -659,11 +664,17 @@ _PAST_MARK = re.compile(r"\b(?:was|were|did|had|used to|tried|went|ago|last|yest
 def _ended_terms(sent: str) -> Optional[tuple[str, set[str]]]:
     """``(verb, object stems)`` when ``sent`` ends something, else None."""
     m = _ENDED.search(sent)
+    verb, obj = (m.group(1), m.group(2)) if m else (None, None)
+    if m is None:
+        m = _OBJ_ENDED.search(sent)
+        verb, obj = (m.group(2), m.group(1)) if m else (None, None)
+        if m is not None and {w.lower() for w in A.words(obj)} & _PEOPLE:
+            return None  # "my dad retired" is about a person, not a thing the speaker had
     if not m or _NOT_REAL.search(sent[: m.start()]):
         return None
-    terms = {stem(w) for w in A.content_terms(m.group(2))
+    terms = {stem(w) for w in A.content_terms(obj)
              if w not in _WEAK_ANCHORS and not any(ch.isdigit() for ch in w)}
-    return (m.group(1).lower(), terms) if terms else None
+    return (verb.lower(), terms) if terms else None
 
 
 def _ends_this(osent: str, terms: set[str], who: set[str]) -> bool:

@@ -1,5 +1,7 @@
 """ConText-style scope cues: negation, hypothetical, hedge, experiencer, episodic."""
 
+from datetime import datetime
+
 import pytest
 
 from nomem.scope import scopes, undo_negation
@@ -201,6 +203,35 @@ def test_negation_detector_links(old, new):
     ("I live with my parents.", "My friend doesn't live with his parents anymore."),
 ])
 def test_negation_detector_ignores_look_alikes(old, new):
+    m = mem()
+    a, b = m.add_user(old), m.add_user(new)
+    assert _linked(m, a, b) == []
+
+
+# --- update verbs from the held-out misses ---------------------------------
+
+@pytest.mark.parametrize("old,new", [
+    ("The hackathon is on 2 May.", "The hackathon was pushed to 16 May."),
+    ("I'm a junior developer.", "I got promoted, I'm a senior developer now."),
+    ("My phone is a Samsung Galaxy.", "I got an iPhone, the Samsung died."),
+    ("I'm single.", "I'm engaged now!"),
+])
+def test_update_verbs(old, new):
+    m = mem()
+    t = datetime(2026, 1, 5).timestamp()  # before May, so "16 May" is still ahead
+    a = m.add_user(old, timestamp=t)
+    for i in range(5):
+        m.add_user(f"Filler message number {i} about the weather.", timestamp=t + 60 * (i + 1))
+    b = m.add_user(new, timestamp=t + 3600)
+    assert _linked(m, a, b)
+
+
+@pytest.mark.parametrize("old,new", [
+    ("I'm a junior developer.", "My mentor got promoted, she's a senior developer now."),
+    ("My laptop is a ThinkPad.", "My old phone died, so I'm using a backup."),
+    ("My emergency contact is my dad.", "My dad's car broke down."),
+])
+def test_update_verbs_ignore_look_alikes(old, new):
     m = mem()
     a, b = m.add_user(old), m.add_user(new)
     assert _linked(m, a, b) == []
