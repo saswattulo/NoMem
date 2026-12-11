@@ -701,7 +701,8 @@ def _ended_conflicts(store, user_id: str, session_id: str, msg, speaker: str,
 
 # Attributes with their own extraction rule; any other attribute comes from
 # the generic "my <thing> is <value>" pattern, which is noisier.
-KNOWN_ATTRIBUTES = frozenset("name age location job employer diet allergy likes dislikes".split())
+KNOWN_ATTRIBUTES = frozenset("name age location job employer diet allergy likes dislikes relationship "
+                             "intolerance medication accessibility".split())
 
 
 def slot_conflict_confidence(attribute: str, old: str, new: Optional[str]) -> float:

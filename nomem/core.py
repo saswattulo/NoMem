@@ -239,16 +239,15 @@ class NoMem:
             st.close_slot(row["id"], ts, msg.id, commit=False)
             src = row["source_message_id"]
             conf = slot_conflict_confidence(row["attribute"], row["value"], new_value)
-            if record and src and src != msg.id and conf >= self.conflict_config.min_confidence:
+            safety = row["attribute"] in A.SAFETY_ATTRIBUTES  # always shown, never a silent update
+            if record and src and src != msg.id and (conf >= self.conflict_config.min_confidence or safety):
                 st.add_conflict(uid, src, msg.id, "slot", detail, conf, row["attribute"])
                 linked.add(src)
 
         for sl in slots:
             attr = sl.attribute.replace("_", " ")
             if sl.negated:
-                for row in st.current_slots(uid, sl.subject, sl.attribute):
-                    if row["value"].lower() == sl.value.lower():
-                        close(row, f"{attr}: {row['value']} -> no longer")
+                self._negate_slot(sl, slots, msg, close, linked)
                 continue
             current = st.current_slots(uid, sl.subject, sl.attribute)
             if any(r["value"].lower() == sl.value.lower() for r in current):
@@ -262,6 +261,30 @@ class NoMem:
                         close(row, f"{row['attribute']} -> {sl.attribute}: {sl.value}")
             st.add_slot(uid, sl.subject, sl.attribute, sl.value, sl.multi, ts, msg.id, commit=False)
         return linked
+
+    def _negate_slot(self, sl, slots: list, msg: Message, close, linked: set[int]) -> None:
+        """A negated slot ("I don't work at Google anymore") closes the matching open value.
+
+        The detail names the replacement when the same message gives one
+        ("... I joined Stripe"). A hedged negation ("maybe I'm not allergic
+        to cats") closes nothing; on a safety slot it is still linked as a
+        conflict, so the agent sees both statements.
+        """
+        st, uid = self.store, self.user_id
+        attr = sl.attribute.replace("_", " ")
+        new = next((o.value for o in slots if o.attribute == sl.attribute and not o.negated and not o.multi), None)
+        for row in st.current_slots(uid, sl.subject, sl.attribute):
+            if row["value"].lower() != sl.value.lower():
+                continue
+            if not sl.uncertain:
+                close(row, f"{attr}: {row['value']} -> {new or 'no longer'}", new)
+                continue
+            src = row["source_message_id"]
+            if sl.attribute in A.SAFETY_ATTRIBUTES and self.conflict_config.enabled and src and src != msg.id:
+                st.add_conflict(uid, src, msg.id, "slot",
+                                f"{attr}: {row['value']} -> maybe not", self.conflict_config.show_min_confidence,
+                                sl.attribute)
+                linked.add(src)
 
     def add_user(self, content: str, **kwargs) -> Message:
         return self.add("user", content, **kwargs)

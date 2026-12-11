@@ -88,3 +88,89 @@ def test_episodic():
 ])
 def test_undo_negation(clause, plain):
     assert undo_negation(clause) == plain
+
+
+# --- slots read with scope cues ------------------------------------------
+
+from nomem import ApproxCounter, NoMem, annotate as A  # noqa: E402
+
+
+def _slots(text):
+    return [(s.attribute, s.value, s.negated, s.uncertain) for s in A.extract_slots(text)]
+
+
+def test_negated_slots():
+    assert _slots("I don't work at Google anymore, I joined Stripe.") == [
+        ("employer", "Google", True, False), ("employer", "Stripe", False, False)]
+    assert _slots("I'm not vegetarian any more.") == [("diet", "vegetarian", True, False)]
+    assert _slots("I stopped taking ibuprofen.") == [("medication", "ibuprofen", True, False)]
+    assert _slots("I don't use a wheelchair anymore since the surgery.") == [
+        ("accessibility", "wheelchair", True, False)]
+
+
+@pytest.mark.parametrize("text", [
+    "If I get the job, I will move to Berlin.",
+    "My sister just moved to Berlin.",
+    "My sister isn't vegetarian.",
+    "If I didn't live in Pune, I'd live by the sea.",
+    "I don't use a wheelchair at home.",        # limited to one setting
+    "I'm not married to my job.",
+    "I didn't drink coffee this morning.",
+    "I think I live in Leeds.",                 # hedged, not a safety slot
+    "I joined a gym.",                          # employer needs a name
+])
+def test_no_fact_from_look_alikes(text):
+    assert [s for s in _slots(text) if not s[2]] == [] and all(
+        s[1] not in ("Berlin", "vegetarian", "Pune", "wheelchair", "married", "coffee", "Leeds", "gym")
+        for s in _slots(text))
+
+
+def test_hedged_safety_fact_is_kept_but_marked():
+    assert _slots("I think I'm allergic to cats.") == [("allergy", "cats", False, True)]
+
+
+def mem():
+    return NoMem(max_tokens=400, counter=ApproxCounter(), core="")
+
+
+def test_negation_closes_slot_and_opens_new_value():
+    m = mem()
+    a = m.add_user("I work at Google.")
+    b = m.add_user("I don't work at Google anymore, I joined Stripe.")
+    cur = {(r["attribute"], r["value"]) for r in m.facts()}
+    assert ("employer", "Stripe") in cur and ("employer", "Google") not in cur
+    links = [c for c in m.conflicts() if (c["older_id"], c["newer_id"]) == (a.id, b.id)]
+    assert links and links[0]["detail"] == "employer: Google -> Stripe"
+
+
+def test_diet_negation_updates_diet():
+    m = mem()
+    m.add_user("I'm vegetarian.")
+    m.add_user("I'm not vegetarian any more.")
+    assert not [r for r in m.facts() if r["attribute"] == "diet"]
+    assert m.conflicts()
+
+
+def test_allergy_negation_is_always_a_visible_conflict():
+    m = mem()
+    m.add_user("I am allergic to peanuts.")
+    m.add_user("I am not allergic to peanuts, the new test was negative.")
+    for i in range(30):  # push both out of the recent window, so they come back as memories
+        m.add_user(f"Filler message number {i} about the weather.")
+    assert [c for c in m.conflicts() if c["attribute"] == "allergy"]
+    assert "CONFLICT" in m.build_context(query="am I allergic to peanuts?").text
+
+
+def test_hedged_allergy_negation_flags_but_keeps_the_allergy():
+    m = mem()
+    m.add_user("I'm allergic to cats.")
+    m.add_user("Maybe I'm not allergic to cats.")
+    assert ("allergy", "cats") in {(r["attribute"], r["value"]) for r in m.facts()}
+    assert [c for c in m.conflicts() if c["attribute"] == "allergy"]
+
+
+def test_hedged_negation_on_ordinary_slot_changes_nothing():
+    m = mem()
+    m.add_user("I live in Leeds.")
+    m.add_user("Maybe I don't live in Leeds anymore.")
+    assert ("location", "Leeds") in {(r["attribute"], r["value"]) for r in m.facts()}
