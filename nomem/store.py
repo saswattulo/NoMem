@@ -14,9 +14,12 @@ this user" (cross-session recall). Writes always name one session.
 
 from __future__ import annotations
 
+import functools
+import inspect
 import json
 import re
 import sqlite3
+import threading
 import time
 from typing import Optional
 
@@ -229,14 +232,85 @@ def _chunks(ids: list[int], n: int = 500):
         yield ids[i:i + n]
 
 
+BUSY_TIMEOUT_MS = 5000
+
+# The layout version this code writes, kept in the file as ``PRAGMA
+# user_version`` (0 = a store from before versioning). To change the layout:
+# bump SCHEMA_VERSION and append a step to ``MIGRATIONS`` (defined after
+# SQLiteStore) that takes a store from the previous version to the new one.
+# Steps run in order inside one transaction; a newer file than this code
+# knows is refused rather than misread.
+SCHEMA_VERSION = 1
+
+
+def _in_memory(path: str) -> bool:
+    return path in ("", ":memory:") or "mode=memory" in path or path.startswith("file::memory:")
+
+
+def is_busy(e: BaseException) -> bool:
+    """True for SQLite's "database is locked" / "busy" errors, which a retry can fix."""
+    return isinstance(e, sqlite3.OperationalError) and ("locked" in str(e) or "busy" in str(e))
+
+
+def retry_busy(fn, attempts: int = 5, wait: float = 0.05):
+    """Call ``fn``, retrying with growing waits while the file is locked by another process."""
+    for i in range(attempts):
+        try:
+            return fn()
+        except sqlite3.OperationalError as e:
+            if not is_busy(e) or i == attempts - 1:
+                raise
+            time.sleep(wait * 2 ** i)
+
+
+def _serialized(fn):
+    """Run ``fn`` under the store's lock (generators hold it until exhausted or closed)."""
+    if inspect.isgeneratorfunction(fn):
+        @functools.wraps(fn)
+        def gen(self, *args, **kwargs):
+            with self._lock:
+                yield from fn(self, *args, **kwargs)
+        return gen
+
+    @functools.wraps(fn)
+    def call(self, *args, **kwargs):
+        with self._lock:
+            return fn(self, *args, **kwargs)
+    return call
+
+
+def thread_safe(cls):
+    """Class decorator: every public method of a store runs under ``self._lock``.
+
+    One ``sqlite3`` connection used by two threads at once raises "bad
+    parameter or other API misuse" or interleaves two writes into one
+    transaction, so calls are serialised. The lock is reentrant: NoMem takes
+    the same lock around a whole ``add()`` (see ``NoMem._lock``), which makes
+    the message and all its indexes one transaction no other thread can split.
+    """
+    for name, fn in list(vars(cls).items()):
+        if not name.startswith("_") and inspect.isfunction(fn):
+            setattr(cls, name, _serialized(fn))
+    cls.thread_safe = True
+    return cls
+
+
+@thread_safe
 class SQLiteStore:
     def __init__(self, path: str = ":memory:"):
         self.path = path
-        self.conn = sqlite3.connect(path, check_same_thread=False)
+        self._lock = threading.RLock()
+        self.conn = sqlite3.connect(path, check_same_thread=False, timeout=BUSY_TIMEOUT_MS / 1000)
         self.conn.row_factory = sqlite3.Row
+        # Several processes may share one file: wait for a lock rather than
+        # fail, and use WAL so readers never block the writer.
+        self.conn.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}")
+        if not _in_memory(path):
+            retry_busy(lambda: self.conn.execute("PRAGMA journal_mode = WAL"))
         # Overwrite deleted content with zeros instead of leaving it in free
         # space, so forget() and erase_user() don't leave readable text behind.
         self.conn.execute("PRAGMA secure_delete = ON")
+        self._check_version()
         self.conn.executescript(_SCHEMA)
         self.fts_tokenizer = self._create_fts()
         # None: SQLite build without FTS5 — archival keyword search is
@@ -259,6 +333,36 @@ class SQLiteStore:
             self.conn.executescript(_NEAR_SCHEMA.format(tok=self.fts_tokenizer))
             self._backfill_near()
         self.conn.commit()
+        self._migrate()
+
+    # -- schema version ----------------------------------------------------
+
+    def schema_version(self) -> int:
+        """The layout version recorded in the file (``PRAGMA user_version``)."""
+        return self.conn.execute("PRAGMA user_version").fetchone()[0]
+
+    def _check_version(self) -> None:
+        v = self.schema_version()
+        if v > SCHEMA_VERSION:
+            self.conn.close()
+            raise RuntimeError(
+                f"{self.path} was written by a newer NoMem (schema version {v}; this NoMem "
+                f"reads up to {SCHEMA_VERSION}). Upgrade nomem-ai to open it.")
+
+    def _migrate(self) -> None:
+        """Bring the file to ``SCHEMA_VERSION``, one step at a time, each in its own transaction."""
+        if self.schema_version() >= SCHEMA_VERSION:
+            return
+        with self._lock:
+            self.begin()  # one process migrates; the others wait, then find it done
+            try:
+                for step in range(self.schema_version(), SCHEMA_VERSION):
+                    MIGRATIONS[step](self)
+                    self.conn.execute(f"PRAGMA user_version = {step + 1}")
+                self.conn.commit()
+            except BaseException:
+                self.conn.rollback()
+                raise
 
     def _create_fts(self) -> Optional[str]:
         """Create ``messages_fts`` with the Unicode tokenizer, else plain ``porter``; the one used."""
@@ -788,6 +892,31 @@ class SQLiteStore:
     def commit(self) -> None:
         self.conn.commit()
 
+    def checkpoint(self) -> None:
+        """In WAL mode, move the log into the file and empty it.
+
+        ``secure_delete`` zeroes deleted text in the new copy of a page, but
+        the log still holds the old copies until a checkpoint; this makes a
+        deletion reach the disk at once. A reader in another process can
+        hold the log back; :meth:`scrub` and the next checkpoint finish it.
+        """
+        if not _in_memory(self.path):
+            self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
+    def begin(self) -> None:
+        """Start a write transaction, taking the file's write lock now.
+
+        A deferred transaction that reads first and writes later can hit
+        "database is locked" with no wait when another process writes at the
+        same time; ``BEGIN IMMEDIATE`` waits up to ``busy_timeout`` instead.
+        """
+        if not self.conn.in_transaction:
+            self.conn.execute("BEGIN IMMEDIATE")
+
+    def rollback(self) -> None:
+        """Undo everything written since the last commit (a failed ``add()``)."""
+        self.conn.rollback()
+
     def count_messages(self, user_id: str, session_id: Optional[str]) -> int:
         sc, sp = _sess("session_id", session_id)
         row = self.conn.execute(
@@ -852,6 +981,7 @@ class SQLiteStore:
         self._reindex_near(j for v in near.values() for j in v if j not in gone_ids)
         if commit:
             self.conn.commit()
+            self.checkpoint()
         return gone
 
     # Every table that holds rows for a user (the FTS index is handled apart).
@@ -891,8 +1021,7 @@ class SQLiteStore:
             self.conn.execute("INSERT INTO near_fts(near_fts) VALUES ('optimize')")
             self.conn.commit()
         self.conn.execute("VACUUM")
-        if self.conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal":
-            self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        self.checkpoint()
 
     def session_ids(self, user_id: str) -> list[str]:
         """This user's sessions with stored messages, oldest first."""
@@ -939,6 +1068,19 @@ class SQLiteStore:
 
     def close(self) -> None:
         self.conn.close()
+
+
+def _baseline(store: "SQLiteStore") -> None:
+    """0 -> 1: unversioned stores (NoMem 0.6 and earlier).
+
+    Their older layouts (FTS rowids, the neighbour index, the Unicode
+    tokenizer) are already upgraded in place on open; version 1 records it.
+    """
+
+
+# MIGRATIONS[v] takes a store from version v to v + 1.
+MIGRATIONS = [_baseline]
+assert len(MIGRATIONS) == SCHEMA_VERSION
 
 
 POSTGRES_PREFIXES = ("postgresql://", "postgres://")
