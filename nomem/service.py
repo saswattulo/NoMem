@@ -332,7 +332,7 @@ class _Held:
         except BaseException:
             self.__exit__()
             raise
-        if taken and taken[-1] is svc._store_lock:
+        if taken:  # a hold of any lock counts, so health sees stuck users with thread-safe stores
             with svc._cache_lock:
                 svc._stats["held_since"][id(taken)] = time.monotonic()
         return self

@@ -45,8 +45,10 @@ def test_a_call_that_waits_too_long_gets_busy_not_a_hang():
     t.join()
 
 
-def test_health_reports_a_long_hold_as_degraded():
+@pytest.mark.parametrize("shared_store", [True, False])
+def test_health_reports_a_long_hold_as_degraded(shared_store):
     svc = MemoryService(":memory:", lock_timeout=0.4)
+    svc._shared_store = shared_store
     assert svc.health()["status"] == "ok"
     started = threading.Event()
     t = _hold(svc, "alice", 0.6, started)
