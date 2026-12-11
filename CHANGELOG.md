@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Schema version and migrations:** SQLite stores record their layout in
+  `PRAGMA user_version` (now 1; 0 is a store from 0.6 or earlier, upgraded
+  on open). Layout changes are numbered steps in `nomem.store.MIGRATIONS`
+  that run in order in one transaction, and a file from a newer NoMem is
+  refused with a clear error instead of being misread.
 - **Script-aware fallback counter:** new `ScriptCounter` estimates tokens
   per writing system (English words, digit groups, one per CJK or Indic
   character, other alphabets, code symbols, emoji) and adds a 10% margin.

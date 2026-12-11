@@ -234,6 +234,14 @@ def _chunks(ids: list[int], n: int = 500):
 
 BUSY_TIMEOUT_MS = 5000
 
+# The layout version this code writes, kept in the file as ``PRAGMA
+# user_version`` (0 = a store from before versioning). To change the layout:
+# bump SCHEMA_VERSION and append a step to ``MIGRATIONS`` (defined after
+# SQLiteStore) that takes a store from the previous version to the new one.
+# Steps run in order inside one transaction; a newer file than this code
+# knows is refused rather than misread.
+SCHEMA_VERSION = 1
+
 
 def _in_memory(path: str) -> bool:
     return path in ("", ":memory:") or "mode=memory" in path or path.startswith("file::memory:")
@@ -302,6 +310,7 @@ class SQLiteStore:
         # Overwrite deleted content with zeros instead of leaving it in free
         # space, so forget() and erase_user() don't leave readable text behind.
         self.conn.execute("PRAGMA secure_delete = ON")
+        self._check_version()
         self.conn.executescript(_SCHEMA)
         self.fts_tokenizer = self._create_fts()
         # None: SQLite build without FTS5 — archival keyword search is
@@ -324,6 +333,36 @@ class SQLiteStore:
             self.conn.executescript(_NEAR_SCHEMA.format(tok=self.fts_tokenizer))
             self._backfill_near()
         self.conn.commit()
+        self._migrate()
+
+    # -- schema version ----------------------------------------------------
+
+    def schema_version(self) -> int:
+        """The layout version recorded in the file (``PRAGMA user_version``)."""
+        return self.conn.execute("PRAGMA user_version").fetchone()[0]
+
+    def _check_version(self) -> None:
+        v = self.schema_version()
+        if v > SCHEMA_VERSION:
+            self.conn.close()
+            raise RuntimeError(
+                f"{self.path} was written by a newer NoMem (schema version {v}; this NoMem "
+                f"reads up to {SCHEMA_VERSION}). Upgrade nomem-ai to open it.")
+
+    def _migrate(self) -> None:
+        """Bring the file to ``SCHEMA_VERSION``, one step at a time, each in its own transaction."""
+        if self.schema_version() >= SCHEMA_VERSION:
+            return
+        with self._lock:
+            self.begin()  # one process migrates; the others wait, then find it done
+            try:
+                for step in range(self.schema_version(), SCHEMA_VERSION):
+                    MIGRATIONS[step](self)
+                    self.conn.execute(f"PRAGMA user_version = {step + 1}")
+                self.conn.commit()
+            except BaseException:
+                self.conn.rollback()
+                raise
 
     def _create_fts(self) -> Optional[str]:
         """Create ``messages_fts`` with the Unicode tokenizer, else plain ``porter``; the one used."""
@@ -1029,6 +1068,19 @@ class SQLiteStore:
 
     def close(self) -> None:
         self.conn.close()
+
+
+def _baseline(store: "SQLiteStore") -> None:
+    """0 -> 1: unversioned stores (NoMem 0.6 and earlier).
+
+    Their older layouts (FTS rowids, the neighbour index, the Unicode
+    tokenizer) are already upgraded in place on open; version 1 records it.
+    """
+
+
+# MIGRATIONS[v] takes a store from version v to v + 1.
+MIGRATIONS = [_baseline]
+assert len(MIGRATIONS) == SCHEMA_VERSION
 
 
 POSTGRES_PREFIXES = ("postgresql://", "postgres://")
