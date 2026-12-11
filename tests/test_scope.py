@@ -174,3 +174,33 @@ def test_hedged_negation_on_ordinary_slot_changes_nothing():
     m.add_user("I live in Leeds.")
     m.add_user("Maybe I don't live in Leeds anymore.")
     assert ("location", "Leeds") in {(r["attribute"], r["value"]) for r in m.facts()}
+
+
+# --- negation detector for facts with no slot ------------------------------
+
+def _linked(m, a, b):
+    return [c for c in m.conflicts() if (c["older_id"], c["newer_id"]) == (a.id, b.id)]
+
+
+@pytest.mark.parametrize("old,new", [
+    ("I have a car.", "I don't have a car anymore."),
+    ("My favourite band is Coldplay.", "Coldplay isn't my favourite band anymore."),
+    ("I'm a member of the chess club.", "I'm not a member of the chess club anymore."),
+])
+def test_negation_detector_links(old, new):
+    m = mem()
+    a, b = m.add_user(old), m.add_user(new)
+    assert [c["kind"] for c in _linked(m, a, b)] == ["negation"]
+
+
+@pytest.mark.parametrize("old,new", [
+    ("I have a car.", "I don't have a car charger with me."),      # more than the old fact
+    ("I give my dog a walk daily.", "Don't give up!"),             # imperative, no news cue
+    ("I talked to Sam.", "I haven't talked to Sam in a while."),   # no news cue
+    ("I eat meat.", "I won't eat meat at the wedding anymore."),   # modal
+    ("I live with my parents.", "My friend doesn't live with his parents anymore."),
+])
+def test_negation_detector_ignores_look_alikes(old, new):
+    m = mem()
+    a, b = m.add_user(old), m.add_user(new)
+    assert _linked(m, a, b) == []

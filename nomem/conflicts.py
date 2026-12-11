@@ -7,7 +7,7 @@ from the older memory to the newer one, with the kind of evidence, the
 values on each side and a confidence. At read time both memories are shown
 with their dates and a conflict marker, and the agent's own model decides.
 
-Three detectors, cheapest first, all deterministic:
+Four detectors, cheapest first, all deterministic:
 
 ``slot``   A single-valued slot fact (``location``, ``job``, ``address`` ...)
            got a new value, or a multi-valued one was negated ("I no longer
@@ -25,6 +25,12 @@ Three detectors, cheapest first, all deterministic:
            keyword index and, when an embedder is configured, from vector
            similarity, which also raises the confidence.
 
+``negation`` A negated clause about the speaker with a news cue ("I don't
+           have a car anymore") whose topic words are all in an earlier
+           present-tense statement ("I have a car"). Scope cues
+           (:mod:`nomem.scope`) keep out hypotheticals, other people,
+           one-off occasions and pseudo-negations ("not only").
+
 Recency decides direction only: the later memory is marked as the update,
 the earlier as possibly outdated. Nothing is deleted or hidden.
 """
@@ -38,6 +44,7 @@ from datetime import datetime
 from typing import Optional
 
 from . import annotate as A
+from .scope import Scope, is_negated, scopes
 
 # ---------------------------------------------------------------------------
 # Cues and vocabularies
@@ -418,6 +425,7 @@ class ConflictConfig:
     frame: bool = True
     update: bool = True
     ended: bool = True            # "I quit X" / "I sold the X" ends an earlier "I ... X"
+    negation: bool = True         # "I don't have a car anymore" negates an earlier "I have a car"
     candidates: int = 20          # earlier messages checked per update sentence
     min_confidence: float = 0.6
     vector_min_similarity: float = 0.55  # cosine that counts as "same topic"
@@ -453,6 +461,8 @@ def detect(store, user_id: str, session_id: str, msg, speaker: str,
             if found is not None:
                 out.append(found)
                 seen.add(found.older_id)
+    if config.negation:
+        out += _negation_conflicts(store, user_id, session_id, msg, speaker, seen, config)
     if config.ended:  # last, so a richer frame or update link to the same message wins
         out += _ended_conflicts(store, user_id, session_id, msg, speaker, seen, config)
     for fh, sent in frames_to_add:
@@ -696,6 +706,84 @@ def _ended_conflicts(store, user_id: str, session_id: str, msg, speaker: str,
         if found is not None:
             out.append(found)
             seen.add(found.older_id)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Negation: "I don't have a car anymore" after "I have a car"
+
+# Words that say the negation is news, not a one-off remark: "I don't have
+# a car anymore" updates a fact, "don't give up" or "I haven't talked to him
+# in a while" does not. A negation needs one of these to count.
+_NEG_NEWS = re.compile(r"\b(?:anymore|any more|any longer|no longer|after all|these days|nowadays|actually|"
+                       r"turns out|now|stopped|quit|gave up)\b", re.I)
+# Modal negations say what can't or won't happen, not what stopped being true.
+_MODAL_NEG = re.compile(r"\b(?:won't|will not|can't|cannot|couldn't|wouldn't|shouldn't|mustn't)\b", re.I)
+
+
+def _negated_terms(sc: Scope) -> set[str]:
+    """Topic words of a negated clause, up to its post-cue ("... anymore, after the move")."""
+    head = sc.plain.split(",")[0]
+    return {stem(w) for w in A.content_terms(head)
+            if w not in _WEAK_ANCHORS and not any(ch.isdigit() for ch in w) and len(w) > 1}
+
+
+def _negates(osent: str, terms: set[str], who: set[str]) -> bool:
+    """``osent`` asserts, in the present, every one of ``terms`` about the same people."""
+    if osent.rstrip().endswith("?") or _PAST_MARK.search(osent) or people(osent) != who:
+        return False
+    if is_negated(osent) or any(sc.hypothetical for sc in scopes(osent)):
+        return False
+    return terms <= {stem(w.lower()) for w in A.words(osent)}
+
+
+def _negation_conflict(store, user_id: str, session_id: str, msg, speaker: str, sc: Scope,
+                       seen: set[int], config: ConflictConfig) -> Optional[Conflict]:
+    """The latest earlier statement that the negated clause ``sc`` contradicts."""
+    if not _NEG_NEWS.search(sc.text) or _MODAL_NEG.search(sc.text) or not _OWN.search(sc.text):
+        return None
+    terms = _negated_terms(sc)
+    if not terms:
+        return None
+    best = _latest_negated(store, user_id, session_id, msg, speaker, terms, people(sc.text), seen, config)
+    conf = 0.85 - (0.2 if sc.uncertain else 0.0)
+    if best is None or conf < config.min_confidence:
+        return None
+    return Conflict(best.id, msg.id, "negation", f"{'/'.join(sorted(terms))}: stated -> negated", round(conf, 2))
+
+
+def _latest_negated(store, user_id: str, session_id: str, msg, speaker: str, terms: set[str],
+                    who: set[str], seen: set[int], config: ConflictConfig):
+    """The latest earlier message by ``speaker`` that asserts all of ``terms``, or None."""
+    cand = [i for i in store.fts_ranked(user_id, session_id, " ".join(sorted(terms)), config.candidates)
+            if i != msg.id and i not in seen]
+    msgs = store.get_messages(cand)
+    best = None
+    for i in cand:
+        m = msgs.get(i)
+        if m is None or not _said_before(m, msg) or speaker_key(m.role, m.content, m.metadata) != speaker:
+            continue
+        if best is not None and m.created_at <= best.created_at:
+            continue
+        if any(_negates(o, terms, who) for o in A.sentences(A._SPEAKER_PREFIX.sub("", m.content))):
+            best = m
+    return best
+
+
+def _negation_conflicts(store, user_id: str, session_id: str, msg, speaker: str,
+                        seen: set[int], config: ConflictConfig) -> list[Conflict]:
+    """Negation links for every negated, asserted clause of ``msg`` about the speaker."""
+    out: list[Conflict] = []
+    for sent in A.sentences(A._SPEAKER_PREFIX.sub("", msg.content)):
+        if sent.rstrip().endswith("?"):
+            continue
+        for sc in scopes(sent):
+            if not sc.negated or not sc.asserted:
+                continue
+            found = _negation_conflict(store, user_id, session_id, msg, speaker, sc, seen, config)
+            if found is not None:
+                out.append(found)
+                seen.add(found.older_id)
     return out
 
 
