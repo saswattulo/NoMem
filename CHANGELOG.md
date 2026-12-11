@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+- **Server tenancy (opt-in):** `nomem serve
+  --keys keys.json` gives each client its own key, bound to a tenant and a
+  user or user prefix, read-write or read-only (`nomem keygen` makes them
+  and stores only their SHA-256). A tenant's users are stored as
+  `tenant::user_id`, so one key can no longer read or erase another
+  tenant's or user's memory: with the old single key, naming a user in the
+  body was enough. `--api-key` keeps working as an admin key.
+- **Stored prompt injection:** the HTTP API and MCP server refuse
+  `role: "system"` from clients (it came back as a system message on every
+  later call; **breaking** for clients that stored system messages). Server
+  contexts fence retrieved memories in a `<memories>` block marked as data,
+  and new `nomem.guard` flags instruction-like text with rules ("ignore all
+  previous instructions", chat markup, "reveal your system prompt", "don't
+  tell the user"); 0 flags on the 5,882 LoCoMo turns. Every write records
+  `metadata.provenance` and `metadata.instruction_flags`; hits carry
+  `flags`. `NoMem(guard_memories=True)` opts in from Python (default off, so
+  benchmark contexts are unchanged).
+- **One slow call no longer blocks every user:** `MemoryService` takes a
+  per-user lock (plus a store lock only while the store isn't thread-safe),
+  a call that waits past `lock_timeout` gets `ServiceBusy` / HTTP 503
+  instead of hanging, `/health` reports lock waits and holds (`degraded`
+  when stuck), clients get a 30 s socket timeout, and the body cap drops
+  from 5 MB to 1 MB (`--max-body`). Cached sessions are capped
+  (`max_cached`, LRU) instead of growing with every user.
+- **Input checks:** `max_tokens: "abc"`, `timestamp: 1e20`, `max_tokens:
+  100000000` and similar now get `400 {"error", "code": "invalid_input",
+  "field"}`; every error has a `code`, and 500s no longer echo Python
+  exception text.
+- **Deletion from the servers:** new `DELETE /v1/messages/{id}` and MCP tool
+  `forget_memory` (opt-in, `--allow-forget`); `MemoryService.forget()` and
+  `clear()` now scrub deleted text from the file by default (`scrub=False`
+  or `--no-scrub` to skip).
+- **MCP over HTTP/SSE:** `nomem mcp --transport streamable-http --api-key K`
+  requires `Authorization: Bearer K` on every request.
 - **Schema version and migrations:** SQLite stores record their layout in
   `PRAGMA user_version` (now 1; 0 is a store from 0.6 or earlier, upgraded
   on open). Layout changes are numbered steps in `nomem.store.MIGRATIONS`

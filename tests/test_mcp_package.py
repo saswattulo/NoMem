@@ -40,8 +40,8 @@ def test_registry_name_matches_pypi_readme():
 def _capture_run(monkeypatch):
     seen = {}
 
-    def fake_run(service, user_id, session_id, transport, host, port, allow_erase):
-        seen.update(service=service, user_id=user_id, transport=transport, erase=allow_erase)
+    def fake_run(service, user_id, session_id, transport, host, port, allow_erase, **kw):
+        seen.update(service=service, user_id=user_id, transport=transport, erase=allow_erase, **kw)
 
     import nomem.mcp_server
 

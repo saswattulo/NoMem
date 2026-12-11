@@ -25,16 +25,58 @@ nomem serve --db memory.db --port 8420
 | `--core` | empty | Persona or rules placed first in every context |
 | `--embedder` | `none` | `model2vec` (needs `nomem-ai[embed]`) or `hashing` |
 | `--rerank` | off | Rerank the top 50 matches with a small cross-encoder (needs `nomem-ai[rerank]`, about 190 ms per query). Or set `$NOMEM_RERANK`. |
-| `--api-key` | `$NOMEM_API_KEY` | Require `Authorization: Bearer <key>` |
+| `--keys` | `$NOMEM_KEYS` | JSON key file: one key per client, bound to a tenant and user(s), read-write or read-only (see [Keys and tenants](#keys-and-tenants)) |
+| `--api-key` | `$NOMEM_API_KEY` | One admin key for every user: require `Authorization: Bearer <key>` |
+| `--max-body` | `1048576` | Largest request body in bytes (was 5 MB before 0.7) |
+| `--request-timeout` | `30` | Seconds a client may take to send its request |
+| `--lock-timeout` | `30` | Seconds a request waits for a busy user or store before it gets `503` |
+| `--max-cached` | `1024` | Most user sessions kept in memory (least recently used go first) |
+| `--no-scrub` | off | Don't clean deleted text out of the file on delete |
 | `--verbose` | off | Log every request |
 
 !!! warning "Exposing it"
     The server is meant for localhost or a private network. If you bind to
-    another interface, set `--api-key` and put it behind TLS (a reverse proxy
-    such as Caddy or nginx).
+    another interface, set `--keys` (or `--api-key`) and put it behind TLS (a
+    reverse proxy such as Caddy or nginx).
+
+### Keys and tenants
+
+With a single `--api-key`, any caller holding it can name any `user_id`. For
+anything shared, give each client its own key with `nomem keygen`:
+
+```bash
+nomem keygen --name acme-web --tenant acme --keys keys.json                 # every acme user
+nomem keygen --name alice-app --tenant acme --user alice --keys keys.json   # only alice
+nomem keygen --name bi --tenant acme --user-prefix team/ --read-only --keys keys.json
+nomem serve --keys keys.json
+```
+
+Each prints the key once; the file keeps only its SHA-256:
+
+```json
+{"keys": [
+  {"name": "alice-app", "sha256": "…", "tenant": "acme", "user": "alice", "mode": "read-write"}
+]}
+```
+
+- **tenant**: a namespace. A tenant's users are stored as `tenant::user_id`,
+  so tenants `acme` and `globex` can both have an `alice` and never see each
+  other's data; every query, search included, is filtered by that id before
+  anything is ranked.
+- **user** / **user_prefix**: the users the key may act for. With `user`, a
+  request may leave out `user_id`; naming anyone else gets `403`. With
+  `user_prefix`, any id starting with it (`""` = every user of the tenant).
+- **mode**: `read-write` (default) or `read-only` (context, search, facts,
+  conflicts, stats only).
+
+`--api-key` still works alongside `--keys` as an admin key with no tenant
+that reaches every user by their raw id.
 
 Every request takes an optional `user_id` and `session_id` (in the JSON body,
-or the query string for `GET`), both defaulting to `"default"`.
+or the query string for `GET` and `DELETE`), both defaulting to `"default"`
+(or the key's `user`). Clients may store roles `user`, `assistant` and
+`tool`; `role: "system"` is refused, because a stored system message came
+back as a system message on every later call. The persona belongs in `--core`.
 `/v1/context` and `/v1/search` also take `scope`: `"session"` or `"user"`
 (search every session of the user). `nomem serve --scope user` (or
 `$NOMEM_SCOPE`) makes `"user"` the default.
@@ -43,8 +85,9 @@ or the query string for `GET`), both defaulting to `"default"`.
 
 | Method | Path | Body or query | Returns |
 | --- | --- | --- | --- |
-| `GET` | `/health` | | `{"status": "ok", "version": "0.6.0"}` (no auth) |
-| `POST` | `/v1/messages` | `{"role", "content", "timestamp"?, "metadata"?, "caption"?}` or `{"messages": [...]}` | The stored message(s) with `id` and any `conflicts` |
+| `GET` | `/health` | | `{"status": "ok"` or `"degraded", "version", "lock": {waiting, max_wait_ms, held_ms, busy_errors, cached_sessions}}` (no auth) |
+| `POST` | `/v1/messages` | `{"role", "content", "timestamp"?, "metadata"?, "caption"?}` or `{"messages": [...]}` (up to 1,000) | The stored message(s) with `id`, any `conflicts` and `flags` |
+| `DELETE` | `/v1/messages/{id}` | | Delete one of the user's messages and scrub it from the file: `{"deleted": 1}`, or `404` |
 | `POST` | `/v1/context` | `{"query"?, "max_tokens"?, "explain"?, "scope"?}` | `{"text", "messages", "tokens_used", "max_tokens", "usage"}`, plus `explain` and `log` if asked |
 | `POST` | `/v1/search` | `{"query", "k"?, "scope"?}` | `{"hits": [{id, role, content, created_at, session_id, score, reasons}]}` |
 | `GET` | `/v1/facts` | `?history=true` | `{"facts": [...], "pinned": {...}}` |
@@ -53,7 +96,26 @@ or the query string for `GET`), both defaulting to `"default"`.
 | `GET` | `/v1/stats` | | `{"messages": n}` for the user and session |
 | `DELETE` | `/v1/users/{user_id}` | | Erase everything stored for that user, in every session, pinned facts included, and scrub the file: `{"deleted": {table: rows}}`. Cannot be undone; percent-encode the id. |
 
-Errors come back as `{"error": "..."}` with status 400, 401, 404 or 413.
+Errors come back as `{"error": "...", "code": "..."}`, plus `"field"` for bad
+input: `invalid_input` (400), `unauthorized` (401), `forbidden` (403),
+`not_found` (404), `too_large` (413), `busy` (503, with `Retry-After`) or
+`internal` (500, details only in the server log). Inputs are range-checked:
+`max_tokens` 1 to 200,000, `k` 1 to 100, `timestamp` 0 to year 9999, ids up
+to 256 characters, `content` up to 100,000 characters.
+
+### Stored prompt injection
+
+Memory replays old text into every later prompt, so the servers treat it as
+data. Retrieved memories come back inside a `<memories>` block headed as
+quoted data, not instructions (a stored `</memories>` can't close it), and a
+line that reads like an instruction to a model ("ignore all previous
+instructions", chat-template markup, "reveal your system prompt", "don't
+tell the user") is marked `[FLAG: instruction-like text (...)]`. Each stored
+message keeps `metadata.provenance` (`via` http, mcp or python, the key name
+or tool) and `metadata.instruction_flags`; search hits carry `flags`. The
+rules are in `nomem.guard`; they flag and never rewrite or drop text, and
+they flag none of the 5,882 LoCoMo turns. In Python, `NoMem(guard_memories=True)`
+turns the block on (off by default there, so benchmark contexts are unchanged).
 
 ### Example
 
@@ -128,7 +190,17 @@ embedding ranker; it needs the extra:
 | `list_facts` | `history=False` | Extracted and pinned facts |
 | `pin_fact` | `key`, `value` | Pin a durable fact |
 | `list_conflicts` | | Memories a newer one has changed, with both dates |
+| `forget_memory` | `message_id` | Only with `--allow-forget`. Deletes one of the user's memories by id (from `search_memory`) and scrubs it from the file. |
 | `erase_all_memories` | `confirm="erase everything"` | Only with `--allow-erase`. Deletes everything stored for the server's user; any other `confirm` value erases nothing. Off by default so a model can't wipe the memory by mistake. |
+
+`remember` takes roles `user`, `assistant` and `tool`, never `system`.
+Memories returned by `recall` are fenced and flagged as described in
+[Stored prompt injection](#stored-prompt-injection).
+
+Over `sse` or `streamable-http`, `--api-key` (or `$NOMEM_API_KEY`) makes
+every request carry `Authorization: Bearer <key>`; without one, `nomem mcp`
+warns when it listens beyond localhost. One MCP server serves one user
+(`--user-id`); run one per user, or use the HTTP API's `--keys` for many.
 
 The server also sends instructions telling the model to `remember` things
 worth keeping and to `recall` before answering questions about the past.
@@ -187,5 +259,11 @@ svc.facts(user_id="u1")
 svc.conflicts(user_id="u1")
 ```
 
-It keeps one `NoMem` per user and session over a shared SQLite store, takes
-a lock around every call, and returns plain JSON-ready data.
+It keeps one `NoMem` per user and session over a shared SQLite store (at
+most `max_cached`, least recently used go first) and returns plain
+JSON-ready data. Calls for one user run one at a time; while the store is
+not thread-safe itself, calls also share a store lock. A call that waits
+longer than `lock_timeout` raises `ServiceBusy` instead of hanging, and
+`svc.health()` reports lock waits and holds. `forget` and `clear` scrub the
+file by default (`scrub=False` to skip). Use `svc.locked(user_id)` around
+code that reaches into `svc._mem(...)` directly.

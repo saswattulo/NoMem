@@ -1,4 +1,5 @@
-"""Command line: ``nomem serve`` (HTTP API) and ``nomem mcp`` (MCP server)."""
+"""Command line: ``nomem serve`` (HTTP API), ``nomem mcp`` (MCP server) and
+``nomem keygen`` (a per-tenant API key for ``nomem serve --keys``)."""
 
 from __future__ import annotations
 
@@ -26,6 +27,12 @@ def _common(p: argparse.ArgumentParser, default_db: str = "nomem.db") -> None:
     p.add_argument("--rerank", action="store_true", default=bool(os.environ.get("NOMEM_RERANK")),
                    help="rerank the top 50 matches with a small cross-encoder "
                         "(needs nomem-ai[rerank]; about 200 ms per query), or set $NOMEM_RERANK")
+    p.add_argument("--max-cached", type=int, default=1024,
+                   help="most user sessions kept in memory at once (least recently used go first)")
+    p.add_argument("--lock-timeout", type=float, default=30.0,
+                   help="seconds a request waits for a busy user or store before it gets 503")
+    p.add_argument("--no-scrub", action="store_true",
+                   help="don't clean deleted text out of the file on delete (faster, less private)")
     p.add_argument("--quiet", action="store_true", help="don't print the startup banner")
 
 
@@ -69,7 +76,14 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8420)
     s.add_argument("--api-key", default=os.environ.get("NOMEM_API_KEY"),
-                   help="require 'Authorization: Bearer <key>' (or set $NOMEM_API_KEY)")
+                   help="one admin key for every user: require 'Authorization: Bearer <key>' "
+                        "(or set $NOMEM_API_KEY)")
+    s.add_argument("--keys", default=os.environ.get("NOMEM_KEYS"),
+                   help="JSON key file: one key per client, bound to a tenant and user(s), "
+                        "read-write or read-only (see nomem keygen; or set $NOMEM_KEYS)")
+    s.add_argument("--max-body", type=int, default=1024 * 1024, help="largest request body in bytes")
+    s.add_argument("--request-timeout", type=float, default=30.0,
+                   help="seconds a client may take to send a request")
     s.add_argument("--verbose", action="store_true", help="log every request")
 
     m = sub.add_parser("mcp", help="run the MCP server (stdio by default)")
@@ -81,6 +95,20 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
     m.add_argument("--port", type=int, default=None)
     m.add_argument("--allow-erase", action="store_true",
                    help="offer the erase_all_memories tool (deletes all of this user's memory)")
+    m.add_argument("--allow-forget", action="store_true",
+                   help="offer the forget_memory tool (deletes one memory by id)")
+    m.add_argument("--api-key", default=os.environ.get("NOMEM_API_KEY"),
+                   help="with sse/streamable-http, require 'Authorization: Bearer <key>' "
+                        "(or set $NOMEM_API_KEY)")
+
+    k = sub.add_parser("keygen", help="make an API key for nomem serve --keys")
+    k.add_argument("--name", required=True, help="a label for the key, shown in provenance")
+    k.add_argument("--tenant", help="tenant namespace (A-Z a-z 0-9 _ . -)")
+    who = k.add_mutually_exclusive_group()
+    who.add_argument("--user", help="the one user this key may act for")
+    who.add_argument("--user-prefix", default="", help="users whose id starts with this")
+    k.add_argument("--read-only", action="store_true", help="search and context only")
+    k.add_argument("--keys", help="append the entry to this key file (created if missing)")
 
     sub.add_parser("logo", help="print the NoMem logo")
 
@@ -90,6 +118,8 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
 
         print(wordmark(use_color(sys.stdout)))
         return 0
+    if args.cmd == "keygen":
+        return _keygen(args)
 
     from .service import MemoryService
 
@@ -100,7 +130,8 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
         extra["reranker"] = CrossEncoderReranker()
     args.db = _db_path(args.db)
     service = MemoryService(args.db, max_tokens=args.max_tokens, core=args.core,
-                            embedder=args.embedder, scope=args.scope, **extra)
+                            embedder=args.embedder, scope=args.scope, scrub=not args.no_scrub,
+                            max_cached=args.max_cached, lock_timeout=args.lock_timeout, **extra)
     if not args.quiet:
         from .banner import print_banner
 
@@ -108,16 +139,48 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
                  else f"MCP over {args.transport} · user {args.user_id}")
         print_banner([where, f"{_shown(args.db)} · {args.max_tokens}-token budget"])
     if args.cmd == "serve":
+        from .auth import KeyRing
         from .http_api import serve
 
-        if args.host not in ("127.0.0.1", "localhost", "::1") and not args.api_key:
-            print("warning: listening beyond localhost with no --api-key", file=sys.stderr)
-        serve(service, args.host, args.port, args.api_key, args.verbose)
+        ring = KeyRing.build(args.api_key, args.keys)
+        _warn_open(args.host, bool(ring), "--keys or --api-key")
+        serve(service, args.host, args.port, ring, args.verbose, args.max_body, args.request_timeout)
     else:
         from .mcp_server import run
 
+        if args.transport != "stdio":
+            _warn_open(args.host or "127.0.0.1", bool(args.api_key), "--api-key")
         run(service, args.user_id, args.session_id, args.transport, args.host, args.port,
-            args.allow_erase)
+            args.allow_erase, api_key=args.api_key, allow_forget=args.allow_forget)
+    return 0
+
+
+def _warn_open(host: str, has_key: bool, flag: str) -> None:
+    if host not in ("127.0.0.1", "localhost", "::1") and not has_key:
+        print(f"warning: listening beyond localhost with no {flag}", file=sys.stderr)
+
+
+def _keygen(args) -> int:
+    import json
+
+    from .auth import key_entry, new_key
+
+    secret = new_key()
+    entry = key_entry(secret, args.name, args.tenant, args.user, args.user_prefix, args.read_only)
+    if args.keys:
+        path = os.path.expanduser(args.keys)
+        data = {"keys": []}
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        data.setdefault("keys", []).append(entry)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        print(f"added key {args.name!r} to {path}", file=sys.stderr)
+    else:
+        print(json.dumps(entry))
+    print(f"key (shown once, give it to the client): {secret}", file=sys.stderr)
     return 0
 
 

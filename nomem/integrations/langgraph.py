@@ -218,7 +218,7 @@ class NoMemStore(BaseStore):
 
     def batch(self, ops: Iterable) -> list:
         out = []
-        with self.service._lock:
+        with self.service.exclusive():
             for op in ops:
                 if isinstance(op, GetOp):
                     out.append(self._get(op))
