@@ -31,9 +31,15 @@ It is exact for whatever counter you use. With `tiktoken` installed
 others. Without it, `ApproxCounter` is about 15% off, so leave headroom.
 
 **Does it work for languages other than English?**
-Storage, keyword search, the budget and the log work in any language. The
-rule-based annotators (facts, dates, update cues) are English-only today;
-pluggable pattern packs are on the roadmap.
+Storage, keyword search, duplicate detection, the budget and the log work in
+any language. Text is indexed after Unicode normalisation (NFKC, case
+folding, zero-width characters removed), words keep their combining marks
+(Hindi, Arabic, Thai), and Chinese, Japanese and Thai are searched by
+character pairs, so "東京" finds "東京に住んでいます" (see
+[Text normalisation](retrieval.md#text-normalisation)). Names with accents
+("José", "Málaga") are found as entities. The rule-based annotators (facts,
+dates, update cues) are English-only today; pluggable pattern packs are on
+the roadmap.
 
 **How big can it get?**
 One user with 100,000 real chat messages: `search` takes 34 ms and
