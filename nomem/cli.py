@@ -151,7 +151,7 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
         if args.transport != "stdio":
             _warn_open(args.host or "127.0.0.1", bool(args.api_key), "--api-key")
         run(service, args.user_id, args.session_id, args.transport, args.host, args.port,
-            args.allow_erase, args.api_key, args.allow_forget)
+            args.allow_erase, api_key=args.api_key, allow_forget=args.allow_forget)
     return 0
 
 
