@@ -258,3 +258,9 @@ def test_hedge_lowers_update_confidence():
     sure = conf("The team meeting moved to 4pm.")
     hedged = conf("I think the team meeting moved to 4pm.")
     assert sure > hedged
+
+
+@pytest.mark.parametrize("text", ["My - not sure.", "my ... no", "Our 'not' list", "n't", "", "   ", "?!", "My **notes** aren't done"])
+def test_scope_never_raises_on_odd_text(text):
+    scopes(text)
+    A.extract_slots(text)

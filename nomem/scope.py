@@ -131,7 +131,7 @@ def about_someone_else(clause: str) -> bool:
     if _FIRST_PERSON.search(clause):
         return False
     mine = [m.group(1).lower() for m in _MY_THING.finditer(clause)]
-    if clause.lstrip(" \"'(").lower().startswith(("my ", "our ")):
+    if mine and clause.lstrip(" \"'(").lower().startswith(("my ", "our ")):
         return mine[0] in PEOPLE or (len(mine) > 1 and mine[0] in ("best", "older", "younger", "little", "big"))
     some = _SOME_OF_MY.search(clause)
     if some:
