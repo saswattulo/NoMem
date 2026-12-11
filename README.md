@@ -42,7 +42,7 @@ need the latest of both.
 ```python
 from nomem import NoMem
 
-mem = NoMem(max_tokens=300, user_id="saswat", db="memory.db")
+mem = NoMem(max_tokens=400, user_id="saswat", db="memory.db")
 
 mem.add_user("I live in Pune and work as a backend engineer.")
 mem.add_user("My flight to Tokyo leaves at 9am on Friday.")

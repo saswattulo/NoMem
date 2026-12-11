@@ -219,11 +219,16 @@ def _r_day_after_tomorrow(m, now):
     return (*_days(d), _fmt_day(d), True)
 
 
+# Looked for in the 64 characters before "yesterday" only: searching the whole
+# prefix made every mention cost the length of the text (quadratic).
+_LIKE_YESTERDAY = re.compile(r"\blike\s+(?:it\s+was\s+)?(?:just\s+)?$", re.I)
+
+
 @_rule(r"\b(yesterday|last\s+night|today|tonight|this\s+(?:morning|afternoon|evening)|"
        r"earlier\s+today|tomorrow(?:\s+(?:morning|afternoon|evening|night))?)\b")
 def _r_named_day(m, now):
     w = m.group(1).lower()
-    if w == "yesterday" and re.search(r"\blike\s+(?:it\s+was\s+)?(?:just\s+)?$", m.string[:m.start()], re.I):
+    if w == "yesterday" and _LIKE_YESTERDAY.search(m.string, max(0, m.start() - 64), m.start()):
         return None  # "feels like just yesterday": an idiom, not a date
     k = -1 if w in ("yesterday", "last night") else 1 if w.startswith("tomorrow") else 0
     d = now + timedelta(days=k)
@@ -350,13 +355,16 @@ def _r_weekday_abbr_ln(m, now):
     return _weekday_ref(m.group(1).lower(), _DAY_ABBR[m.group(2).lower()], m, now)
 
 
+_DATE_AFTER = re.compile(r",?\s+(?:the\s+)?\d")
+
+
 @_rule(rf"\b{_DAY_RE}\b(?!s\b|'s\b)")
 def _r_bare_weekday(m, now):
     """"I went for a check-up Monday", "See you Friday!": only with a clear tense."""
     before = m.string[max(0, m.start() - 8):m.start()]
     if re.search(r"\b(?:every|on|last|this|next|past|coming|of)\s+$", before):
         return None  # handled by the rules above, or habitual / a date ("Friday, 5 May")
-    if re.match(r",?\s+(?:the\s+)?\d", m.string[m.end():]):
+    if _DATE_AFTER.match(m.string, m.end()):
         return None  # "Friday 5 May": an absolute date follows
     return _weekday_ref("", _WEEKDAYS[m.group(1).lower()], m, now)
 
@@ -537,13 +545,22 @@ _NOT_PAST_BEFORE_ED = {"am", "m", "is", "are", "re", "be", "being", "been", "get
                        "s", "need", "needs", "fully", "totally", "will", "ll"}
 
 
+# How far a clause reaches either side of a match. Unpunctuated text (a
+# pasted transcript) otherwise makes every clause the whole text, and every
+# date in it costs the length of the text: 72 KB took 49 s to store.
+CLAUSE_CHARS = 200
+
+
 def _clause(m: re.Match) -> str:
-    """The sentence around a match, lower-cased."""
+    """The sentence around a match, lower-cased, at most ``CLAUSE_CHARS`` each side."""
     s = m.string
-    a = max(s.rfind(p, 0, m.start()) for p in ".!?;\n") + 1
-    b = len(s)
+    lo = max(0, m.start() - CLAUSE_CHARS)
+    hi = min(len(s), m.end() + CLAUSE_CHARS)
+    a = max(s.rfind(p, lo, m.start()) for p in ".!?;\n")
+    a = lo if a == -1 else a + 1
+    b = hi
     for p in ".!?;\n":
-        j = s.find(p, m.end())
+        j = s.find(p, m.end(), hi)
         if j != -1:
             b = min(b, j)
     return s[a:b].lower()

@@ -22,10 +22,11 @@ Example
 from __future__ import annotations
 
 import re
+import threading
 import time
 import warnings
 from datetime import datetime
-from functools import lru_cache
+from functools import lru_cache, wraps
 from typing import Any, Optional, Union
 
 from . import annotate as A
@@ -35,7 +36,7 @@ from .conflicts import (ConflictConfig, detect as detect_conflicts, slot_conflic
                         snippet, speaker_key)
 from .models import ContextResult, LogEntry, Message, with_captions
 from .retrieval import Hit, RetrievalConfig, Retriever, slot_matches
-from .store import SQLiteStore, open_store
+from .store import SQLiteStore, open_store, retry_busy
 from .textnorm import flags as text_flags
 from .tokens import TokenCounter, default_counter
 from .updates import mention_labels
@@ -44,6 +45,31 @@ from .updates import mention_labels
 SEARCH_K = 5  # default k for search() / search_hits()
 SCOPES = ("session", "user")  # what archival search reads: this session, or all the user's
 
+
+
+def _locked(fn):
+    """Run a NoMem method under its store's lock (see :func:`_store_lock`)."""
+    @wraps(fn)
+    def call(self, *args, **kwargs):
+        with self._lock:
+            return fn(self, *args, **kwargs)
+    return call
+
+
+def _store_lock(store) -> "threading.RLock":
+    """The reentrant lock shared by every NoMem on ``store``.
+
+    Built-in stores make one; a custom store without one gets one attached,
+    so two NoMems sharing it still take turns.
+    """
+    lock = getattr(store, "_lock", None)
+    if lock is None:
+        lock = threading.RLock()
+        try:
+            store._lock = lock
+        except AttributeError:  # pragma: no cover - slotted custom store
+            pass
+    return lock
 
 class NoMem:
     """Token-budgeted, transparent memory for one ``user_id`` + ``session_id``.
@@ -163,6 +189,10 @@ class NoMem:
         self.archival_max_ratio = archival_max_ratio
         self._owns_store = isinstance(db, str)
         self.store = open_store(db)
+        # NoMem is safe to share across threads: every public method holds
+        # the store's lock, and add() writes the message and every index
+        # built from it as one transaction.
+        self._lock = _store_lock(self.store)
         self._log: list[LogEntry] = []
         self.annotate = annotate
         self.facts_ratio = facts_ratio
@@ -216,6 +246,33 @@ class NoMem:
         if flags:
             metadata = {**(metadata or {}), "text_flags": flags}
         tokens = self.counter.count_message(role, content)
+        with self._lock:
+            return retry_busy(lambda: self._transaction(role, content, tokens, metadata, timestamp))
+
+    def _transaction(self, role: str, content: str, tokens: int, metadata: Optional[dict],
+                     timestamp: Optional[float]) -> Message:
+        """One attempt at :meth:`add`: all of it is written, or none of it."""
+        begin = getattr(self.store, "begin", None)
+        try:
+            if begin is not None:
+                begin()
+            msg = self._write(role, content, tokens, metadata, timestamp)
+            self.store.commit()
+        except BaseException:
+            self._rollback()
+            raise
+        return msg
+
+    def _rollback(self) -> None:
+        """Undo a failed add(): no message is left half indexed."""
+        rollback = getattr(self.store, "rollback", None)
+        if rollback is not None:
+            rollback()
+        self._drop_vector_cache()
+
+    def _write(self, role: str, content: str, tokens: int, metadata: Optional[dict],
+               timestamp: Optional[float]) -> Message:
+        """Store the message and its indexes, uncommitted (see :meth:`add`)."""
         msg = self.store.add_message(
             self.user_id, self.session_id, role, content, tokens, metadata,
             created_at=timestamp, commit=False,
@@ -225,7 +282,7 @@ class NoMem:
                 self.embedder.index(self.store, msg, self.user_id, self.session_id)
             except Exception as e:  # the message must not be lost to a failing model
                 warnings.warn(f"embedder failed, message {msg.id} is stored without a vector "
-                              f"(keyword search still finds it): {e!r}", RuntimeWarning, stacklevel=2)
+                              f"(keyword search still finds it): {e!r}", RuntimeWarning, stacklevel=3)
         if self.annotate:
             speaker = (metadata or {}).get("speaker") or A.speaker_of(content)
             ann = A.annotate(content, msg.created_at, subject=speaker or "user")
@@ -242,7 +299,6 @@ class NoMem:
                     if c.older_id not in linked:
                         self.store.add_conflict(self.user_id, c.older_id, c.newer_id, c.kind,
                                                 c.detail, c.confidence, c.attribute)
-        self.store.commit()
         return msg
 
     def _apply_slots(self, slots: list, msg: Message) -> set[int]:
@@ -327,6 +383,7 @@ class NoMem:
         """
         return [h.message for h in self.search_hits(query, k, scope=scope)]
 
+    @_locked
     def search_hits(self, query: str, k: Optional[int] = None, *,
                     scope: Optional[str] = None) -> list[Hit]:
         """Like :meth:`search`, with scores and the rankers that found each hit.
@@ -341,6 +398,7 @@ class NoMem:
         return self.retriever.search(query, k, time.time(),
                                      None if scope == "user" else self.session_id)
 
+    @_locked
     def sessions(self) -> list[str]:
         """This user's session ids that hold messages, oldest first."""
         return self.store.session_ids(self.user_id)
@@ -351,18 +409,22 @@ class NoMem:
         _check_scope(scope)
         return scope
 
+    @_locked
     def remember(self, key: str, value: str) -> None:
         """Pin a durable fact for this user; it joins the state card."""
         self.store.upsert_fact(self.user_id, key, value)
 
+    @_locked
     def facts(self, subject: Optional[str] = None) -> list[dict]:
         """Current slot facts (``valid_to`` unset), oldest first."""
         return self.store.current_slots(self.user_id, subject)
 
+    @_locked
     def fact_history(self) -> list[dict]:
         """Every slot fact ever recorded, including superseded ones."""
         return self.store.slot_history(self.user_id)
 
+    @_locked
     def conflicts(self, message_id: Optional[int] = None) -> list[dict]:
         """Pairs of memories where a newer one may contradict an older one.
 
@@ -382,6 +444,7 @@ class NoMem:
                             "older_at": o.created_at, "newer_at": n.created_at})
         return out
 
+    @_locked
     def build_context(self, query: Optional[str] = None, *,
                       scope: Optional[str] = None) -> ContextResult:
         """Assemble a prompt guaranteed to fit ``max_tokens``.
@@ -881,6 +944,7 @@ class NoMem:
 
     # -- forgetting ------------------------------------------------------
 
+    @_locked
     def forget(self, message_ids: Union[int, list[int]], *, scrub: bool = False) -> int:
         """Delete stored messages of this user, and every index built from them.
 
@@ -908,10 +972,12 @@ class NoMem:
             self.store.scrub()
         return n
 
+    @_locked
     def forget_session(self, *, scrub: bool = False) -> int:
         """Delete every message of this ``user_id`` + ``session_id``. Pinned facts stay."""
         return self.forget(self.store.message_ids(self.user_id, self.session_id), scrub=scrub)
 
+    @_locked
     def erase_user(self) -> dict[str, int]:
         """Delete everything stored for this ``user_id``, in every session.
 
@@ -939,6 +1005,7 @@ class NoMem:
         """Decisions from the most recent :meth:`build_context` call."""
         return self._log
 
+    @_locked
     def message_count(self) -> int:
         return self.store.count_messages(self.user_id, self.session_id)
 

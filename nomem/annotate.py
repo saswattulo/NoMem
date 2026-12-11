@@ -436,15 +436,22 @@ class Annotation:
     simhash: int
 
 
+# Entities, facts, dates and keyphrases come from the first ANNOTATE_CHARS
+# characters only, so a pasted document can't hold up a write. The whole text
+# is still stored, keyword-indexed and hashed.
+ANNOTATE_CHARS = 65536
+
+
 def annotate(text: str, ref_time: float, subject: str = "user") -> Annotation:
-    ents = entities(text)
-    sl = extract_slots(text, subject)
+    head = text[:ANNOTATE_CHARS]
+    ents = entities(head)
+    sl = extract_slots(head, subject)
     return Annotation(
         entities=ents,
-        keyphrases=keyphrases(text),
-        times=parse_times(text, ref_time),
+        keyphrases=keyphrases(head),
+        times=parse_times(head, ref_time),
         slots=sl,
-        importance=importance(text, sl, ents),
+        importance=importance(head, sl, ents),
         norm_hash=norm_hash(text),
         simhash=simhash(text),
     )

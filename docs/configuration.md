@@ -36,7 +36,7 @@ NoMem(
 | `session_id` | `"default"` | Scope for messages and the recent window. |
 | `scope` | `"session"` | What archival search reads: `"session"` (this session) or `"user"` (every session of this user, for cross-session recall). `search()`, `search_hits()` and `build_context()` take `scope=` to override it per call. |
 | `db` | `":memory:"` | SQLite path, `":memory:"`, a Postgres URL (`postgresql://...`, see [Postgres](postgres.md)), or a shared `SQLiteStore` / `PostgresStore`. |
-| `counter` | best available | A `TokenCounter`. `OpenAICounter` if `tiktoken` is installed, else `ApproxCounter`. |
+| `counter` | best available | A `TokenCounter`. `OpenAICounter` if `tiktoken` is installed and loads, else `ScriptCounter`. |
 | `retrieval_top_k` | `30` | Matches `build_context` considers per query, packed best first until the archival share is full. (`search()` returns 5 unless you pass `k`.) |
 | `archival_ratio` | `0.3` | Budget share (after core) reserved for retrieved memories. Unused share rolls over. |
 | `archival_max_ratio` | `0.9` | How far that share may stretch for a direct match that does not fit, taking tokens from the oldest recent turns. Set it to `archival_ratio` for a fixed slice. At 0.9 retrieval can leave 10% for recent conversation; use 0.6 to keep more. |

@@ -49,7 +49,7 @@ from nomem import NoMem
 def march(day):  # each message gets the date it was said
     return datetime(2026, 3, day).timestamp()
 
-mem = NoMem(max_tokens=300, user_id="saswat")
+mem = NoMem(max_tokens=400, user_id="saswat")
 
 mem.add_user("I live in Pune and work as a backend engineer.", timestamp=march(1))
 mem.add_user("My flight to Tokyo leaves at 9am on 27 March.", timestamp=march(2))
@@ -62,7 +62,7 @@ mem.add_user("I moved to Bangalore last week!", timestamp=march(20))
 mem.add_user("Actually my flight got moved to 11am.", timestamp=march(25))
 
 ctx = mem.build_context(query="when is my flight, and where do I live now?")
-print(ctx.text)       # at most 300 tokens: it always fits
+print(ctx.text)       # at most 400 tokens: it always fits
 print(ctx.explain())  # why every line is there, and what was dropped
 ```
 
