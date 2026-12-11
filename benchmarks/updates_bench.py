@@ -31,6 +31,9 @@ sys.path.insert(0, str(ROOT))
 
 from nomem import ApproxCounter, NoMem  # noqa: E402
 
+from negation_sets import (NEG_DEV_CONTROLS, NEG_DEV_UPDATES, NEG_HELDOUT_CONTROLS,  # noqa: E402
+                           NEG_HELDOUT_UPDATES, is_safety)
+
 # (older, newer, question, needle in older, needle in newer)
 UPDATES = [
     ("I live in Pune.", "I moved to Bangalore last week!", "where do I live?", "Pune", "Bangalore"),
@@ -395,7 +398,9 @@ def run(mem_kwargs=None, verbose: bool = False, locomo: bool = True) -> dict:
            "dev": evaluate(HELDOUT_UPDATES, HELDOUT_CONTROLS, mem_kwargs, verbose),
            "dev2": evaluate(HELDOUT2_UPDATES, HELDOUT2_CONTROLS, mem_kwargs, verbose),
            "dev3": evaluate(HELDOUT3_UPDATES, HELDOUT3_CONTROLS, mem_kwargs, verbose),
-           "heldout": evaluate(HELDOUT4_UPDATES, HELDOUT4_CONTROLS, mem_kwargs, verbose)}
+           "dev4": evaluate(HELDOUT4_UPDATES, HELDOUT4_CONTROLS, mem_kwargs, verbose),
+           "neg_dev": evaluate(NEG_DEV_UPDATES, NEG_DEV_CONTROLS, mem_kwargs, verbose),
+           "neg_heldout": evaluate(NEG_HELDOUT_UPDATES, NEG_HELDOUT_CONTROLS, mem_kwargs, verbose)}
     if locomo:
         out["locomo"] = locomo_flags(mem_kwargs, verbose)
     return out
@@ -406,12 +411,14 @@ def evaluate(UPDATES, CONTROLS, mem_kwargs, verbose: bool = False) -> dict:
     found = surfaced = 0
     kinds: dict = {}
     misses = []
+    safety_found = 0
     for old, new, q, n_old, n_new in UPDATES:
         mem, a, b = _session(old, new, rng, mem_kwargs)
         link = [c for c in _linked(mem, a, b) if c["older_id"] == a.id]
         if link:
             found += 1
             kinds[link[0]["kind"]] = kinds.get(link[0]["kind"], 0) + 1
+            safety_found += is_safety(old)
         else:
             misses.append(new)
         text = mem.build_context(query=q).text
@@ -442,6 +449,11 @@ def evaluate(UPDATES, CONTROLS, mem_kwargs, verbose: bool = False) -> dict:
         "false_flag_rate": round(100 * len(false_flags) / len(CONTROLS), 1),
         "missed": misses,
         "false_flag_pairs": [f"{x} | {y}" for x, y, _ in false_flags],
+        # Safety slots (allergies, medication, diet, accessibility) counted on their own.
+        "safety_updates": sum(is_safety(u[0]) for u in UPDATES),
+        "safety_detected": safety_found,
+        "safety_controls": sum(is_safety(x) for x, _ in CONTROLS),
+        "safety_false_flags": sum(is_safety(x) for x, _, _ in false_flags),
     }
     return out
 

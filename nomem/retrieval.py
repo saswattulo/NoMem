@@ -344,6 +344,10 @@ SLOT_SYNONYMS = {
     "employer": {"work", "employer", "company", "job"},
     "diet": {"diet", "eat", "vegetarian", "vegan", "food"},
     "allergy": {"allergy", "allergic", "allergies"},
+    "intolerance": {"intolerant", "intolerance", "intolerances", "allergy", "allergies", "diet"},
+    "medication": {"medication", "medications", "medicine", "meds", "pills", "prescription", "take"},
+    "accessibility": {"accessibility", "wheelchair", "disability", "access", "hearing", "sight"},
+    "relationship": {"single", "married", "engaged", "relationship", "partner", "divorced"},
     "likes": {"like", "likes", "love", "enjoy", "favorite", "favourite", "prefer"},
     "dislikes": {"dislike", "hate", "avoid"},
 }

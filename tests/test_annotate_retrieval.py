@@ -47,7 +47,9 @@ def test_slots_are_conservative_first_person_facts():
     assert s == {("name", "Saswat", False), ("location", "Bangalore", False),
                  ("allergy", "peanuts", False)}
     assert A.extract_slots("Do you live in Paris?") == []           # questions are not facts
-    assert A.extract_slots("I am not allergic to cats.") == []       # negation blocks
+    # A negation never asserts a fact: it can only close one.
+    assert [(x.attribute, x.value, x.negated) for x in A.extract_slots("I am not allergic to cats.")] == [
+        ("allergy", "cats", True)]
     neg = A.extract_slots("I don't like coffee anymore.")
     assert [(x.attribute, x.value, x.negated) for x in neg] == [("likes", "coffee", True)]
     moved = A.extract_slots("I moved to Berlin last month.")
