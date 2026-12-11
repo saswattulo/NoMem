@@ -283,3 +283,19 @@ def test_mcp_http_transports_require_the_key():
         finally:
             server.should_exit = True
             t.join(5)
+
+
+def test_cli_keygen_writes_a_hashed_entry(tmp_path, capsys):
+    from nomem.auth import KeyRing
+    from nomem.cli import main
+
+    path = tmp_path / "keys.json"
+    assert main(["keygen", "--name", "web", "--tenant", "acme", "--user-prefix", "team/",
+                 "--keys", str(path)]) == 0
+    secret = capsys.readouterr().err.split("shown once, give it to the client): ")[1].strip()
+    assert secret not in path.read_text()
+    key = KeyRing.build(keys_file=str(path)).lookup(secret)
+    assert key.tenant == "acme" and key.user_prefix == "team/" and key.writable
+    assert main(["keygen", "--name", "ro", "--user", "ann", "--read-only"]) == 0
+    entry = json.loads(capsys.readouterr().out)
+    assert entry["mode"] == "read-only" and entry["user"] == "ann" and "sha256" in entry
