@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Long messages no longer stall:** a 72 KB unpunctuated message took
+  ~49 s to add and ~22 s for each later `build_context` that retrieved it,
+  because date rules rescanned the whole text for every weekday or
+  "yesterday". The sentence read around a date is now at most 200
+  characters each side, and entities, facts and dates come from the first
+  64 KB of a message (it is still stored and keyword-indexed whole). 72 KB
+  now takes 0.5 s to add and 0.2 s to read.
 - **Thread safety:** one `NoMem` (or several on one store) can be shared
   across threads. Every public method takes the store's reentrant lock, and
   `add()` writes the message and all its indexes in one transaction that is
