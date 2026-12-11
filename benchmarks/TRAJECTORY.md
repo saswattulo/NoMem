@@ -125,7 +125,10 @@ for the negation detector. The sealed set was written by the same session that
 then wrote the rules, before any rule existed, so it is held out from tuning
 but not blind. Keyword only. Write cost: LoCoMo add p50 0.68 -> 0.80 ms
 (scope cues are cached per sentence); LoCoMo R@5 61.9 -> 62.2, ctx 77.2 ->
-77.3.
+77.3. LongMemEval (470, keyword only): search recall unchanged, build_context
+ctx 77.8 -> 77.4 (preference 57.8 -> 54.4 on 30 questions, about one
+question; the state card now carries the new slots). Every one of the
+189,515 unique LongMemEval turns goes through `extract_slots` without error.
 
 Step 7 held-out check: tuned weights also win on each half of LoCoMo separately
 (conversations 0-4: R@5 55.5 -> 59.4 vs old Model2Vec settings; conversations 5-9:
