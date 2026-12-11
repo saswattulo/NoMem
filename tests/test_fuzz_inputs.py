@@ -65,13 +65,7 @@ BAD_ADDS = {
     "nan-timestamp": dict(content="hello", timestamp=float("nan")),
     "surrogate": dict(content="hi \ud800"),
     "unserialisable-metadata": dict(content="hello", metadata={"tags": {1, 2}}),
-    "millisecond-timestamp": pytest.param(
-        dict(content="hello", timestamp=1_765_400_000_000),
-        marks=pytest.mark.xfail(strict=True, reason=(
-            "New bug: a timestamp in milliseconds (e.g. JavaScript Date.now()) makes "
-            "temporal.find() raise 'year out of range', after the row and FTS entry are "
-            "written; the next add() commits that half-indexed message. The rollback part "
-            f"is audit #1 (one transaction per add), {AUDIT}"))),
+    "millisecond-timestamp": dict(content="hello", timestamp=1_765_400_000_000),
 }
 
 
