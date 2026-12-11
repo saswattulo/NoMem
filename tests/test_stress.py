@@ -15,8 +15,6 @@ from nomem import MemoryService, NoMem
 
 pytestmark = pytest.mark.stress
 
-AUDIT = "https://claude.ai/artifact/DX1z3PMzymWjgBPtir7irM"
-
 
 def _counts(conn, user_id=None):
     where, args = ("WHERE user_id = ?", (user_id,)) if user_id else ("", ())
@@ -45,9 +43,6 @@ def _run_threads(n, target):
     return errors
 
 
-@pytest.mark.xfail(strict=False, reason=(
-    "audit #1: one NoMem shared across threads raises IntegrityError / 'bad parameter "
-    f"or other API misuse' and leaves messages out of the keyword index; {AUDIT}"))
 def test_threads_sharing_one_nomem_lose_nothing(tmp_path):
     threads, per = 8, 200
     with warnings.catch_warnings():
@@ -102,9 +97,6 @@ def _writer(path, i, per, q):
     q.put(errors)
 
 
-@pytest.mark.xfail(strict=False, reason=(
-    "audit #6: the SQLite file uses the rollback journal with no busy_timeout, so "
-    f"concurrent processes get 'database is locked' and lose writes; {AUDIT}"))
 def test_processes_sharing_one_file_lose_no_writes(tmp_path):
     path = str(tmp_path / "shared.db")
     NoMem(db=path).close()  # create the schema once, before the race
