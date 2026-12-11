@@ -224,6 +224,7 @@ class NoMem:
         flagged in ``metadata["text_flags"]`` (``"hidden-chars"``,
         ``"mixed-script"``).
         """
+        timestamp = _check_timestamp(timestamp)
         if caption:
             caps = [caption] if isinstance(caption, str) else [c for c in caption if c]
             content = with_captions(content, caps)
@@ -1004,6 +1005,22 @@ class NoMem:
         """
         if self._owns_store:
             self.store.close()
+
+
+def _check_timestamp(ts: Optional[float]) -> Optional[float]:
+    """Reject a timestamp that dates can't be computed from, before anything is written.
+
+    The usual mistake is milliseconds (JavaScript's ``Date.now()``): today in
+    milliseconds is the year ~57,000 in seconds, past what ``datetime`` holds.
+    """
+    if ts is None:
+        return None
+    try:
+        datetime.fromtimestamp(ts)
+    except (ValueError, OverflowError, OSError):
+        hint = " It looks like milliseconds; divide by 1000." if 1e11 < abs(ts) < 1e16 else ""
+        raise ValueError(f"timestamp must be epoch seconds within years 1-9999, got {ts!r}.{hint}") from None
+    return ts
 
 
 def _check_scope(scope: str) -> None:

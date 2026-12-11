@@ -1,0 +1,33 @@
+name: stress
+
+# Slow load tests, kept out of the per-PR test job: many threads and
+# processes on one store, 500 KB messages, and Hypothesis with many more
+# random examples. Runs nightly, by hand, and on PRs that change these tests.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tests/conftest.py"
+      - "tests/test_properties.py"
+      - "tests/test_fuzz_inputs.py"
+      - "tests/test_stress.py"
+      - ".github/workflows/stress.yml"
+
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HYPOTHESIS_PROFILE: stress
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Stress tests (threads, processes, very large inputs)
+        run: pytest -m stress -rxX --durations=10
+      - name: Property and fuzz tests with many more examples
+        run: pytest -q -rxX tests/test_properties.py tests/test_fuzz_inputs.py
