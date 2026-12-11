@@ -41,6 +41,7 @@ except ImportError:  # pragma: no cover - exercised only without numpy
     _np = None
 
 from .ann import IndexConfig, VectorIndex
+from .textnorm import clean
 
 
 class Embedder(ABC):
@@ -323,7 +324,8 @@ class Model2VecEmbedder(Embedder):
         self._model = StaticModel.from_pretrained(model)
 
     def encode(self, texts: list[str]) -> list[list[float]]:
-        return [list(map(float, v)) for v in self._model.encode(texts)]
+        # NFKC and no zero-width characters: "Berl\u200bin" embeds as "Berlin".
+        return [list(map(float, v)) for v in self._model.encode([clean(t) for t in texts])]
 
 
 class SentenceTransformerEmbedder(Embedder):
@@ -337,6 +339,7 @@ class SentenceTransformerEmbedder(Embedder):
         self._model = SentenceTransformer(model, **kwargs)
 
     def encode(self, texts: list[str]) -> list[list[float]]:
+        texts = [clean(t) for t in texts]
         return [list(map(float, v)) for v in self._model.encode(texts, normalize_embeddings=True)]
 
 
