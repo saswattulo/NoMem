@@ -235,3 +235,18 @@ def test_bad_schema_name_is_refused():
 
     with pytest.raises(ValueError):
         PostgresStore(DSN, schema='x"; DROP TABLE y; --')
+
+
+def test_tenant_keys_are_isolated_on_postgres(pg):
+    from nomem.auth import ApiKey
+
+    svc = MemoryService(pg())
+    acme, globex = ApiKey("a", "acme", "alice"), ApiKey("g", "globex")
+    svc.add("My bank PIN is 4921.", user_id=acme.store_user(None, write=True))
+    svc.add("I like tea.", user_id=globex.store_user("alice", write=True))
+    assert [h["content"] for h in svc.search("bank PIN", user_id=globex.store_user("alice"))] != [
+        "My bank PIN is 4921."]
+    assert "4921" not in svc.context("bank PIN", user_id=globex.store_user("alice"))["text"]
+    svc.erase_user(globex.store_user("alice", write=True))
+    assert [h["content"] for h in svc.search("bank PIN", user_id=acme.store_user(None))] == [
+        "My bank PIN is 4921."]
