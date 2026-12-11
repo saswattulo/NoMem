@@ -15,14 +15,41 @@ the message that said it.
 | `employer` | "I work at Acme." | single value |
 | `diet` | "I'm vegetarian." | single value |
 | `my <thing>` | "My favourite band is Radiohead." / "My dog is called Max." | single value |
+| `employer` | "I joined Stripe." (a name only) | single value |
+| `relationship` | "I'm single." / "We got married." | single value |
 | `allergy` | "I'm allergic to peanuts." | many values |
+| `intolerance` | "I'm lactose intolerant." | many values |
+| `medication` | "I'm on metformin." / "I take insulin twice a day." | many values |
+| `accessibility` | "I use a wheelchair." / "I'm hard of hearing." | many values |
 | `likes` / `dislikes` | "I love hiking." / "I can't stand olives." | many values |
 
-The patterns are deliberately conservative: questions are skipped, negations
-("I don't live in...") are not recorded as facts, and assistant turns never
-write facts about the user unless a speaker is named. Precision matters more
-than recall here, because a wrong fact on the card is worse than a missing
-one; the message itself is still stored and searchable either way.
+The patterns are deliberately conservative: questions are skipped and
+assistant turns never write facts about the user unless a speaker is named.
+Precision matters more than recall here, because a wrong fact on the card is
+worse than a missing one; the message itself is still stored and searchable
+either way.
+
+### Negation, hypotheticals, hedges and other people
+
+Each clause is read with ConText-style scope cues (`nomem.scope`, rules only,
+after the NegEx/ConText systems from clinical NLP). A negation ("not", "no
+longer", "never", "don't ... anymore", "stopped taking") covers its clause up
+to "but", "however" or a comma; "not only", "no doubt" and "can't wait" are
+not negations.
+
+| The clause is ... | Example | What happens |
+| --- | --- | --- |
+| negated | "I don't work at Google anymore, I joined Stripe." | closes `employer: Google`, opens `employer: Stripe`, links a conflict |
+| negated, but narrower than the fact | "I don't use a wheelchair at home." | nothing: only a cue like "anymore" may follow the value |
+| hypothetical | "If I get the job, I will move to Berlin." | no fact, no conflict |
+| about someone else | "My sister isn't vegetarian." | no fact, no conflict |
+| one occasion | "I didn't drink coffee this morning." | no fact, no conflict |
+| hedged | "I think I live in Leeds." / "Maybe I'm not allergic to cats." | no change, except on safety slots (below); update links lose confidence |
+
+**Safety slots** (`allergy`, `intolerance`, `medication`, `diet`,
+`accessibility`) are stricter: closing one always links a visible conflict,
+never a silent update; a hedged mention is still recorded; and a hedged
+negation links a conflict but keeps the fact, so the agent sees both.
 
 ```python
 mem.add_user("I live in Pune.")
@@ -35,7 +62,8 @@ mem.facts("user")    # filter by subject
 
 A new value for a single-valued attribute closes the old row (`valid_to` and
 `closed_by` are set) instead of deleting it, so you can always ask what used
-to be true. Saying "I don't like X" closes a `likes = X` fact.
+to be true. A negation closes the matching fact: "I don't like X" closes
+`likes = X`, "I'm not vegetarian any more" closes `diet = vegetarian`.
 
 ### Pinned facts
 
@@ -70,14 +98,15 @@ winner or rewrite anything. When a newer memory changes an older one, both
 are kept, linked as a *conflict*, and shown together with their dates, so the
 agent's own model decides what is true now.
 
-Three deterministic detectors run on every write:
+Four deterministic detectors run on every write:
 
 | Detector | Catches | Example |
 | --- | --- | --- |
 | `slot` | A single-valued fact gets a new value, or a like is negated | "I live in Pune" ... "I moved to Bangalore" |
 | `frame` | The same sentence with a different number, time, date or name | "I have 2 kids" ... "I have 3 kids" |
 | `update` | An update cue ("moved", "postponed", "now", "actually", "instead", "transferred", "went up" ...) plus a shared topic word and a changed value of the same type, from the same speaker | "My flight leaves at 9am" ... "Actually my flight got moved to 11am" |
-| `update` (ending) | The speaker quits, stops, sells or trades in something an earlier present-tense statement of theirs named | "I'm on the keto diet" ... "I stopped keto" |
+| `update` (ending) | The speaker quits, stops, sells or trades in something an earlier present-tense statement of theirs named, or the thing itself died or broke | "I'm on the keto diet" ... "I stopped keto"; "My phone is a Samsung" ... "the Samsung died" |
+| `negation` | A negated statement about the speaker with a news cue ("anymore", "no longer", "actually") whose topic words all appear in an earlier present-tense statement | "I have a car" ... "I don't have a car anymore" |
 
 Values are numbers (also in words: "two cars" is the same value as "2
 cars"), ordinals ("the 7th floor"), times, weekdays, upcoming dates and
@@ -122,12 +151,20 @@ The rules aim for precision:
   and committed before the latest rule changes and measured once at the end,
   they catch **21 of 30 with 0 false flags** (14 of 30 before the changes).
 - The previous held-out set (25 + 25) went from 20 of 25 to 25 of 25, but
-  its misses guided the changes, so that is not an independent number.
+  its misses guided the changes, so that is not an independent number. The
+  same goes for the 30-case set above after the negation round: its misses
+  ("pushed to", "got promoted", "I'm engaged now") were fixed, taking it to
+  25 of 30.
+- On a sealed negation set of 20 negated updates and 20 look-alikes
+  (someone else, a hypothetical, one occasion, a different thing, "not
+  only"), written before the negation rules and measured once at the end,
+  they catch **19 of 20 with 0 false flags** (2 of 20 before). On the 8
+  safety-slot pairs: 7 caught, 0 false flags.
 
-Still missed: changes said with a verb the rules don't know ("pushed to",
-"got promoted", "I'm engaged now"), a change of person ("my dad" -> "my
-wife"), and changes that share no topic word ("I bank with Barclays" ... "I
-moved my account to Monzo").
+Still missed: a change of person ("my dad" -> "my wife"), changes that share
+no topic word ("I bank with Barclays" ... "I moved my account to Monzo"),
+"in the morning" -> "in the evening", and a negation followed by a time
+phrase with no news cue ("I came off sertraline last month").
 
 ### Tuning
 
@@ -140,6 +177,7 @@ mem = NoMem(conflicts=ConflictConfig(
     show_per_memory=2,       # markers per memory (0 hides them)
     update=True,             # the update-cue detector
     frame=True,              # the frame detector
+    negation=True,           # the negation detector
 ))
 
 NoMem(conflicts=ConflictConfig(enabled=False))  # turn it off

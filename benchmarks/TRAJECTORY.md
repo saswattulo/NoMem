@@ -98,6 +98,35 @@ someone else's fact), "morning" -> "evening" with "mornings" in the reason,
 word. Write cost: conflict detection takes about 0.1 ms more per message
 (LoCoMo ingest, keyword only).
 
+Step 12, negation, hedge and experiencer scope (ConText-style, no model).
+Before any change, a negation set was written and committed
+(`benchmarks/negation_sets.py`): 36 negated updates and 36 look-alikes as a
+dev set, and 20 + 20 sealed, measured once before the changes and once at the
+end. Look-alikes are negations about someone else ("My sister isn't
+vegetarian"), inside a hypothetical ("If I didn't live in Pune, I'd ..."),
+limited to one occasion or setting ("I didn't drink coffee this morning", "I
+don't use a wheelchair at home"), about a different thing ("I'm not allergic
+to dogs"), or pseudo-negations ("I'm not only single", "I can't wait to ...").
+Safety-slot pairs (allergies, intolerances, medication, diet, accessibility)
+are counted on their own.
+
+| Step | Negation dev (36 + 36) | Safety dev (13 + 13) | Dev4 (30) | Older sets | Negation held-out (20 + 20) | LoCoMo pairs flagged |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12a. Baseline (main at 0.6.0) | 2/36, 0/36 ff | 0/13 | 21/30, 0/30 ff | tuned 40/40, dev 20/20, dev2 25/25, dev3 24/30 | **2/20, 0/20 ff** | 3 |
+| 12b. Slots read with scope cues: negated clauses close the matching slot value, hypotheticals and other people give no fact, hedges give none except on safety slots; new relationship, medication, intolerance and accessibility slots, "I joined <Name>" | 18/36, 0/36 ff | 12/13 | 22/30 | same | | 3 |
+| 12c. Negation detector for facts with no slot (news cue such as "anymore" required, not modal, all topic words in an earlier present-tense statement). Without the news-cue rule LoCoMo got 53 false links ("don't give up") | 36/36, 0/36 ff | 13/13 | 22/30 | same | | 3 |
+| 12d. Update verbs from the dev4 misses: "pushed to", "promoted", rank words as values, "the Samsung died" | 36/36 | 13/13 | 25/30, 0/30 ff | same | | 3 |
+| 12e. Hypothetical sentences skip the frame and update detectors; hedged ones skip frames and lose 0.2 update confidence | 36/36 | 13/13 | 25/30 | same | | 3 |
+| 12. Measured once on the sealed negation set | | | | | **19/20, 0/20 ff** (safety 7/8, 0/8 ff) | 3 (same 3 pairs) |
+
+The one held-out miss is "I came off sertraline last month": the time phrase
+after the drug name stops the negated slot, and the sentence has no news cue
+for the negation detector. The sealed set was written by the same session that
+then wrote the rules, before any rule existed, so it is held out from tuning
+but not blind. Keyword only. Write cost: LoCoMo add p50 0.68 -> 0.80 ms
+(scope cues are cached per sentence); LoCoMo R@5 61.9 -> 62.2, ctx 77.2 ->
+77.3.
+
 Step 7 held-out check: tuned weights also win on each half of LoCoMo separately
 (conversations 0-4: R@5 55.5 -> 59.4 vs old Model2Vec settings; conversations 5-9:
 52.3 -> 57.9), so the gain is not an artefact of tuning on all ten. Model2Vec
