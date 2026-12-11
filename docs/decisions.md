@@ -115,9 +115,28 @@ Dates are when the decision was made. "PR" numbers refer to
 
 - **2026-12-11: SQLite stores run in WAL mode with a busy timeout, and every
   store method takes a lock; `add()` is one transaction that rolls back on any
-  error** (PR 47, open). Schema carries `PRAGMA user_version`. *Why:* the
-  stress tests (PR 44) showed threads and processes could lose or half-write
-  messages.
+  error** (PR 47). Schema carries `PRAGMA user_version`, with layout changes
+  as numbered steps in `nomem.store.MIGRATIONS` and a newer-than-this-NoMem
+  file refused rather than misread. *Why:* the stress tests (PR 44) showed
+  threads and processes could lose or half-write messages; before, 8 threads
+  x 200 `add`+`build_context` raised about 300 errors and 16 processes x 300
+  writes lost 7 messages.
+- **2026-12-11: date rules only read 200 characters either side of a date,
+  and only the first 64 KB of a message, for entities/facts/dates** (PR 47).
+  *Why:* a 72 KB unpunctuated message took ~49 s to add and ~22 s per later
+  read because date rules rescanned the whole text per weekday mention; after,
+  0.5 s and 0.2 s. The message is still stored and keyword-indexed whole.
+- **2026-12-11: the fallback token counter is script-aware (`ScriptCounter`),
+  not 4-characters-per-token (`ApproxCounter`)** (PR 47). *Why:* 4
+  chars/token undercounted Japanese by 2-3x; `ApproxCounter` stays as the
+  benchmarks' fixed baseline, `ScriptCounter` is the new default when
+  tiktoken is unavailable. `default_counter()` falls back on any tiktoken
+  error (not just a missing install), so NoMem no longer crashes offline.
+- **2026-12-11: strict `xfail` markers for fixed bugs are removed in their
+  own PR, not left for the next change to notice** (PR 48, following up PR
+  44's markers once PR 45 and PR 47 fixed what they covered). *Why:* a
+  stale strict `xfail` turns into a CI failure (XPASS) the moment a fix
+  lands elsewhere, on an unrelated PR that didn't cause it.
 - **2026-12-11: `add(timestamp=...)` rejects values dates cannot be computed
   from (milliseconds, NaN, beyond year 9999) up front instead of converting**
   (PR 45). *Why:* guessing "this looks like milliseconds" can silently
