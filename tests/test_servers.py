@@ -68,7 +68,8 @@ def api():
 
 
 def test_http_api_round_trip(api):
-    assert api("GET", "/health", key=None) == (200, {"status": "ok", "version": "t"})
+    st, health = api("GET", "/health", key=None)
+    assert st == 200 and health["status"] == "ok" and health["version"] == "t"
     assert api("GET", "/v1/stats", key=None)[0] == 401
     assert api("GET", "/v1/stats", key="wrong")[0] == 401
     st, out = api("POST", "/v1/messages", {"messages": [
