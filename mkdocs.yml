@@ -67,6 +67,7 @@ nav:
       - Design and research: research.md
       - FAQ: faq.md
       - Changelog: changelog.md
+      - Decision log: decisions.md
       - Releasing: releasing.md
 
 markdown_extensions:

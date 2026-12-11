@@ -73,6 +73,16 @@
   or missing from keyword search. Stores carry `thread_safe = True`. Before:
   8 threads x 200 `add` + `build_context` raised ~300 errors and left
   messages unsearchable.
+- **Property, fuzz and stress tests:** new `tests/test_properties.py`
+  (Hypothesis: the token budget is never exceeded, same input gives the same
+  output, Unicode normalisation is stable, erased text is gone from the
+  file), `tests/test_fuzz_inputs.py` (odd text and timestamps, failed adds,
+  very long inputs) and `tests/test_stress.py` (threads, processes and the
+  service; marker `stress`, skipped by default). A nightly workflow runs
+  them; `pip install "nomem-ai[dev]"` now includes Hypothesis. They found
+  three bugs: millisecond timestamps crashing `add()` (fixed above), and two
+  quadratic date scans on very long texts (still open, marked as expected
+  failures).
 - **Millisecond timestamps:** `add(timestamp=...)` now rejects a value
   dates can't be computed from (milliseconds, NaN, infinity, beyond year
   9999) with a clear `ValueError` before writing anything. Before, a
@@ -161,6 +171,13 @@
 
 ## 0.5.0 (2026-12-06)
 
+- **Day-anchored week labels and named-date boost (PR 28):** week labels
+  are anchored to the message's own day, and a question that names a date
+  boosts messages dated then (`RetrievalConfig.time_match_boost`). LoCoMo J
+  (packed search) 73.3 -> 73.8.
+- **Developer:** a complexity check in CI (radon/xenon, no function worse
+  than grade C), six of the most complex functions split up, and a
+  `CONTRIBUTING.md`.
 - **MCP server in one line:** `uvx nomem-mcp` starts NoMem's MCP server with
   no install step (`claude mcp add nomem -- uvx nomem-mcp`, or
   `{"command": "uvx", "args": ["nomem-mcp"]}` in Claude Desktop, Cursor and
