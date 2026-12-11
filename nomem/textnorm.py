@@ -35,7 +35,7 @@ import sys
 import unicodedata
 
 
-def _ranges(pred, hi: int) -> str:
+def char_class(pred, hi: int) -> str:
     """A regex character-class body for every code point below ``hi`` where ``pred`` holds."""
     out, start, prev = [], None, None
     for cp in range(hi):
@@ -59,7 +59,7 @@ def _span(a: int, b: int) -> str:
 # viramas, Arabic and Hebrew points, Thai tone marks, combining accents.
 # Python's ``\w`` leaves most of them out, which split "क्रिकेट" into "क",
 # "र", "क", "ट". Built once at import (about 20 ms).
-MARKS = _ranges(lambda c: unicodedata.category(c)[0] == "M", min(sys.maxunicode + 1, 0x30000))
+MARKS = char_class(lambda c: unicodedata.category(c)[0] == "M", min(sys.maxunicode + 1, 0x30000))
 
 # A word: starts with a letter or digit of any script, then letters, digits,
 # combining marks, apostrophes and hyphens. On ASCII this is exactly the old

@@ -95,8 +95,8 @@ january february march april may june july august september october november dec
 # Capitals and letters of the cased European scripts (Latin, Greek,
 # Cyrillic), so "José" and "Málaga" are whole names. On ASCII text these are
 # exactly ``[A-Z]`` and ``[a-zA-Z]``.
-_UPPER = T._ranges(str.isupper, 0x530)
-_LETTER = T._ranges(str.isalpha, 0x530) + T.MARKS
+_UPPER = T.char_class(str.isupper, 0x530)
+_LETTER = T.char_class(str.isalpha, 0x530) + T.MARKS
 _NAME = f"[{_UPPER}][{_LETTER}'\\-]+"
 _CAP_SPAN = re.compile(rf"\b({_NAME}(?:\s+(?:of|the|de|van|von|&)?\s*{_NAME})*)")
 _ACRONYM = re.compile(r"\b[A-Z]{2,}[A-Z0-9+]*\b")
