@@ -1,0 +1,183 @@
+# Decision log
+
+Why NoMem is the way it is. One entry per decision, newest first within each
+section, with the date and the reason. Add an entry in the same pull request
+as the change; if a decision is reversed, add a new entry rather than editing
+the old one. For what changed in each release see the
+[changelog](changelog.md); for what was tried and dropped see
+`benchmarks/TRAJECTORY.md`.
+
+Dates are when the decision was made. "PR" numbers refer to
+`github.com/saswattulo/NoMem`.
+
+## Direction and rules
+
+- **2026-12-11: Keep this log.** Every decision gets a dated line with its
+  reason, added in the PR that carries it. *Why:* the reasons were scattered
+  across PR descriptions and chat; a later reader (or a new contributor)
+  could see what was done but not why.
+- **2026-12-07: Park the Mem0 `infer=True` benchmark re-run** (about $3.50
+  for a fair re-run). *Why:* the published 69.4 is still the comparison
+  number, and the re-run only matters after the next set of retrieval gains.
+- **2026-12-05: Compare only against Mem0 `infer=True`; do not run `infer=False`
+  again.** Always label a Mem0 row with its mode. *Why:* `infer=False` is not
+  how Mem0 is meant to be used, so beating it proves little; the docs lead
+  with `infer=True` since PR 29.
+- **2026-11-30: Confirm the setup before any paid benchmark.** Systems,
+  modes, models, dataset and cost are agreed first, then the run goes ahead.
+  *Why:* runs cost real money and a wrong setup wastes it.
+- **2026-11-28: NoMem makes no LLM calls, anywhere.** No LLM compactor, no
+  LLM fact extraction, no LLM rewriting of dates; an LLM appears only in the
+  benchmark harness as reader and judge. *Why:* it is the product's
+  difference from Mem0: $0 per write, 2.7 ms adds, and verbatim storage
+  scored higher than write-time extraction (PRs 1, 13, 21).
+- **2026-11-28: Store messages verbatim, index them richly, decide at read
+  time.** *Why:* write-time extraction bets on what will matter later;
+  read-time ranking does not have to.
+- **2026-07: SQLite is the default store, with FTS5 keywords** (since v0.1).
+  *Why:* one file, no server, nothing to run. Postgres joined later as an
+  option (see below).
+- **2026-11-27: Contradictions are flagged, never silently resolved.** A
+  conflict is linked and shown; the old fact is not deleted (PRs 3, 4). *Why:* rules
+  cannot be certain which statement is right, so the agent gets both.
+- **2026-12-11: Commits are authored as Saswat, one small commit per piece of
+  work, on branches named for the work** (`fix/...`, `feat/...`, `docs/...`,
+  never `claude/...`). *Why:* the repository is Saswat's and the history
+  should be reviewable and read as his.
+
+## Retrieval and accuracy
+
+- **2026-12-11: Normalise Unicode (NFKC, case-fold, strip zero-width and
+  bidi characters) before indexing and hashing; stored text stays
+  unchanged** (PR 43). Chinese, Japanese and Thai are searched by character
+  pairs. *Why:* every Hindi, Japanese or emoji-only message had the same
+  duplicate keys and collapsed in search; English results are identical to
+  0.6.0 (checked on every LoCoMo top-10 and context).
+- **2026-12-11: Negation and hedges are read with ConText-style scope rules**
+  (PR 42). Hypotheticals and other people's facts write no fact; hedges lower
+  confidence; `medication`, `intolerance`, `accessibility`, `allergy` and
+  `diet` are safety slots, so closing one always links a visible conflict.
+  *Why:* "I don't work at Google anymore" must close the fact, and a wrong
+  guess about an allergy is worse than a noisy flag. Sealed held-out set:
+  19 of 20 caught, 0 false flags.
+- **2026-12-07: Third round of contradiction rules, scored on a fresh
+  held-out set written before the changes** (PR 40). 14 to 21 of 30 caught,
+  0 false flags. *Why:* rule systems overfit their own tests; a sealed set is
+  the only honest score. The old 25-item set is now tuned-on and no longer
+  reported as held-out.
+- **2026-12-06: Latest-mention labels ship opt-in** (`update_labels=True`,
+  PR 36). *Why:* knowledge-update questions rose 75.6 to 84.6 but counting
+  and open-domain questions fell; net change was not significant.
+- **2026-12-06: Context ordering ships opt-in, off by default.** *Why:* same
+  trade-off as the labels; no net gain worth changing the default and the
+  benchmark contexts.
+- **2026-12-06: The cross-encoder reranker (PR 35) was parked, then merged
+  and released in 0.6.0 as opt-in** (`reranker=CrossEncoderReranker()`,
+  `pip install "nomem-ai[rerank]"`). *Why parked:* about 190 ms per query on
+  LoCoMo and 800 ms on LongMemEval is a real cost for everyone. *Why merged:*
+  context recall 77.1 to 80.5 and every category up, so users who want it can
+  have it; it stays off by default and the first-pass order is the fallback.
+- **2026-12-06: Neighbour-aware indexing only links short exchanges** (each
+  turn at most 400 characters, PR 33). *Why:* linking long turns blurred
+  neighbours and cut LongMemEval context recall by 2.4 points.
+- **2026-12-06: Index photo and file captions, using the dataset's own
+  captions (`blip_caption`), never annotator queries** (PR 34). `--no-captions`
+  reproduces older runs. *Why:* Mem0's and Letta's LoCoMo harnesses do the
+  same; using the annotators' `query` would leak answers.
+- **2026-12-05: Weekdays resolve by tense** (PR 32): forward for plans, back
+  for retold events. *Why:* "See you Friday" always resolved to the past
+  Friday, and the failure analysis showed temporal misses were mostly date
+  problems.
+- **2026-12-05: Fix retrieval from the bottom up: sort the 403 wrong answers
+  by cause before reading papers.** *Why:* it produced a more useful plan
+  than a papers-first report, which was mostly about reranking.
+- **2026-12-04: Restore the named-date boost lost in a merge, and run the
+  tests on main after merging a refactor and a feature together** (PR 30).
+  *Why:* PRs 27 and 28 together silently dropped a ranking boost.
+- **2026-12-01: Resolve relative dates ("yesterday", "last Friday") against
+  each message's timestamp with rules** (PR 23). *Why:* "yesterday" is useless
+  a month later; this is what recovered the temporal gap without an LLM.
+- **2026-12-01: Cross-session recall is opt-in** (`scope="user"`, PR 22).
+  **Whether it should become the default is undecided.** *Why:* it matched
+  one-session recall on LoCoMo and LongMemEval, but changing the default
+  changes what existing callers see.
+- **2026-11-30: `build_context` considers 30 matches and stretches its slice
+  to 90%** (PR 19). *Why:* it moved LoCoMo J from 62.5 to 70.7.
+- **2026-11-28: Fuse ranker scores, not ranks** (PR 12). *Why:* it closed a
+  20-point LongMemEval recall gap; rank fusion had made Model2Vec hurt recall.
+- **2026-11-28: Entities in more than 2% of turns are ignored by the entity
+  ranker.** *Why:* common names matched everything and cut R@5 by 11 points.
+- **2026-11-27: Passage indexing of long turns was dropped** (turn R@5 fell
+  from 78.5 to 64-76). Other dropped experiments are in
+  `benchmarks/TRAJECTORY.md`.
+
+## Storage, scale and privacy
+
+- **2026-12-11: SQLite stores run in WAL mode with a busy timeout, and every
+  store method takes a lock; `add()` is one transaction that rolls back on any
+  error** (PR 47, open). Schema carries `PRAGMA user_version`. *Why:* the
+  stress tests (PR 44) showed threads and processes could lose or half-write
+  messages.
+- **2026-12-11: `add(timestamp=...)` rejects values dates cannot be computed
+  from (milliseconds, NaN, beyond year 9999) up front instead of converting**
+  (PR 45). *Why:* guessing "this looks like milliseconds" can silently
+  mis-date a message; a clear error with a "divide by 1000" hint cannot.
+  Before, a millisecond timestamp left a half-indexed ghost message.
+- **2026-12-11: Servers refuse `role: system`.** Only `user`, `assistant`
+  and `tool` roles come over HTTP or MCP; the Python API still accepts
+  `system` (PR 46, open). *Why:* a remote caller must not be able to write
+  instructions into an agent's context.
+- **2026-12-11: `guard_memories` is off by default in `NoMem` and on in
+  `MemoryService`** (PR 46, open). It fences retrieved memories in
+  `<memories>` and flags injection-like text. *Why:* off in the library keeps
+  every benchmark context and headline number unchanged; on in the service
+  because that is where untrusted text arrives.
+- **2026-12-11: Servers use per-tenant API keys stored as SHA-256 hashes;
+  tenant users are stored as `tenant::user_id`** (PR 46, open). *Why:* one
+  shared key meant any caller could read any user's memories.
+- **2026-12-11: Property, fuzz and stress tests run nightly in their own
+  workflow, not on every push** (PR 44). Known-failing cases were committed
+  as expected failures and flipped when the fix landed (PRs 45, 48). *Why:*
+  the stress job takes about 6 minutes on CI.
+- **2026-12-07: Mem0 comparisons stay at 1,000 tokens for NoMem and are not
+  compared to Mem0's managed-platform scores** (92.5 on LoCoMo at about 7,000
+  tokens per query). *Why:* the setups are not comparable and saying so keeps
+  the numbers credible.
+- **2026-12-06: Postgres is an optional store** (`nomem-ai[postgres]`, PR
+  39), with BM25 computed in SQL using FTS5's formula so scores match
+  SQLite's. SQLite stays the default. *Why:* a shared server database suits
+  deployments where a local file does not; it must not add a dependency for
+  everyone else.
+- **2026-12-04: Erasing a user is real.** `erase_user()`, SQLite
+  `secure_delete` on by default, `forget(..., scrub=True)`, HTTP
+  `DELETE /v1/users/{id}`, and an MCP `erase_all_memories` tool that is off
+  unless `--allow-erase` and needs `confirm="erase everything"` (PR 31).
+  *Why:* an outside review found deleted text still readable in SQLite free
+  pages.
+- **2026-12-01: Above about 200,000 vectors NoMem uses an IVF index; below
+  that an exact scan** (PR 24). *Why:* an exact scan takes 3 ms at 100k
+  messages; most of the slowness was SQLite filters and lookups, not vectors.
+
+## Packaging and product
+
+- **2026-12-07: A hosted version is deferred** until the tool itself is good.
+  *Why:* open-source adoption first (5 stars, about 786 downloads a week on
+  5 December); the staged OSS-first path came from the 5 December market
+  report.
+- **2026-12-06: Publish the MCP server as `uvx nomem-mcp` and list it in the
+  official MCP Registry** (PR 37). `nomem-mcp` is a thin package pinned to the
+  same version as `nomem-ai`. *Why:* one-line setup for Claude Desktop, Cursor
+  and Windsurf; versions are checked by `scripts/check_versions.py`.
+- **2026-12-02: Lead the docs with real Mem0 (`infer=True`) and give 95%
+  intervals on every accuracy score** (PR 29). Only the overall and
+  single-hop leads are claimed as clear; temporal, multi-hop and open-domain
+  are said to be within noise. *Why:* an outside critique found numbers
+  drifting between pages and no intervals.
+- **2026-12-02: Cyclomatic complexity is capped at grade C in CI** (radon and
+  xenon, PR 27). *Why:* keeps functions reviewable; the first run split the
+  six worst.
+- **2026-11-28: The package is called `nomem-ai` on PyPI** (the name `nomem`
+  was taken); the import stays `nomem`.
+- **2026-11-28: Framework adapters ship for Claude, OpenAI Agents SDK,
+  LangChain, LangGraph, LlamaIndex and CrewAI** (PR 11), with `forget()`.
+  *Why:* people adopt memory through the framework they already use.
