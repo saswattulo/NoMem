@@ -100,6 +100,13 @@
 
 ## 0.5.0 (2026-12-06)
 
+- **Day-anchored week labels and named-date boost (PR 28):** week labels
+  are anchored to the message's own day, and a question that names a date
+  boosts messages dated then (`RetrievalConfig.time_match_boost`). LoCoMo J
+  (packed search) 73.3 -> 73.8.
+- **Developer:** a complexity check in CI (radon/xenon, no function worse
+  than grade C), six of the most complex functions split up, and a
+  `CONTRIBUTING.md`.
 - **MCP server in one line:** `uvx nomem-mcp` starts NoMem's MCP server with
   no install step (`claude mcp add nomem -- uvx nomem-mcp`, or
   `{"command": "uvx", "args": ["nomem-mcp"]}` in Claude Desktop, Cursor and
