@@ -20,6 +20,7 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
+from . import textnorm as T
 from .scope import Scope, scopes
 
 # ---------------------------------------------------------------------------
@@ -43,12 +44,13 @@ going go went gonna sure great good nice cool awesome thing things lot lots much
 many something anything everything one ones did do does done make made know think
 """.split())
 
-_WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9'\-]*")
 _SENT_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
 
 def words(text: str) -> list[str]:
-    return _WORD.findall(text)
+    """Words of any script (:func:`nomem.textnorm.words`), after NFKC and with
+    zero-width characters removed."""
+    return T.words(T.clean(text))
 
 
 def content_terms(text: str) -> list[str]:
@@ -91,7 +93,13 @@ really well ok okay sure great good nice cool awesome congrats congratulations
 monday tuesday wednesday thursday friday saturday sunday
 january february march april may june july august september october november december
 """.split())
-_CAP_SPAN = re.compile(r"\b([A-Z][a-zA-Z'\-]+(?:\s+(?:of|the|de|van|von|&)?\s*[A-Z][a-zA-Z'\-]+)*)")
+# Capitals and letters of the cased European scripts (Latin, Greek,
+# Cyrillic), so "José" and "Málaga" are whole names. On ASCII text these are
+# exactly ``[A-Z]`` and ``[a-zA-Z]``.
+_UPPER = T.char_class(str.isupper, 0x530)
+_LETTER = T.char_class(str.isalpha, 0x530) + T.MARKS
+_NAME = f"[{_UPPER}][{_LETTER}'\\-]+"
+_CAP_SPAN = re.compile(rf"\b({_NAME}(?:\s+(?:of|the|de|van|von|&)?\s*{_NAME})*)")
 _ACRONYM = re.compile(r"\b[A-Z]{2,}[A-Z0-9+]*\b")
 _NUMBER = re.compile(r"(?:[$£€]\s?)?\b\d[\d,.]*\s?(?:%|k|m|bn|dollars|euros|pounds|years?|kg|km|miles)?\b")
 _SPEAKER_PREFIX = re.compile(r"^\s*([A-Z][\w'\-]*(?: [A-Z][\w'\-]*)?):\s+")
@@ -100,7 +108,7 @@ _SPEAKER_PREFIX = re.compile(r"^\s*([A-Z][\w'\-]*(?: [A-Z][\w'\-]*)?):\s+")
 def entities(text: str) -> list[str]:
     """Named-thing candidates, lower-cased and de-duplicated, in order."""
     out: list[str] = []
-    body = _SPEAKER_PREFIX.sub("", text)
+    body = T.deconfuse(_SPEAKER_PREFIX.sub("", T.clean(text)))
     for span in _CAP_SPAN.findall(body):
         span = span.strip(" '")
         first = span.split()[0].lower()
@@ -122,10 +130,14 @@ def numbers(text: str) -> list[str]:
 # ---------------------------------------------------------------------------
 # Keyphrases (RAKE-style: runs of content words between stopwords/punctuation)
 
+# A word (letters, digits, marks, ' and -) or one other non-space character.
+_PHRASE_TOKEN = re.compile(rf"(?:[^\W_]|[{T.MARKS}'\-])+|\S")
+
+
 def keyphrases(text: str, max_words: int = 3, limit: int = 8) -> list[str]:
     phrases: list[str] = []
     run: list[str] = []
-    for tok in re.findall(r"[A-Za-z0-9'\-]+|[^\sA-Za-z0-9]", _SPEAKER_PREFIX.sub("", text)):
+    for tok in _PHRASE_TOKEN.findall(_SPEAKER_PREFIX.sub("", T.clean(text))):
         low = tok.lower()
         if not tok[0].isalnum() or low in STOPWORDS or len(low) < 2:
             if run:
@@ -254,7 +266,7 @@ def extract_slots(text: str, subject: str = "user") -> list[Slot]:
     one gives *negated* slots ("I don't work at Google anymore" closes
     ``employer: Google``), and a hedged one gives facts marked uncertain.
     """
-    body = _SPEAKER_PREFIX.sub("", text)
+    body = _SPEAKER_PREFIX.sub("", T.clean(text))
     out: list[Slot] = []
     for sent in sentences(body):
         if sent.rstrip().endswith("?"):
@@ -360,15 +372,36 @@ def importance(text: str, slots: Optional[list[Slot]] = None, ents: Optional[lis
 # ---------------------------------------------------------------------------
 # Duplicate keys
 
+def _hash_tokens(text: str) -> list[str]:
+    """Case-folded words for the duplicate keys; unspaced scripts as character
+    pairs. On ASCII text: the lower-cased words."""
+    return T.words(T.segment(T.fold(_SPEAKER_PREFIX.sub("", text))))
+
+
+def _fallback_text(text: str) -> str:
+    """Normalised text with no words in it (emoji, symbols), spaces collapsed."""
+    return " ".join(T.fold(_SPEAKER_PREFIX.sub("", text)).split())
+
+
 def norm_hash(text: str) -> str:
-    norm = " ".join(w.lower() for w in words(_SPEAKER_PREFIX.sub("", text)))
+    """Exact-duplicate key: the normalised words, or the normalised text when
+    it has none, so two different emoji-only messages don't share a key."""
+    norm = " ".join(_hash_tokens(text)) or _fallback_text(text)
     return hashlib.blake2b(norm.encode(), digest_size=8).hexdigest()
 
 
 def simhash(text: str, bits: int = 64) -> int:
-    """64-bit SimHash over word 2-shingles (signed, so it fits SQLite INTEGER)."""
-    toks = [w.lower() for w in words(_SPEAKER_PREFIX.sub("", text))]
-    shingles = [" ".join(toks[i:i + 2]) for i in range(max(1, len(toks) - 1))] or [""]
+    """64-bit SimHash over word 2-shingles (signed, so it fits SQLite INTEGER).
+
+    Text without words is shingled by character 3-grams instead, so it gets
+    its own key rather than the one every empty token list shares.
+    """
+    toks = _hash_tokens(text)
+    if toks:
+        shingles = [" ".join(toks[i:i + 2]) for i in range(max(1, len(toks) - 1))]
+    else:
+        raw = _fallback_text(text)
+        shingles = [raw[i:i + 3] for i in range(max(1, len(raw) - 2))]
     acc = [0] * bits
     for sh in shingles:
         h = int.from_bytes(hashlib.blake2b(sh.encode(), digest_size=8).digest(), "big")
@@ -376,6 +409,14 @@ def simhash(text: str, bits: int = 64) -> int:
             acc[b] += 1 if (h >> b) & 1 else -1
     v = sum(1 << b for b in range(bits) if acc[b] > 0)
     return v - (1 << 64) if v >= (1 << 63) else v
+
+
+# The keys of a message with no words. Before 0.7 every message without
+# ASCII words (all Hindi, Japanese or emoji turns) got these, so stores
+# written then hold many unrelated messages under them: they never count as
+# duplicates (see ``Retriever._same``).
+EMPTY_HASH = hashlib.blake2b(b"", digest_size=8).hexdigest()
+EMPTY_SIMHASH = simhash("")
 
 
 def hamming(a: int, b: int) -> int:

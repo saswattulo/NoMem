@@ -34,6 +34,7 @@ from .conflicts import (ConflictConfig, detect as detect_conflicts, slot_conflic
 from .models import ContextResult, LogEntry, Message, with_captions
 from .retrieval import Hit, RetrievalConfig, Retriever, slot_matches
 from .store import SQLiteStore, open_store
+from .textnorm import flags as text_flags
 from .tokens import TokenCounter, default_counter
 from .updates import mention_labels
 
@@ -187,11 +188,22 @@ class NoMem:
         description or alt text, a file name; one string or a list). It is
         stored after the text as ``[attached: ...]``, so search finds it and
         the agent reads it, and kept in ``metadata["captions"]``.
+
+        Text with zero-width or bidi control characters, or with words that
+        mix Latin and Cyrillic/Greek look-alikes, is stored as written and
+        flagged in ``metadata["text_flags"]`` (``"hidden-chars"``,
+        ``"mixed-script"``).
         """
         if caption:
             caps = [caption] if isinstance(caption, str) else [c for c in caption if c]
             content = with_captions(content, caps)
             metadata = {**(metadata or {}), "captions": caps}
+        # Zero-width or bidi characters can hide text from a human reader, and
+        # Cyrillic look-alikes can pass "PаyPal" off as PayPal. The text is
+        # stored as written (and indexed without them); this records that.
+        flags = text_flags(content)
+        if flags:
+            metadata = {**(metadata or {}), "text_flags": flags}
         tokens = self.counter.count_message(role, content)
         msg = self.store.add_message(
             self.user_id, self.session_id, role, content, tokens, metadata,

@@ -35,6 +35,7 @@ A message goes in through `NoMem.add()` and comes out through
 | --- | --- |
 | `core.py` | `NoMem`, the engine: `add()`, `search()`, `build_context()`, facts, conflicts, `forget()`. |
 | `store.py` | SQLite persistence: messages, FTS5 keyword index, annotations, slot facts, conflicts, vectors. |
+| `textnorm.py` | Unicode normalisation for indexing and hashing: NFKC, case folding, invisible characters, words of any script, character pairs for unspaced scripts. |
 | `annotate.py` | Write-time rules: sentences, entities, dates, keyphrases, slot facts ("I live in Pune"). |
 | `temporal.py` | Relative dates ("last Friday") resolved against when a message was said. |
 | `conflicts.py` | Contradiction detectors (`slot`, `frame`, `update`) run on every write. |

@@ -24,6 +24,22 @@
   sealed held-out 2 -> **19 of 20 caught, 0 of 20 false flags**; the older
   sealed set (now dev4) 21 -> 25 of 30; older sets and LoCoMo flags (3 in
   5,882 turns) unchanged.
+- **Unicode-correct text handling:** what NoMem indexes and hashes is now
+  NFKC-normalised, case-folded and stripped of zero-width and bidi control
+  characters (new `nomem.textnorm`, standard library only); stored text is
+  unchanged. Words of any script keep their combining marks, accented names
+  are whole entities ("José vive en Málaga" -> `josé`, `málaga`, was `jos`),
+  Chinese/Japanese/Thai are searched by character pairs, and the FTS5 tables
+  use `unicode61 remove_diacritics 2` with marks as token characters (Hindi
+  words were split at every vowel sign). Fixes a bug where every Hindi,
+  Japanese or emoji-only message had the same duplicate keys, so search
+  collapsed different messages into one; stores written before are covered
+  without re-indexing. `add()` flags hidden characters and Latin/Cyrillic
+  look-alikes in `metadata["text_flags"]`. Older SQLite stores rebuild their
+  keyword tables once on open; Postgres stores index new messages the new
+  way (re-add older non-Latin messages to re-index them). English results
+  are unchanged: on LoCoMo every top-10 search and every context is
+  identical to 0.6.0. No LLM.
 
 ## 0.6.0 (2026-12-07)
 

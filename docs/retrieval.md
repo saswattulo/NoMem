@@ -17,6 +17,32 @@ for hit in mem.search_hits("where did I live before?", k=3):
 
 `reasons` names every ranker that proposed the message and its rank there.
 
+## Text normalisation
+
+Messages are stored and shown exactly as written. What keyword search
+indexes, and what duplicate detection hashes, is a normalised copy
+(`nomem.textnorm`, standard library only):
+
+- NFKC: fullwidth `ＬａｓｔＰａｓｓ` is `LastPass`, `ﬁ` is `fi`, and the NFC and
+  NFD spellings of `Málaga` are the same word.
+- Case folding: `Straße` matches `strasse`; FTS5 also drops accents, so
+  `Malaga` finds `Málaga`.
+- Zero-width characters and bidi controls are removed, so `Berl\u200bin`
+  is `Berlin`.
+- Words keep their combining marks: Hindi `क्रिकेट` is one word, not four
+  fragments.
+- Scripts written without spaces (Chinese, Japanese, Thai, Lao, Khmer,
+  Myanmar) are indexed as overlapping character pairs.
+- Inside a word that mixes Latin with Cyrillic or Greek look-alikes, those
+  letters are mapped to Latin: `PаyPal` with a Cyrillic `а` is found by, and
+  extracted as, `paypal`.
+
+`add()` flags the last two cases in `metadata["text_flags"]`
+(`"hidden-chars"`, `"mixed-script"`), since both are ways to make text read
+differently to a person than to a program. All of this is a no-op on ASCII
+text. A store written by an earlier version rebuilds its keyword tables once
+when opened (a few seconds per 100,000 messages).
+
 ## How ranking works
 
 Each ranker returns up to `pool` (100) candidates, and the fusion sums what
