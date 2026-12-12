@@ -1,13 +1,11 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="branding/logo/nomem-primary-dark.png">
+  <img alt="NoMem" src="branding/logo/nomem-primary-light.png" width="480">
+</picture>
+
 # NoMem — Not Only Memory
 
 LLM-free memory for agents.
-
-```text
-┏┓╻┏━┓┏┳┓┏━╸┏┳┓
-┃┗┫┃ ┃┃┃┃┣╸ ┃┃┃
-╹ ╹┗━┛╹ ╹┗━╸╹ ╹
-▀▀▀▀▀▀▀▀▀▀▀▀▔▔▔
-```
 
 A memory layer for agents with **no LLM anywhere in the pipeline**. NoMem
 stores every message verbatim in SQLite, indexes it with deterministic rules,
