@@ -129,44 +129,59 @@ def badge_svg(theme):
 write("badge/nomem-badge.svg", badge_svg(DARK))
 
 # OG / social preview — 1280x640
+#
+# Mirrored from the first draft (Saswat, 2026-12-12): the name moved from
+# bottom-left to bottom-right, because link-unfurl UIs (Slack, X, LinkedIn)
+# commonly overlay a profile picture in the bottom-left corner, which would
+# sit on top of the wordmark there. The relief block also got a visible
+# stroke + full opacity — at 0.55 opacity in border color it was nearly
+# indistinguishable from the page background.
 def og_preview_svg(theme):
     t = theme
-    # dot grid sits in the gap column between the name block (ends ~x=641)
-    # and the color blocks (start x=780) — never overlaps either
+    # blocks, now top-left
+    teal = dict(x=120, y=50, w=380, h=230)
+    ink = dict(x=270, y=310, w=230, h=160)
+    relief = dict(x=20, y=310, w=230, h=160)
+    # dot grid sits in the gap column between the blocks (end x=500) and the
+    # name block (starts x=639) — never overlaps either
     dots = []
-    gx, gy, pitch = 690, 160, 16
+    gx, gy, pitch = 526, 160, 16
     for r in range(10):
         for c in range(4):
             dots.append(f'<circle cx="{gx+c*pitch}" cy="{gy+r*pitch}" r="2.4"/>')
     dots_svg = "".join(dots)
     # icon echoed small, centered inside the teal block
-    teal_cx, teal_cy = 780 + 190, 50 + 115
+    teal_cx, teal_cy = teal["x"] + teal["w"] / 2, teal["y"] + teal["h"] / 2
     icon_size = 92
     icon = cards_icon(t, teal_cx - icon_size / 2, teal_cy - icon_size / 2, icon_size / 44)
     word_scale = 1.7
-    word_x, word_y = 80, 420
+    word_w = 330 * word_scale
+    word_x, word_y = 1200 - word_w, 420
     tagline_y = word_y + 84 * word_scale + 38
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
   <!--
     derivation —
-    blocks: brand-teal full-value block (780,50,380x230) — biggest, the one
-      color people know this brand by; ink block (780,310,230x160) + a
-      border-tint relief block (1030,310,230x160) stepped beside it, all on
-      the space-4 (16px) grid, radius-md (16) corners
-    arrangement: blocks stacked top-right (x>=780), name bottom-left,
-      nothing crosses between x=641 (end of the longest name line) and
-      x=780 (start of the blocks)
-    pattern: a 4x10 dot grid at 16px pitch in border color, filling that
-      gap column — NoMem's own token/context budget grid (ctx.explain()),
-      not a generic texture
+    blocks: brand-teal full-value block ({teal['x']},{teal['y']},{teal['w']}x{teal['h']}) —
+      biggest, the one color people know this brand by; ink block
+      ({ink['x']},{ink['y']},{ink['w']}x{ink['h']}) + a border relief block
+      ({relief['x']},{relief['y']},{relief['w']}x{relief['h']}) stepped beside it, all on
+      the space-4 (16px) grid, radius-md (16) corners — the relief block is
+      drawn at full opacity with its own stroke so it never reads as
+      background
+    arrangement: blocks stacked top-left, name bottom-right — kept clear of
+      the bottom-left corner, where unfurl UIs (Slack/X/LinkedIn) often
+      overlay a profile picture that would otherwise sit on the wordmark
+    pattern: a 4x10 dot grid at 16px pitch in border color, filling the gap
+      column between the blocks and the name — NoMem's own token/context
+      budget grid (ctx.explain()), not a generic texture
     name: "NoMem", custom dot-matrix display face @1.7x, ink/teal split,
-      bottom-left; tagline beneath in ink-muted
+      right-aligned to x=1200; tagline beneath in ink-muted
   -->
   <rect width="1280" height="640" fill="{t['bg']}"/>
   <g fill="{t['border']}" opacity="0.9">{dots_svg}</g>
-  <rect x="780" y="310" width="230" height="160" rx="16" fill="{t['ink']}"/>
-  <rect x="1030" y="310" width="230" height="160" rx="16" fill="{t['border']}" opacity="0.55"/>
-  <rect x="780" y="50" width="380" height="230" rx="16" fill="{t['teal']}"/>
+  <rect x="{relief['x']}" y="{relief['y']}" width="{relief['w']}" height="{relief['h']}" rx="16" fill="{t['panel']}" stroke="{t['border']}" stroke-width="2"/>
+  <rect x="{ink['x']}" y="{ink['y']}" width="{ink['w']}" height="{ink['h']}" rx="16" fill="{t['ink']}"/>
+  <rect x="{teal['x']}" y="{teal['y']}" width="{teal['w']}" height="{teal['h']}" rx="16" fill="{t['teal']}"/>
   {icon}
   {wordmark(t, word_scale, word_x, word_y)}
   <text x="{word_x + 4}" y="{tagline_y}" font-family="JetBrains Mono, ui-monospace, monospace" font-size="28" fill="{t['ink_muted']}" letter-spacing="0.5">LLM-free memory for agents</text>

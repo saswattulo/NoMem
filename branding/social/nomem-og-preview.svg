@@ -1,31 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
   <!--
     derivation —
-    blocks: brand-teal full-value block (780,50,380x230) — biggest, the one
-      color people know this brand by; ink block (780,310,230x160) + a
-      border-tint relief block (1030,310,230x160) stepped beside it, all on
-      the space-4 (16px) grid, radius-md (16) corners
-    arrangement: blocks stacked top-right (x>=780), name bottom-left,
-      nothing crosses between x=641 (end of the longest name line) and
-      x=780 (start of the blocks)
-    pattern: a 4x10 dot grid at 16px pitch in border color, filling that
-      gap column — NoMem's own token/context budget grid (ctx.explain()),
-      not a generic texture
+    blocks: brand-teal full-value block (120,50,380x230) —
+      biggest, the one color people know this brand by; ink block
+      (270,310,230x160) + a border relief block
+      (20,310,230x160) stepped beside it, all on
+      the space-4 (16px) grid, radius-md (16) corners — the relief block is
+      drawn at full opacity with its own stroke so it never reads as
+      background
+    arrangement: blocks stacked top-left, name bottom-right — kept clear of
+      the bottom-left corner, where unfurl UIs (Slack/X/LinkedIn) often
+      overlay a profile picture that would otherwise sit on the wordmark
+    pattern: a 4x10 dot grid at 16px pitch in border color, filling the gap
+      column between the blocks and the name — NoMem's own token/context
+      budget grid (ctx.explain()), not a generic texture
     name: "NoMem", custom dot-matrix display face @1.7x, ink/teal split,
-      bottom-left; tagline beneath in ink-muted
+      right-aligned to x=1200; tagline beneath in ink-muted
   -->
   <rect width="1280" height="640" fill="#0b0f14"/>
-  <g fill="#262c35" opacity="0.9"><circle cx="690" cy="160" r="2.4"/><circle cx="706" cy="160" r="2.4"/><circle cx="722" cy="160" r="2.4"/><circle cx="738" cy="160" r="2.4"/><circle cx="690" cy="176" r="2.4"/><circle cx="706" cy="176" r="2.4"/><circle cx="722" cy="176" r="2.4"/><circle cx="738" cy="176" r="2.4"/><circle cx="690" cy="192" r="2.4"/><circle cx="706" cy="192" r="2.4"/><circle cx="722" cy="192" r="2.4"/><circle cx="738" cy="192" r="2.4"/><circle cx="690" cy="208" r="2.4"/><circle cx="706" cy="208" r="2.4"/><circle cx="722" cy="208" r="2.4"/><circle cx="738" cy="208" r="2.4"/><circle cx="690" cy="224" r="2.4"/><circle cx="706" cy="224" r="2.4"/><circle cx="722" cy="224" r="2.4"/><circle cx="738" cy="224" r="2.4"/><circle cx="690" cy="240" r="2.4"/><circle cx="706" cy="240" r="2.4"/><circle cx="722" cy="240" r="2.4"/><circle cx="738" cy="240" r="2.4"/><circle cx="690" cy="256" r="2.4"/><circle cx="706" cy="256" r="2.4"/><circle cx="722" cy="256" r="2.4"/><circle cx="738" cy="256" r="2.4"/><circle cx="690" cy="272" r="2.4"/><circle cx="706" cy="272" r="2.4"/><circle cx="722" cy="272" r="2.4"/><circle cx="738" cy="272" r="2.4"/><circle cx="690" cy="288" r="2.4"/><circle cx="706" cy="288" r="2.4"/><circle cx="722" cy="288" r="2.4"/><circle cx="738" cy="288" r="2.4"/><circle cx="690" cy="304" r="2.4"/><circle cx="706" cy="304" r="2.4"/><circle cx="722" cy="304" r="2.4"/><circle cx="738" cy="304" r="2.4"/></g>
-  <rect x="780" y="310" width="230" height="160" rx="16" fill="#e6edf3"/>
-  <rect x="1030" y="310" width="230" height="160" rx="16" fill="#262c35" opacity="0.55"/>
-  <rect x="780" y="50" width="380" height="230" rx="16" fill="#2dd4bf"/>
-  <g transform="translate(924.0,119.0) scale(2.090909090909091)">
+  <g fill="#262c35" opacity="0.9"><circle cx="526" cy="160" r="2.4"/><circle cx="542" cy="160" r="2.4"/><circle cx="558" cy="160" r="2.4"/><circle cx="574" cy="160" r="2.4"/><circle cx="526" cy="176" r="2.4"/><circle cx="542" cy="176" r="2.4"/><circle cx="558" cy="176" r="2.4"/><circle cx="574" cy="176" r="2.4"/><circle cx="526" cy="192" r="2.4"/><circle cx="542" cy="192" r="2.4"/><circle cx="558" cy="192" r="2.4"/><circle cx="574" cy="192" r="2.4"/><circle cx="526" cy="208" r="2.4"/><circle cx="542" cy="208" r="2.4"/><circle cx="558" cy="208" r="2.4"/><circle cx="574" cy="208" r="2.4"/><circle cx="526" cy="224" r="2.4"/><circle cx="542" cy="224" r="2.4"/><circle cx="558" cy="224" r="2.4"/><circle cx="574" cy="224" r="2.4"/><circle cx="526" cy="240" r="2.4"/><circle cx="542" cy="240" r="2.4"/><circle cx="558" cy="240" r="2.4"/><circle cx="574" cy="240" r="2.4"/><circle cx="526" cy="256" r="2.4"/><circle cx="542" cy="256" r="2.4"/><circle cx="558" cy="256" r="2.4"/><circle cx="574" cy="256" r="2.4"/><circle cx="526" cy="272" r="2.4"/><circle cx="542" cy="272" r="2.4"/><circle cx="558" cy="272" r="2.4"/><circle cx="574" cy="272" r="2.4"/><circle cx="526" cy="288" r="2.4"/><circle cx="542" cy="288" r="2.4"/><circle cx="558" cy="288" r="2.4"/><circle cx="574" cy="288" r="2.4"/><circle cx="526" cy="304" r="2.4"/><circle cx="542" cy="304" r="2.4"/><circle cx="558" cy="304" r="2.4"/><circle cx="574" cy="304" r="2.4"/></g>
+  <rect x="20" y="310" width="230" height="160" rx="16" fill="#11161d" stroke="#262c35" stroke-width="2"/>
+  <rect x="270" y="310" width="230" height="160" rx="16" fill="#e6edf3"/>
+  <rect x="120" y="50" width="380" height="230" rx="16" fill="#2dd4bf"/>
+  <g transform="translate(264.0,119.0) scale(2.090909090909091)">
         <g transform="rotate(-8 22 22)"><rect x="6" y="20" width="26" height="18" rx="3" stroke="#262c35" stroke-width="2"/></g>
         <g transform="rotate(-3 22 22)"><rect x="9" y="15" width="26" height="18" rx="3" stroke="#262c35" stroke-width="2"/></g>
         <rect x="12" y="9" width="26" height="18" rx="3" fill="#2dd4bf"/>
         <circle cx="25" cy="18" r="2.4" fill="#0b0f14"/>
         </g>
-  <g transform="translate(80,420) scale(1.7)">
+  <g transform="translate(639.0,420) scale(1.7)">
 <g fill="#2dd4bf">
   <rect x="0" y="6" width="8" height="8" rx="1"/><rect x="40" y="6" width="8" height="8" rx="1"/>
   <rect x="0" y="16" width="8" height="8" rx="1"/><rect x="10" y="16" width="8" height="8" rx="1"/><rect x="40" y="16" width="8" height="8" rx="1"/>
@@ -66,5 +69,5 @@
   <rect x="272" y="66" width="8" height="8" rx="1"/><rect x="312" y="66" width="8" height="8" rx="1"/>
 </g>
 </g>
-  <text x="84" y="600.8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="28" fill="#8b98a5" letter-spacing="0.5">LLM-free memory for agents</text>
+  <text x="643.0" y="600.8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="28" fill="#8b98a5" letter-spacing="0.5">LLM-free memory for agents</text>
 </svg>
