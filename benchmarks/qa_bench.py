@@ -67,6 +67,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "benchmarks"))
 
 from nomem import ApproxCounter  # noqa: E402
+import locomo_text  # noqa: E402
+from locomo_text import turn_caption, turn_text  # noqa: E402
 
 LOCOMO = ROOT / "benchmarks" / "data" / "locomo10.json"
 RESULTS = ROOT / "benchmarks" / "results"
