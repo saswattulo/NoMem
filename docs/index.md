@@ -36,7 +36,7 @@ pip install nomem-ai
 <div class="nm-stats" markdown>
 <div markdown><strong>0</strong><span>model calls per write</span></div>
 <div markdown><strong>~3 ms</strong><span>to store a message on disk</span></div>
-<div markdown><strong>74.2</strong><span>LoCoMo answer accuracy (Mem0 with its LLM: 69.4)</span></div>
+<div markdown><strong>75.4</strong><span>LoCoMo answer accuracy (Mem0 with its LLM: 69.4)</span></div>
 <div markdown><strong>0</strong><span>budget overruns in 500 random trials</span></div>
 </div>
 

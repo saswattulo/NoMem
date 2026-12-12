@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **LoCoMo J re-measured after the robustness PRs:** NoMem search 74.2 ->
+  **75.4**, `build_context()` 72.4 -> **74.9** (gpt-4o-mini judge, 1,000-token
+  budget, same harness; Mem0 `infer=True` stays at 69.4, not re-run). Fixed
+  a bug in `benchmarks/qa_bench.py` (missing `locomo_text` import) found
+  while re-running it.
 - **Server tenancy (opt-in):** `nomem serve
   --keys keys.json` gives each client its own key, bound to a tenant and a
   user or user prefix, read-write or read-only (`nomem keygen` makes them

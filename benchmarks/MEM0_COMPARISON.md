@@ -16,7 +16,7 @@ sits in the evaluation, never in NoMem: `benchmarks/qa_bench.py` (section
 [End-to-end answer accuracy](#end-to-end-answer-accuracy-llm-judged-j) below)
 runs NoMem, Mem0 OSS and two reference contexts through Mem0's own LoCoMo
 answer and judge prompts. With gpt-4o-mini at 1,000 tokens, NoMem's packed
-search scores J 74.2, real Mem0 OSS with its LLM extraction (`infer=True`)
+search scores J 75.4, real Mem0 OSS with its LLM extraction (`infer=True`)
 69.4, and Mem0 OSS without it (`infer=False`) 60.9.
 
 ## Measured: Mem0 with `infer=False` vs NoMem
@@ -140,11 +140,13 @@ cost; its row is Mem0's published number.
 | `nomem` (`build_context`), dates resolved 2026-12-01 | 72.0 | 79.0 | 57.4 | 74.1 | 45.8 | 51.9 | 52.7% |
 | `nomem-search` (packed), week labels + named-date boost 2026-12-02 | **73.8** | **81.7** | **58.9** | 74.8 | 45.8 | **53.5** | **56.0%** |
 | `nomem` (`build_context`), week labels + named-date boost 2026-12-02 | 72.3 | 79.6 | 57.4 | 74.5 | 45.8 | 52.4 | 54.7% |
-| `nomem-search` (packed), tense-aware dates 2026-12-05 | **74.2** | **81.3** | **58.9** | **77.0** | 46.9 | **53.7** | **56.6%** |
+| `nomem-search` (packed), tense-aware dates 2026-12-05 | 74.2 | 81.3 | 58.9 | 77.0 | 46.9 | 53.7 | 56.6% |
 | `nomem` (`build_context`), tense-aware dates 2026-12-05 | 72.4 | 79.2 | 57.4 | 75.7 | 45.8 | 52.4 | 55.3% |
+| `nomem-search` (packed), after robustness PRs 2026-12-12 | **75.4** | **84.7** | 56.0 | **77.9** | 42.7 | 54.9 | 59.5% |
+| `nomem` (`build_context`), after robustness PRs 2026-12-12 | 74.9 | 84.7 | 56.0 | 75.7 | 41.7 | 54.4 | 58.6% |
 | `mem0-infer` (OSS 2.2.1, `infer=True`), 2026-11-30 | 69.4 | 73.8 | 56.4 | 75.4 | **49.0** | 48.0 | 50.0% |
 | `mem0` (OSS 2.2.1, `infer=False`) | 60.9 | 67.5 | 48.6 | 61.1 | 38.5 | 44.7 | 40.8% |
-| `none` | 3.3 | | | | | 1.8 | 0.5% |
+| `none` | 3.1 | | | | | | 0.5% |
 | `full`, Mem0's paper (not run here) | 72.9 | | | | | | |
 
 What it shows:
@@ -214,6 +216,18 @@ What it shows:
   95% interval -3.1 to +6.2). Overall 73.8 -> 74.2 and 72.3 -> 72.4;
   single-hop -0.4. About $0.06 (Batch API, 534 uncached answer and judge
   calls).
+* **Robustness PRs through #50** (2026-12-12): Unicode normalization
+  (PR 43), negation-aware slots (PR 42), a third round of contradiction
+  rules (PR 40), thread safety/WAL/date fixes (PR 47), server tenancy
+  (PR 46) and property/fuzz/stress fixes (PR 44/45/48/50), none of them
+  aimed at LoCoMo. Overall J rose 74.2 -> 75.4 for packed search and
+  72.4 -> 74.9 for `build_context`, mostly on single-hop (81.3 -> 84.7).
+  Temporal held at 77.9 (was 77.0); multi-hop (56.0, was 58.9) and
+  open-domain (42.7, was 46.9) moved down but stay within the same noise
+  band as before (`benchmarks/bootstrap_ci.py`). Against real Mem0
+  `infer=True` (69.4, unchanged, measured 2026-11-30), the gap widened
+  from +4.7 to +6.0 points (95% interval +3.7 to +8.4) for packed search
+  and from +3.0 to +5.5 (+3.1 to +7.9) for `build_context`.
 
 ### Gold answer in context (no LLM)
 

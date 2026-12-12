@@ -28,14 +28,14 @@ time.**
 
 ## Results
 
-Measured 2026-11-30 at a 1,000-token
-context; full tables and method in [Benchmarks](benchmarks.md) and
-[Latency, footprint and cost](performance.md).
+Measured 2026-12-12 (LoCoMo NoMem rows) and 2026-11-30 (LongMemEval, Mem0) at
+a 1,000-token context; full tables and method in [Benchmarks](benchmarks.md)
+and [Latency, footprint and cost](performance.md).
 
 | | LoCoMo | LongMemEval |
 | --- | --- | --- |
-| Answer accuracy (gpt-4o-mini J), NoMem search, packed | **74.2** | **76.0** |
-| Answer accuracy, NoMem `build_context()` | 72.4 | 74.2 |
+| Answer accuracy (gpt-4o-mini J), NoMem search, packed | **75.4** | **76.0** |
+| Answer accuracy, NoMem `build_context()` | 74.9 | 74.2 |
 | Answer accuracy, Mem0 OSS (`infer=True`, LLM extraction), packed | 69.4 | not run |
 | Answer accuracy, Mem0 OSS (`infer=False`, no LLM), packed | 60.9 | 70.4 |
 | Search recall@5 (LoCoMo turns, LME sessions) | 63.8% | 93.4% |
