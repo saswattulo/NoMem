@@ -9,11 +9,11 @@ from pathlib import Path
 
 # (label, mode, family, LoCoMo, LongMemEval); None means not run.
 ROWS = [
-    ("NoMem search", "packed, no LLM", "nomem", 74.2, 76.0),
-    ("NoMem build_context()", "no LLM", "nomem", 72.4, 74.2),
+    ("NoMem search", "packed, no LLM", "nomem", 75.4, 76.0),
+    ("NoMem build_context()", "no LLM", "nomem", 74.9, 74.2),
     ("Mem0 OSS", "infer=True, LLM extraction", "mem0", 69.4, None),
     ("Mem0 OSS", "infer=False, no LLM", "mem0", 60.9, 70.4),
-    ("No memory", "", "none", 3.3, 9.2),
+    ("No memory", "", "none", 3.1, 9.2),
 ]
 PANELS = ["LoCoMo (1,540 q)", "LongMemEval (500 q)"]
 

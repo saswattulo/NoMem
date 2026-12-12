@@ -47,6 +47,16 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Retrieval and accuracy
 
+- **2026-12-12: Re-measured the LoCoMo J headline after the Dec 11
+  robustness PRs** (Unicode normalization #43, negation-aware slots #42,
+  contradiction rules #40, thread safety/WAL #47, server tenancy #46,
+  property/fuzz fixes #44/#45/#48/#50), same harness and gpt-4o-mini setup
+  as before. NoMem search rose 74.2 -> 75.4, `build_context()` 72.4 -> 74.9;
+  the lead over real Mem0 `infer=True` (69.4, not re-run) widened from +4.7
+  to +6.0 points (95% CI +3.7 to +8.4). *Why:* Saswat asked to confirm the
+  robustness work didn't cost accuracy before updating the headline numbers
+  used on his resume. Fixed a real bug found along the way: `qa_bench.py`
+  was missing its `locomo_text` import and could not run on main.
 - **2026-12-11: Normalise Unicode (NFKC, case-fold, strip zero-width and
   bidi characters) before indexing and hashing; stored text stays
   unchanged** (PR 43). Chinese, Japanese and Thai are searched by character

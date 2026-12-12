@@ -26,20 +26,23 @@ candidate matches). Ranges, gaps and the per-type picture are under
 
 | | LoCoMo J (1,540 q) | LongMemEval (500 q) |
 | --- | --- | --- |
-| NoMem search, packed | **74.2** | **76.0** |
-| NoMem `build_context()` | 72.4 | 74.2 |
+| NoMem search, packed | **75.4** | **76.0** |
+| NoMem `build_context()` | 74.9 | 74.2 |
 | Mem0 OSS (`infer=True`, real LLM extraction), packed | 69.4 | not run |
 | Mem0 OSS (`infer=False`, raw turns, no LLM), packed | 60.9 | 70.4 |
-| No memory | 3.3 | 9.2 |
+| No memory | 3.1 | 9.2 |
 
 `infer=True` is Mem0's normal pipeline: gpt-4o-mini extracts facts on every
 `add` (2 turns per call, as Mem0's own LoCoMo evaluation does; each turn's
 date is given as Mem0's observation date). Measured 2026-11-30: 3,011
 extraction calls, 6,364 facts, $2.34. By question type, NoMem leads
-on single-hop (81.3 vs 73.8, a clear gap: +4.5 to +10.5 at 95%). Multi-hop
-(58.9 vs 56.4), temporal (77.0 vs 75.4) and open-domain (46.9 vs 49.0) are
+on single-hop (84.7 vs 73.8, a clear gap: +7.8 to +13.9 at 95%). Multi-hop
+(56.0 vs 56.4), temporal (77.9 vs 75.4) and open-domain (42.7 vs 49.0) are
 within noise: each 95% interval spans zero (`benchmarks/bootstrap_ci.py`). Before NoMem resolved
-relative dates with rules (2026-12-01), the temporal gap was 75.4 vs 68.5; tense-aware weekdays and more date forms (2026-12-05) took NoMem past Mem0 on temporal, though within noise. LongMemEval with
+relative dates with rules (2026-12-01), the temporal gap was 75.4 vs 68.5; tense-aware weekdays and more date forms (2026-12-05) took NoMem past Mem0 on temporal, though within noise. The robustness PRs merged 2026-12-11 (Unicode
+normalization, negation-aware slots, thread safety) lifted NoMem's overall
+LoCoMo search J from 74.2 to 75.4, re-measured 2026-12-12 against the same
+`infer=True` run. LongMemEval with
 `infer=True` would cost about $210 (one LLM call per turn over 247k turns),
 so that column still compares against `infer=False` only.
 
