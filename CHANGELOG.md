@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-13)
 
 - **LoCoMo J re-measured after the robustness PRs:** NoMem search 74.2 ->
   **75.4**, `build_context()` 72.4 -> **74.9** (gpt-4o-mini judge, 1,000-token

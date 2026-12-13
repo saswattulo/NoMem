@@ -189,6 +189,13 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Packaging and product
 
+- **2026-12-13: 0.7.0 is a minor release**, not a patch, even though PRs
+  52-54 were docs/branding only. PRs 40-50 since 0.6.0 add negation-aware
+  slots and new safety slots, Unicode-correct text handling, server tenancy
+  with per-tenant keys, thread/WAL safety, schema migrations and the
+  injection guard — and rejecting `role: "system"` on the HTTP/MCP servers
+  is breaking for any client that stored system messages. *Why:* semver;
+  a patch number would understate both the new behavior and the break.
 - **2026-12-07: A hosted version is deferred** until the tool itself is good.
   *Why:* open-source adoption first (5 stars, about 786 downloads a week on
   5 December); the staged OSS-first path came from the 5 December market
