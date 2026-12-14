@@ -15,7 +15,7 @@ is involved anywhere.
 sits among ~100k turns from other conversations. Each query phase runs in a
 fresh process. 4 CPUs, 2026-12-01.
 
-| At 100,000 messages | Before the scaling work (main, 2026-12-01) | 0.4.0 |
+| At 100,000 messages | Before the scaling fixes (2026-12-01) | Current |
 | --- | --- | --- |
 | `search(k=10)` p50 / p95 | 93 / 202 ms | **34 / 59 ms** |
 | `build_context` p50 / p95 | 215 / 342 ms | **55 / 78 ms** |

@@ -12,6 +12,15 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-14: Run a full benchmark sweep after every release, and keep
+  the README/docs results in sync with it.** *Why:* the Answer-accuracy
+  table in `docs/benchmarks.md` had drifted out of sync with the README and
+  `docs/comparison.md` (stale 74.2/72.4/3.3 instead of the re-measured
+  75.4/74.9/3.1), and version/date labels like "main after 0.4.0" no longer
+  matched the current release — both confusing for a reader. `docs/benchmarks.md`
+  now includes the same `docs/_accuracy_table.md` snippet as
+  `docs/comparison.md` and the README, so there is one source of numbers
+  instead of three to keep aligned by hand.
 - **2026-12-11: Keep this log.** Every decision gets a dated line with its
   reason, added in the PR that carries it. *Why:* the reasons were scattered
   across PR descriptions and chat; a later reader (or a new contributor)

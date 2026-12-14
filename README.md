@@ -111,7 +111,7 @@ aware slots, contradiction rules, thread safety/WAL, server tenancy, fuzz/
 stress fixes), `mem0ai` 2.2.1; NoMem rows measured 2026-12-12, Mem0
 `infer=True` 2026-11-30.
 
-| Scaling, one user with 100,000 messages | Before (main, 2026-12-01) | 0.4.0 |
+| Scaling, one user with 100,000 messages | Before the scaling fixes | Current |
 | --- | --- | --- |
 | `search(k=10)` p50 / p95 | 93 / 202 ms | **34 / 59 ms** |
 | `build_context()` p50 / p95 | 215 / 342 ms | **55 / 78 ms** |
