@@ -8,41 +8,33 @@ context and judge the answer. The step-by-step history is in
 
 ## Answer accuracy
 
-gpt-4o-mini answers and judges, 1,000-token context, one run (2026-11-29;
-`build_context()` re-measured 2026-11-30; LoCoMo NoMem rows re-measured
-2026-12-05 with tense-aware dates).
+gpt-4o-mini answers and judges, 1,000-token context, one run at temperature 0.
+This is the current, final number for each row; see
+[CHANGELOG](https://github.com/saswattulo/NoMem/blob/main/CHANGELOG.md) for
+how it moved over past releases.
 
-| | LoCoMo J (1,540 q) | LongMemEval (500 q) |
-| --- | --- | --- |
-| NoMem search, packed | **74.2** | **76.0** |
-| NoMem `build_context()` | 72.4 | 74.2 |
-| Mem0 OSS (`infer=True`, real LLM extraction), packed | 69.4 | not run |
-| Mem0 OSS (`infer=False`, raw turns, no LLM), packed | 60.9 | 70.4 |
-| No memory | 3.3 | 9.2 |
+--8<-- "docs/_accuracy_table.md"
 
 `infer=True` is Mem0's normal pipeline: gpt-4o-mini extracts facts on every
 `add` (2 turns per call, as Mem0's own LoCoMo evaluation does; each turn's
-date is given as Mem0's observation date). Measured 2026-11-30: 3,011
-extraction calls, 6,364 facts, $2.34. By question type, NoMem leads
-on single-hop (81.3 vs 73.8, a clear gap: +4.5 to +10.5 at 95%). Multi-hop
-(58.9 vs 56.4), temporal (77.0 vs 75.4) and open-domain (46.9 vs 49.0) are
-within noise: each 95% interval spans zero (`benchmarks/bootstrap_ci.py`). Before NoMem resolved
-relative dates with rules (2026-12-01), the temporal gap was 75.4 vs 68.5; tense-aware weekdays and more date forms (2026-12-05) took NoMem past Mem0 on temporal, though within noise. LongMemEval with
-`infer=True` would cost about $210 (one LLM call per turn over 247k turns),
-so that column still compares against `infer=False` only.
+date is given as Mem0's observation date). By question type, NoMem's
+single-hop lead is clear; multi-hop, temporal and open-domain are within
+noise (bootstrap 95% intervals, `benchmarks/bootstrap_ci.py`). LongMemEval
+with `infer=True` would cost about $210 (one LLM call per turn over 247k
+turns), so that column compares against `infer=False` only.
 
-`build_context()` scores a little lower because it keeps about 10% of the
-budget for recent turns, which a live agent needs but a benchmark question
-rarely does. It scored 62.5 and 70.0 before it considered 30 matches instead
-of 5. See
-[NoMem vs Mem0](comparison.md) for the published Mem0 numbers and why they
-are not comparable.
+`build_context()` scores a little lower than plain search because it keeps
+about 10% of the budget for recent turns, which a live agent needs but a
+benchmark question rarely does. See [NoMem vs Mem0](comparison.md) for the
+published Mem0 numbers and why they are not comparable.
 
 ## Retrieval
 
 Current defaults, rules only and with Model2Vec (`potion-base-8M`), all
-questions. NoMem main after 0.4.0 (with the named-date boost),
-`benchmarks/run_all.py --longmemeval-limit 0`, 4 CPUs, 2026-12-02:
+questions. `benchmarks/run_all.py --longmemeval-limit 0`, 4 CPUs. These
+retrieval numbers are unaffected by the Unicode, negation and server
+robustness work in later releases (see CHANGELOG), so they are not re-dated
+with every release.
 
 | | Rules only | + Model2Vec |
 | --- | --- | --- |
