@@ -211,6 +211,14 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Packaging and product
 
+- **2026-12-15: Ship a Docker image, published to `ghcr.io/saswattulo/nomem`
+  on every GitHub release.** One multi-stage `Dockerfile` installs
+  `nomem-ai[all]` and runs either server (`nomem serve` by default, or
+  `nomem mcp ...` by overriding the command); a non-root user and a `/data`
+  volume hold the SQLite file. *Why:* self-hosting without a local Python
+  install was the top item in the 2026-12-05 product-strategy report; GHCR
+  needs no extra credentials beyond the repo's own `GITHUB_TOKEN`, unlike a
+  Docker Hub push.
 - **2026-12-13: 0.7.0 is a minor release**, not a patch, even though PRs
   52-54 were docs/branding only. PRs 40-50 since 0.6.0 add negation-aware
   slots and new safety slots, Unicode-correct text handling, server tenancy
