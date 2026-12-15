@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Memory inspector:** `nomem inspect --db memory.db` serves a read-only,
+  single-page browser UI (standard library only, no build step) over one
+  store — browse messages per session, current and superseded facts,
+  flagged conflicts, and ad-hoc search with scores. Every route is a `GET`;
+  nothing it serves can change the store. Built on three new read-only
+  `MemoryService` methods: `users()`, `sessions()`, `messages()`.
+
 ## 0.7.0 (2026-12-13)
 
 - **LoCoMo J re-measured after the robustness PRs:** NoMem search 74.2 ->
