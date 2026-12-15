@@ -85,6 +85,16 @@ Adapters exist for the Claude API, OpenAI Agents SDK, LangChain, LangGraph,
 LlamaIndex and CrewAI. See [Framework adapters](https://saswattulo.github.io/NoMem/frameworks/) and
 [HTTP API and MCP](https://saswattulo.github.io/NoMem/server/).
 
+From JS/TS, use [`nomem-sdk`](packages/nomem-sdk) against `nomem serve`:
+
+```ts
+import { NoMemClient } from "nomem-sdk";
+
+const nomem = new NoMemClient({ baseUrl: "http://localhost:8420", userId: "u1" });
+await nomem.addMessage("I live in Pune.");
+const ctx = await nomem.context({ query: "where do I live?" });
+```
+
 ### Docker
 
 ```bash

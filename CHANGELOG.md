@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **JS/TS SDK:** `packages/nomem-sdk` is a typed, thin HTTP client for
+  `nomem serve` (`NoMemClient`: `addMessage`/`addMessages`, `forgetMessage`,
+  `context`, `search`, `facts`, `pinFact`, `conflicts`, `stats`,
+  `eraseUser`, `health`), with a `NoMemError` carrying the server's
+  `status`/`code`/`field`. No retrieval logic lives in it — all of it stays
+  in the Python server. Not yet published to npm.
 - **Reproducible benchmark kit** (`benchmarks/kit/`): a single entrypoint
   (`run.sh`, or a Dockerfile) that fetches LoCoMo and LongMemEval pinned to
   fixed commits, runs the free retrieval/contradiction/stress suite, and

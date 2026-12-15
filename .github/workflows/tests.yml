@@ -65,6 +65,30 @@ jobs:
       - name: Enforce the complexity ceiling
         run: xenon nomem --max-absolute C --max-modules B --max-average A
 
+  js-sdk:
+    # packages/nomem-sdk's tests spawn a real `nomem serve` over the Python
+    # package built from this checkout.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install -e .
+      - run: npm install
+        working-directory: packages/nomem-sdk
+      - run: npm run typecheck
+        working-directory: packages/nomem-sdk
+      - run: npm run build
+        working-directory: packages/nomem-sdk
+      - run: npm test
+        working-directory: packages/nomem-sdk
+        env:
+          NOMEM_CMD: nomem
+
   integrations:
     runs-on: ubuntu-latest
     strategy:
