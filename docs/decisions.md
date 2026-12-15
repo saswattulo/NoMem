@@ -12,6 +12,16 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-15: Ship a JS/TS SDK (`nomem-sdk`) as a thin HTTP client, not a
+  port of the retrieval logic.** `packages/nomem-sdk` wraps `nomem serve`'s
+  routes with typed methods (`addMessage`, `context`, `search`, `facts`,
+  `conflicts`, `stats`, `eraseUser`, ...) and a `NoMemError` carrying the
+  server's `status`/`code`/`field`; its tests spawn a real `nomem serve` and
+  exercise every route, including auth. *Why:* the rule engine, embeddings
+  and conflict detection are Python and stay there; a JS client only needs
+  to speak the JSON API correctly, so duplicating that logic in TypeScript
+  would be a second copy to keep correct instead of one. Publishing to npm
+  is deferred until Saswat confirms the package name and release flow.
 - **2026-12-15: Package the benchmark suite as a reproducible kit**
   (`benchmarks/kit/`: pinned dataset commits, a single `run.sh` entrypoint,
   a Dockerfile, documented cost and a guide to adding a competitor), and pin
