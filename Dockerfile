@@ -15,9 +15,11 @@ LABEL org.opencontainers.image.source="https://github.com/saswattulo/NoMem" \
 RUN useradd --create-home --uid 1000 nomem
 COPY --from=build /install /usr/local
 
+RUN mkdir -p /data && chown nomem:nomem /data
 WORKDIR /data
 VOLUME ["/data"]
-ENV NOMEM_DB=/data/nomem.db
+ENV NOMEM_DB=/data/nomem.db \
+    PYTHONUNBUFFERED=1
 EXPOSE 8420
 
 USER nomem
