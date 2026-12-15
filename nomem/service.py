@@ -301,6 +301,22 @@ class MemoryService:
             return {"user_id": user_id, "session_id": session_id,
                     "messages": self._mem(user_id, session_id).message_count()}
 
+    def users(self, prefix: str = "") -> list[str]:
+        """User ids with stored memory, optionally filtered by prefix."""
+        return self.store.user_ids(prefix)
+
+    def sessions(self, *, user_id: str = "default") -> list[str]:
+        """This user's session ids that hold messages, oldest first."""
+        with self._locked(user_id):
+            return self._mem(user_id, "default").sessions()
+
+    def messages(self, *, user_id: str = "default", session_id: str = "default",
+                limit: int = 50) -> list[dict]:
+        """This session's messages, most recent first."""
+        with self._locked(user_id):
+            self._mem(user_id, session_id)  # opens the store for this user
+            return [_message(m) for m in self.store.recent_messages(user_id, session_id, limit)]
+
     def close(self) -> None:
         with self._store_lock:
             self.store.close()

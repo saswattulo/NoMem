@@ -1,4 +1,5 @@
-"""Command line: ``nomem serve`` (HTTP API), ``nomem mcp`` (MCP server) and
+"""Command line: ``nomem serve`` (HTTP API), ``nomem mcp`` (MCP server),
+``nomem inspect`` (a read-only browser UI over one store) and
 ``nomem keygen`` (a per-tenant API key for ``nomem serve --keys``)."""
 
 from __future__ import annotations
@@ -101,6 +102,11 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
                    help="with sse/streamable-http, require 'Authorization: Bearer <key>' "
                         "(or set $NOMEM_API_KEY)")
 
+    i = sub.add_parser("inspect", help="browser UI to browse messages, facts and conflicts (read-only)")
+    _common(i)
+    i.add_argument("--host", default="127.0.0.1")
+    i.add_argument("--port", type=int, default=8421)
+
     k = sub.add_parser("keygen", help="make an API key for nomem serve --keys")
     k.add_argument("--name", required=True, help="a label for the key, shown in provenance")
     k.add_argument("--tenant", help="tenant namespace (A-Z a-z 0-9 _ . -)")
@@ -135,8 +141,12 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
     if not args.quiet:
         from .banner import print_banner
 
-        where = (f"HTTP API on http://{args.host}:{args.port}" if args.cmd == "serve"
-                 else f"MCP over {args.transport} · user {args.user_id}")
+        if args.cmd == "serve":
+            where = f"HTTP API on http://{args.host}:{args.port}"
+        elif args.cmd == "inspect":
+            where = f"memory inspector (read-only) on http://{args.host}:{args.port}"
+        else:
+            where = f"MCP over {args.transport} · user {args.user_id}"
         print_banner([where, f"{_shown(args.db)} · {args.max_tokens}-token budget"])
     if args.cmd == "serve":
         from .auth import KeyRing
@@ -145,6 +155,10 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
         ring = KeyRing.build(args.api_key, args.keys)
         _warn_open(args.host, bool(ring), "--keys or --api-key")
         serve(service, args.host, args.port, ring, args.verbose, args.max_body, args.request_timeout)
+    elif args.cmd == "inspect":
+        from .inspector import serve as inspect_serve
+
+        inspect_serve(service, args.host, args.port)
     else:
         from .mcp_server import run
 
