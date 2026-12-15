@@ -12,6 +12,19 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-15: Package the benchmark suite as a reproducible kit**
+  (`benchmarks/kit/`: pinned dataset commits, a single `run.sh` entrypoint,
+  a Dockerfile, documented cost and a guide to adding a competitor), and pin
+  the LoCoMo and LongMemEval fetch URLs in `benchmarks/README.md` to commit
+  hashes instead of `main`/latest. *Why:* an outside reader could not
+  reproduce the headline numbers without reading six scripts and guessing
+  at dataset versions; this is a P0 product item from the 2026-12-05 market
+  report. Paid stages (`--qa`, `mem0-infer`) stay opt-in behind an explicit
+  flag that states the cost, per the "confirm cost first" rule below. Found
+  and fixed a bug while testing it: `run_all.py`'s summary crashed on a
+  stale `"heldout"` key (`updates_bench.run()` returns `dev4`/`neg_dev`/
+  `neg_heldout`), so the whole suite always failed before printing its last
+  line.
 - **2026-12-14: Run a full benchmark sweep after every release, and keep
   the README/docs results in sync with it.** *Why:* the Answer-accuracy
   table in `docs/benchmarks.md` had drifted out of sync with the README and

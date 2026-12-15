@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Reproducible benchmark kit** (`benchmarks/kit/`): a single entrypoint
+  (`run.sh`, or a Dockerfile) that fetches LoCoMo and LongMemEval pinned to
+  fixed commits, runs the free retrieval/contradiction/stress suite, and
+  gates the paid answer-accuracy stage behind an explicit `--qa
+  --i-understand-the-cost` flag that states the current cost estimate. See
+  `benchmarks/kit/README.md` for cost, pinned commits and how to add a
+  competitor. Also fixed a bug found while testing it: `run_all.py` crashed
+  printing its summary (stale `"heldout"` key).
 - **Memory inspector:** `nomem inspect --db memory.db` serves a read-only,
   single-page browser UI (standard library only, no build step) over one
   store — browse messages per session, current and superseded facts,
