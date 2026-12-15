@@ -1,0 +1,13 @@
+services:
+  nomem:
+    build: .
+    image: ghcr.io/saswattulo/nomem:latest
+    ports:
+      - "8420:8420"
+    volumes:
+      - nomem-data:/data
+    # environment:
+    #   NOMEM_API_KEY: change-me   # required once this leaves localhost
+
+volumes:
+  nomem-data:
