@@ -9,6 +9,20 @@ neither calling a model:
 
 Both store everything in one SQLite file (`--db`, default `nomem.db`).
 
+## Docker
+
+```bash
+docker run -p 8420:8420 -v nomem-data:/data ghcr.io/saswattulo/nomem:latest
+```
+
+Published from `Dockerfile` on every release (see [`docker-compose.yml`](https://github.com/saswattulo/NoMem/blob/main/docker-compose.yml)
+for local use). The image runs `nomem serve` by default; override the
+command to run `mcp` instead, e.g. with `--transport sse --host 0.0.0.0` to
+reach it over the network rather than stdio. The SQLite file lives in `/data`
+(`NOMEM_DB=/data/nomem.db`); mount a volume there to keep it across restarts.
+Set `NOMEM_API_KEY` (or `NOMEM_KEYS`) before binding to anything but
+localhost.
+
 ## HTTP API
 
 ```bash
