@@ -256,6 +256,30 @@ code --add-mcp '{"name":"nomem","command":"uvx","args":["nomem-mcp"]}'
 Any client that launches a stdio MCP server works with `uvx nomem-mcp`, or
 `nomem mcp --db <path>` from a `pip install "nomem-ai[mcp]"`.
 
+## Memory inspector
+
+```bash
+nomem inspect --db memory.db --port 8421
+```
+
+A read-only, single-page browser UI over one store: standard library only,
+no build step, nothing to install. Pick a user and session from the
+dropdowns to see:
+
+- **Messages** — the session's turns, newest first, with any
+  [guard flags](#stored-prompt-injection) on each one.
+- **Facts** — the current slot facts and pinned facts; tick "include
+  superseded facts" to see the full history of a value that changed.
+- **Conflicts** — every pair the conflict detector flagged, older message
+  above, newer one below.
+- **Search** — ad-hoc keyword/vector search with scores and the rankers
+  that found each hit, same as `/v1/search`.
+
+It shares nothing with `nomem serve`: there is no `--keys` or `--api-key`,
+every route is a `GET`, and nothing it serves can add, edit or delete a
+message, fact or session. Like the HTTP API, it is meant for localhost or a
+private network — bind `--host` elsewhere only behind your own auth and TLS.
+
 ## Python: `MemoryService`
 
 Both servers are built on `MemoryService`, which you can use directly to

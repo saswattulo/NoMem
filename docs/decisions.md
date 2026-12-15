@@ -211,6 +211,14 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Packaging and product
 
+- **2026-12-15: The memory inspector is a read-only stdlib web UI, not a new
+  framework or a write surface on top of `nomem serve`.** `nomem inspect`
+  reuses `MemoryService` (three new read-only methods: `users()`,
+  `sessions()`, `messages()`) and serves one inline HTML/JS page with no
+  build step, GET-only routes, and no auth. *Why:* the P0 item from the
+  2026-12-05 product strategy research asked for a way to see what NoMem
+  actually stored; a local dev tool should carry the same "no LLM, no heavy
+  deps" ethos as the rest of NoMem rather than pull in a frontend toolchain.
 - **2026-12-15: Ship a Docker image, published to `ghcr.io/saswattulo/nomem`
   on every GitHub release.** One multi-stage `Dockerfile` installs
   `nomem-ai[all]` and runs either server (`nomem serve` by default, or
