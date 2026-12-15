@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Memory inspector:** `nomem inspect --db memory.db` serves a read-only,
+  single-page browser UI (standard library only, no build step) over one
+  store — browse messages per session, current and superseded facts,
+  flagged conflicts, and ad-hoc search with scores. Every route is a `GET`;
+  nothing it serves can change the store. Built on three new read-only
+  `MemoryService` methods: `users()`, `sessions()`, `messages()`.
 - **Docker image:** `Dockerfile` and `docker-compose.yml` package the HTTP
   API and MCP server for self-hosting; a GitHub Actions workflow builds and
   pushes `ghcr.io/saswattulo/nomem` on every release (tagged `latest` and

@@ -70,6 +70,7 @@ pgvector runs vector search in the database when it is installed. See
 ```bash
 nomem serve --db memory.db                                   # HTTP API on :8420
 claude mcp add nomem -- uvx nomem-mcp                         # MCP for Claude Code
+nomem inspect --db memory.db                                 # read-only browser UI on :8421
 ```
 
 ```python
