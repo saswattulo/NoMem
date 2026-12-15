@@ -85,6 +85,18 @@ Adapters exist for the Claude API, OpenAI Agents SDK, LangChain, LangGraph,
 LlamaIndex and CrewAI. See [Framework adapters](https://saswattulo.github.io/NoMem/frameworks/) and
 [HTTP API and MCP](https://saswattulo.github.io/NoMem/server/).
 
+### Docker
+
+```bash
+docker run -p 8420:8420 -v nomem-data:/data ghcr.io/saswattulo/nomem:latest
+```
+
+or `docker compose up` from a checkout. The image stores its SQLite file in
+`/data` (override with `NOMEM_DB`) and defaults to `nomem serve`; pass a
+different command to run the MCP server instead, e.g.
+`docker run -v nomem-data:/data ghcr.io/saswattulo/nomem:latest mcp --transport stdio`.
+Set `NOMEM_API_KEY` before exposing it beyond localhost.
+
 ## Results
 
 Answer accuracy with gpt-4o-mini as reader and judge and a 1,000-token context.

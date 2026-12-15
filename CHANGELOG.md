@@ -8,6 +8,10 @@
   flagged conflicts, and ad-hoc search with scores. Every route is a `GET`;
   nothing it serves can change the store. Built on three new read-only
   `MemoryService` methods: `users()`, `sessions()`, `messages()`.
+- **Docker image:** `Dockerfile` and `docker-compose.yml` package the HTTP
+  API and MCP server for self-hosting; a GitHub Actions workflow builds and
+  pushes `ghcr.io/saswattulo/nomem` on every release (tagged `latest` and
+  the version), and checks the build on every PR that touches it.
 
 ## 0.7.0 (2026-12-13)
 
