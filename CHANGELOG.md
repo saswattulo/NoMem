@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Docs:** added `content/docs/`, a multi-file, in-repo documentation set
+  (architecture, retrieval and reranking, conflict resolution, canonical
+  benchmark numbers, project timeline) meant as source material for AI
+  agents drafting blog, LinkedIn, Discord and Reddit content about NoMem.
+  Kept separate from the MkDocs site in `docs/`. Updating it is now a
+  required step of the release checklist (`docs/releasing.md`).
 - **Fix:** `nomem inspect`'s Session dropdown stayed stuck on a stale
   session id after switching the User dropdown to a user whose sessions
   didn't include it (e.g. "default") — the backend always returned the
