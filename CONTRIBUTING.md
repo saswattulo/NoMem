@@ -114,7 +114,9 @@ calls. Maintainers run them; you don't need to.
    decision a later reader would ask "why?" about (a default, a trade-off, a
    thing you chose not to do), with the reason.
 
-Releases are cut by the maintainer; see [docs/releasing.md](docs/releasing.md).
+Releases are cut by the maintainer; see [docs/releasing.md](docs/releasing.md),
+which includes updating the agent-facing content set in `content/docs/` as
+a required release step.
 
 ## License
 
