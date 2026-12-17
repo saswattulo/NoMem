@@ -239,15 +239,19 @@ async function api(path, params) {
 }
 
 async function loadOverview() {
-  const o = await api("/api/overview", { user_id: state.user, session_id: state.session });
+  let o = await api("/api/overview", { user_id: state.user, session_id: state.session });
   const userSel = $("#user");
   if (userSel.childElementCount !== o.users.length || !state.userLoaded) {
     userSel.innerHTML = o.users.map((u) => `<option ${u === state.user ? "selected" : ""}>${esc(u)}</option>`).join("");
     state.userLoaded = true;
   }
+  const sessions = o.sessions.length ? o.sessions : [state.session];
+  if (!sessions.includes(state.session)) {
+    state.session = sessions[0];
+    o = await api("/api/overview", { user_id: state.user, session_id: state.session });
+  }
   const sessSel = $("#session");
-  sessSel.innerHTML = o.sessions.map((s) => `<option ${s === state.session ? "selected" : ""}>${esc(s)}</option>`).join("")
-    || `<option>${esc(state.session)}</option>`;
+  sessSel.innerHTML = sessions.map((s) => `<option ${s === state.session ? "selected" : ""}>${esc(s)}</option>`).join("");
   $("#stats").textContent = `${o.stats.messages} message(s) in this session`;
 }
 
