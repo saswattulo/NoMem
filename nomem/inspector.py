@@ -240,6 +240,10 @@ async function api(path, params) {
 
 async function loadOverview() {
   let o = await api("/api/overview", { user_id: state.user, session_id: state.session });
+  if (o.users.length && !o.users.includes(state.user)) {
+    state.user = o.users[0];
+    o = await api("/api/overview", { user_id: state.user, session_id: state.session });
+  }
   const userSel = $("#user");
   if (userSel.childElementCount !== o.users.length || !state.userLoaded) {
     userSel.innerHTML = o.users.map((u) => `<option ${u === state.user ? "selected" : ""}>${esc(u)}</option>`).join("");

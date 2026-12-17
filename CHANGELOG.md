@@ -2,12 +2,15 @@
 
 ## Unreleased
 
-- **Fix:** `nomem inspect`'s Session dropdown stayed stuck on a stale
-  session id after switching the User dropdown to a user whose sessions
-  didn't include it (e.g. "default") — the backend always returned the
-  right sessions list, but the frontend never synced its own state to the
-  one actually shown, so Messages/Facts/Conflicts kept loading for the
-  wrong session. The page now picks the user's first real session when
+- **Fix:** `nomem inspect` loaded with both dropdowns stuck on "default"
+  whenever the store's only real user/session wasn't literally named
+  "default" (e.g. a store seeded only under `user_id=demo`), because the
+  page always started from `state.user = state.session = "default"` and
+  never checked whether that was a user or session that actually existed.
+  The User dropdown would still render the right `<option>`s and look
+  selected, but every subsequent fetch still queried for "default", so
+  Messages/Facts/Conflicts came back empty. Loading the page, or switching
+  the User dropdown, now falls back to the first real user/session when
   the current one isn't valid for them.
 - **JS/TS SDK:** `packages/nomem-sdk` is a typed, thin HTTP client for
   `nomem serve` (`NoMemClient`: `addMessage`/`addMessages`, `forgetMessage`,
