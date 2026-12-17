@@ -12,6 +12,20 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-17: Add `content/docs/`, an agent-facing content source set, and
+  require it to be updated on every release.** Six files
+  (00-overview through 05-timeline) cover architecture, retrieval and
+  reranking, verbatim handling and conflict resolution, canonical benchmark
+  numbers, and a chronological project narrative, restructuring
+  `docs/decisions.md`, `CHANGELOG.md` and the MkDocs `docs/` pages rather
+  than duplicating them. *Why:* Saswat is publishing NoMem's story and
+  numbers across LinkedIn, Discord, Reddit and a multi-part blog series,
+  written with the help of other AI agents; those agents need a single,
+  accurate, versioned source to draft from instead of re-deriving numbers
+  from scattered docs or carrying stale ones forward. Kept outside `docs/`
+  (the MkDocs site) because it's written for a different reader and updated
+  on a different cadence; `docs/releasing.md` and `CONTRIBUTING.md` now
+  name updating it as a release-checklist step.
 - **2026-12-15: Ship a JS/TS SDK (`nomem-sdk`) as a thin HTTP client, not a
   port of the retrieval logic.** `packages/nomem-sdk` wraps `nomem serve`'s
   routes with typed methods (`addMessage`, `context`, `search`, `facts`,
