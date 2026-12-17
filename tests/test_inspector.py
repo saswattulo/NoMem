@@ -49,6 +49,13 @@ def test_overview_lists_users_and_sessions(api):
     assert body["stats"]["messages"] == 2
 
 
+def test_overview_lists_a_non_default_users_own_sessions(api):
+    status, body = api("GET", "/api/overview?user_id=other&session_id=default")
+    assert status == 200
+    assert body["sessions"] == ["s2"]
+    assert body["stats"]["messages"] == 0
+
+
 def test_messages_are_newest_first(api):
     status, body = api("GET", "/api/messages?user_id=default&session_id=s1")
     assert status == 200

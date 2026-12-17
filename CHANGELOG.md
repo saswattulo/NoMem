@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Fix:** `nomem inspect`'s Session dropdown stayed stuck on a stale
+  session id after switching the User dropdown to a user whose sessions
+  didn't include it (e.g. "default") — the backend always returned the
+  right sessions list, but the frontend never synced its own state to the
+  one actually shown, so Messages/Facts/Conflicts kept loading for the
+  wrong session. The page now picks the user's first real session when
+  the current one isn't valid for them.
 - **JS/TS SDK:** `packages/nomem-sdk` is a typed, thin HTTP client for
   `nomem serve` (`NoMemClient`: `addMessage`/`addMessages`, `forgetMessage`,
   `context`, `search`, `facts`, `pinFact`, `conflicts`, `stats`,
