@@ -86,6 +86,16 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Retrieval and accuracy
 
+- **2026-12-18: Added a `diet` slot pattern for resuming meat-eating**
+  ("I started/begun/gone back to eating meat/chicken/fish/pork/beef/
+  dairy"). Found while debugging a report that the inspector's Conflicts
+  tab showed nothing for a vegetarian-then-chicken scenario: the inspector
+  and `/api/conflicts` were correct, but no `diet` slot pattern matched
+  resuming meat, so there was no competing value to flag against an
+  earlier vegetarian/vegan statement. *Why:* `diet` is a safety attribute
+  (`SAFETY_ATTRIBUTES`); verified no regression on the full suite (511
+  tests) or the sealed held-out contradiction sets (dev4 25/30, neg_heldout
+  19/20, both unchanged, 0 false flags).
 - **2026-12-12: Re-measured the LoCoMo J headline after the Dec 11
   robustness PRs** (Unicode normalization #43, negation-aware slots #42,
   contradiction rules #40, thread safety/WAL #47, server tenancy #46,
