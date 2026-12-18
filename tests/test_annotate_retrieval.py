@@ -54,6 +54,8 @@ def test_slots_are_conservative_first_person_facts():
     assert [(x.attribute, x.value, x.negated) for x in neg] == [("likes", "coffee", True)]
     moved = A.extract_slots("I moved to Berlin last month.")
     assert [(x.attribute, x.value) for x in moved] == [("location", "Berlin")]
+    resumed = A.extract_slots("I started eating chicken again last month.")
+    assert [(x.attribute, x.value) for x in resumed] == [("diet", "chicken")]
 
 
 def test_entities_skip_sentence_fillers_and_speaker_prefix():

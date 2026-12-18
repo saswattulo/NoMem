@@ -51,6 +51,13 @@ def test_slot_update_is_linked_with_both_texts_and_dates():
     assert mem.conflicts(a.id) == mem.conflicts(b.id) == [c]
 
 
+def test_resuming_meat_after_vegetarian_is_a_diet_conflict():
+    mem = mk()
+    a, b = chat(mem, "I don't eat meat, I'm vegetarian.", "I started eating chicken again last month.")
+    [c] = linked(mem, a, b)
+    assert c["kind"] == "slot" and c["detail"] == "diet: vegetarian -> chicken"
+
+
 def test_same_frame_with_a_different_number_is_a_conflict():
     if not fts():
         pytest.skip("FTS5 not available")
