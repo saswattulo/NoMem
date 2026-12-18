@@ -12,6 +12,13 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-17: 0.8.0 is a minor release.** It ships the memory inspector
+  (`nomem inspect`, PR 58, plus dropdown fixes PRs 61/63), the Docker image
+  (PR 57), the reproducible benchmark kit (`benchmarks/kit/`, PR 59), and
+  the JS/TS SDK (`nomem-sdk`, PR 60, not yet published to npm). No breaking
+  changes to the Python package, HTTP API or MCP server. *Why:* semver; a
+  patch number would understate new user-facing surface (a CLI subcommand,
+  a published Docker image, a new package), even with no breaking change.
 - **2026-12-15: Ship a JS/TS SDK (`nomem-sdk`) as a thin HTTP client, not a
   port of the retrieval logic.** `packages/nomem-sdk` wraps `nomem serve`'s
   routes with typed methods (`addMessage`, `context`, `search`, `facts`,

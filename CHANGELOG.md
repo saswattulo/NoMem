@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.8.0 (2026-12-17)
+
 - **Fix:** `nomem inspect` loaded with both dropdowns stuck on "default"
   whenever the store's only real user/session wasn't literally named
   "default" (e.g. a store seeded only under `user_id=demo`), because the
