@@ -15,6 +15,30 @@
   one actually shown, so Messages/Facts/Conflicts kept loading for the
   wrong session. The page now picks the user's first real session when
   the current one isn't valid for them.
+- **Fix:** resuming meat-eating after declaring a vegetarian/vegan diet
+  (e.g. "I'm vegetarian." ... "I started eating chicken again last
+  month.") wasn't flagged as a diet contradiction. The inspector's
+  Conflicts tab showing nothing for this was a symptom, not the bug: the
+  `diet` slot only had an extraction rule for *declaring* a diet
+  (`I'm vegetarian/vegan/pescatarian/keto`), none for resuming meat, so
+  the second message never wrote a competing `diet` slot value for the
+  conflict detector to compare against. Added a pattern for "I('ve)
+  started/begun/gone back to eating meat/chicken/fish/pork/beef/dairy",
+  which now correctly links as a `slot` conflict against an earlier
+  vegetarian/vegan statement.
+
+## 0.8.0 (2026-12-17)
+
+- **Fix:** `nomem inspect` loaded with both dropdowns stuck on "default"
+  whenever the store's only real user/session wasn't literally named
+  "default" (e.g. a store seeded only under `user_id=demo`), because the
+  page always started from `state.user = state.session = "default"` and
+  never checked whether that was a user or session that actually existed.
+  The User dropdown would still render the right `<option>`s and look
+  selected, but every subsequent fetch still queried for "default", so
+  Messages/Facts/Conflicts came back empty. Loading the page, or switching
+  the User dropdown, now falls back to the first real user/session when
+  the current one isn't valid for them.
 - **JS/TS SDK:** `packages/nomem-sdk` is a typed, thin HTTP client for
   `nomem serve` (`NoMemClient`: `addMessage`/`addMessages`, `forgetMessage`,
   `context`, `search`, `facts`, `pinFact`, `conflicts`, `stats`,
