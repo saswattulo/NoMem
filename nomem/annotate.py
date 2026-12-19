@@ -205,6 +205,8 @@ _SINGLE_PATTERNS = [
     (r"\bmy job is\s+(?:an?\s+)?" + _VALUE, "job"),
     (r"\bi\s+(?:now\s+)?work(?:\s+as\s+(?:an?\s+)?[a-z]+)?\s+(?:at|for)\s+" + _VALUE, "employer"),
     (r"\bi(?:'m| am)\s+(?:a\s+)?(vegetarian|vegan|pescatarian|keto)\b", "diet"),
+    (r"\bi(?:'ve| have)?\s+(?:started|begun|gone back to)\s+eating\s+"
+     r"(meat|chicken|fish|pork|beef|dairy)\b", "diet"),
     (_JOINED, "employer"),
     (r"\bi(?:'m| am)\s+(?:now\s+)?(single|engaged|married|divorced|separated|widowed)"
      r"(?=\s*(?:now\b|again\b|$|[.,;!?]))", "relationship"),

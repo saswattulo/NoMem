@@ -13,7 +13,7 @@ the message that said it.
 | `location` | "I live in Pune." / "I moved to Bangalore." | single value |
 | `job` | "I work as a backend engineer." | single value |
 | `employer` | "I work at Acme." | single value |
-| `diet` | "I'm vegetarian." | single value |
+| `diet` | "I'm vegetarian." / "I started eating chicken again." | single value |
 | `my <thing>` | "My favourite band is Radiohead." / "My dog is called Max." | single value |
 | `employer` | "I joined Stripe." (a name only) | single value |
 | `relationship` | "I'm single." / "We got married." | single value |

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Fix:** resuming meat-eating after declaring a vegetarian/vegan diet
+  (e.g. "I'm vegetarian." ... "I started eating chicken again last
+  month.") wasn't flagged as a diet contradiction. The inspector's
+  Conflicts tab showing nothing for this was a symptom, not the bug: the
+  `diet` slot only had an extraction rule for *declaring* a diet
+  (`I'm vegetarian/vegan/pescatarian/keto`), none for resuming meat, so
+  the second message never wrote a competing `diet` slot value for the
+  conflict detector to compare against. Added a pattern for "I('ve)
+  started/begun/gone back to eating meat/chicken/fish/pork/beef/dairy",
+  which now correctly links as a `slot` conflict against an earlier
+  vegetarian/vegan statement.
+
 ## 0.8.0 (2026-12-17)
 
 - **Fix:** `nomem inspect` loaded with both dropdowns stuck on "default"
