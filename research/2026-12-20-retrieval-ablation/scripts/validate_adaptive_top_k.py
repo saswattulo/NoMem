@@ -8,8 +8,10 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from contextlib import closing
+import hashlib
 import json
 from pathlib import Path
+import platform
 import statistics
 import sys
 import time
@@ -110,6 +112,55 @@ def summarize(rows):
     return result
 
 
+def digest(path):
+    """Hash a file in bounded memory (the LME dataset is hundreds of MB)."""
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def atomic_json(path, obj):
+    """Replace a complete JSON checkpoint, never expose a half-written file."""
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(obj, indent=2) + "\n")
+    temp.replace(path)
+
+
+def checkpoint_directory(args, data_path, count):
+    """Refuse to resume if the input, evaluation code or configuration differs."""
+    if args.checkpoint is None:
+        return None
+    directory = args.checkpoint
+    directory.mkdir(parents=True, exist_ok=True)
+    sources = sorted((ROOT / "nomem").rglob("*.py")) + [
+        Path(__file__).resolve(), Path(loc.__file__), Path(lme.__file__),
+        ROOT / "benchmarks/locomo_text.py",
+    ]
+    model = None
+    if args.model:
+        model_dir = Path(args.model)
+        model = {name: digest(model_dir / name)
+                 for name in ("config.json", "tokenizer.json", "model.safetensors")}
+    manifest = {
+        "dataset": args.dataset, "dataset_sha256": digest(data_path),
+        "groups": count, "limit": args.limit if args.dataset == "longmemeval" else None,
+        "model_sha256": model, "workers": args.workers,
+        "python": platform.python_version(),
+        "source_sha256": {str(path.relative_to(ROOT)): digest(path) for path in sources},
+    }
+    path = directory / "manifest.json"
+    if path.exists():
+        if json.loads(path.read_text()) != manifest:
+            raise ValueError(f"checkpoint configuration differs: {directory}")
+    else:
+        if any(directory.iterdir()):
+            raise ValueError(f"nonempty checkpoint directory without manifest: {directory}")
+        atomic_json(path, manifest)
+    return directory
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", help="Optional local Model2Vec model directory")
@@ -117,26 +168,44 @@ def main():
     parser.add_argument("--limit", type=int, default=100, help="LongMemEval answerable sample size")
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--checkpoint", type=Path,
+                        help="Optional directory for restart-safe per-group results")
     args = parser.parse_args()
     if args.dataset == "locomo":
-        data = json.loads(loc.DEFAULT_DATA.read_text())
+        data_path = loc.DEFAULT_DATA
+        data = json.loads(data_path.read_text())
         task = locomo_task
     else:
-        data = lme.select(json.loads(lme.DEFAULT_DATA.read_text()), args.limit)
+        data_path = lme.DEFAULT_DATA
+        data = lme.select(json.loads(data_path.read_text()), args.limit)
         task = lme_task
+    checkpoint = checkpoint_directory(args, data_path, len(data))
     rows = []
+    remaining = {}
+    for index, item in enumerate(data):
+        path = checkpoint / f"group-{index:04d}.json" if checkpoint else None
+        if path is not None and path.exists():
+            rows.extend(json.loads(path.read_text()))
+        else:
+            remaining[index] = item
+    resumed = len(data) - len(remaining)
+    print(f"{args.dataset}: {resumed}/{len(data)} groups already checkpointed", flush=True)
     start = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(task, i, item, args.model) for i, item in enumerate(data)]
-        for i, future in enumerate(as_completed(futures), 1):
-            rows.extend(future.result())
-            if i % 10 == 0 or i == len(data):
-                print(f"{args.dataset}: {i}/{len(data)} ({time.perf_counter() - start:.1f}s)", flush=True)
-    args.out.write_text(json.dumps({
+        futures = {pool.submit(task, i, item, args.model): i for i, item in remaining.items()}
+        for completed, future in enumerate(as_completed(futures), resumed + 1):
+            result = future.result()
+            if checkpoint is not None:
+                atomic_json(checkpoint / f"group-{futures[future]:04d}.json", result)
+            rows.extend(result)
+            if completed % 10 == 0 or completed == len(data):
+                print(f"{args.dataset}: {completed}/{len(data)} ({time.perf_counter() - start:.1f}s)", flush=True)
+    atomic_json(args.out, {
         "dataset": args.dataset, "embedder": "model2vec" if args.model else "none",
         "workers": args.workers, "wall_seconds": round(time.perf_counter() - start, 2),
+        "resumed_groups": resumed,
         "results": summarize(rows),
-    }, indent=2) + "\n")
+    })
     print(args.out.read_text())
 
 
