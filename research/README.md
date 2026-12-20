@@ -107,3 +107,6 @@ next.
   — proposed product positioning and next research/evaluation questions.
 - [`2026-12-20-longmemeval-qa-pilot/`](2026-12-20-longmemeval-qa-pilot/)
   — CPU-only downstream QA pilot with a fixed local reader and judge.
+- [`2026-12-21-cost-aware-packing/`](2026-12-21-cost-aware-packing/)
+  — opt-in token-aware native archival packing, paired budget sweeps and
+  a disjoint LongMemEval-S sample to check generalization.

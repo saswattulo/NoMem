@@ -1,0 +1,40 @@
+{
+  "dataset": "longmemeval",
+  "sample": "disjoint holdout",
+  "embedder": "model2vec",
+  "workers": 7,
+  "wall_seconds": 62.06,
+  "resumed_groups": 0,
+  "results": [
+    {
+      "budget": 4000,
+      "mode": "rank",
+      "top_k": 100,
+      "questions": 50,
+      "evidence_recall_pct": 96.0,
+      "all_evidence_pct": 94.0,
+      "mean_tokens": 3799.08,
+      "mean_recent_tokens": 214.32,
+      "mean_retrieved_tokens": 3579.14,
+      "changed_contexts": 40,
+      "build_p50_ms": 49.176,
+      "build_p95_ms": 80.869,
+      "overruns": 0
+    },
+    {
+      "budget": 4000,
+      "mode": "cost",
+      "top_k": 100,
+      "questions": 50,
+      "evidence_recall_pct": 98.0,
+      "all_evidence_pct": 98.0,
+      "mean_tokens": 3796.42,
+      "mean_recent_tokens": 217.3,
+      "mean_retrieved_tokens": 3573.5,
+      "changed_contexts": 40,
+      "build_p50_ms": 55.855,
+      "build_p95_ms": 81.927,
+      "overruns": 0
+    }
+  ]
+}
