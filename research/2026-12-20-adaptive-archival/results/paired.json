@@ -1,0 +1,190 @@
+{
+  "replicates": 10000,
+  "seed": 20261220,
+  "comparisons": [
+    {
+      "dataset": "locomo",
+      "embedder": "model2vec",
+      "groups": 10,
+      "results": [
+        {
+          "budget": 1000,
+          "questions": 1531,
+          "delta_pp": 0.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "worsened": 0,
+          "unchanged": 1531,
+          "boosted_questions": 0
+        },
+        {
+          "budget": 2000,
+          "questions": 1531,
+          "delta_pp": 0.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "worsened": 0,
+          "unchanged": 1531,
+          "boosted_questions": 0
+        },
+        {
+          "budget": 4000,
+          "questions": 1531,
+          "delta_pp": 0.2364,
+          "bootstrap_95_pct_interval_pp": [
+            -0.0723,
+            0.5642
+          ],
+          "improved": 8,
+          "worsened": 6,
+          "unchanged": 1517,
+          "boosted_questions": 901
+        }
+      ]
+    },
+    {
+      "dataset": "locomo",
+      "embedder": "none",
+      "groups": 10,
+      "results": [
+        {
+          "budget": 1000,
+          "questions": 1531,
+          "delta_pp": 0.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "worsened": 0,
+          "unchanged": 1531,
+          "boosted_questions": 0
+        },
+        {
+          "budget": 2000,
+          "questions": 1531,
+          "delta_pp": 0.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "worsened": 0,
+          "unchanged": 1531,
+          "boosted_questions": 0
+        },
+        {
+          "budget": 4000,
+          "questions": 1531,
+          "delta_pp": 0.1503,
+          "bootstrap_95_pct_interval_pp": [
+            -0.2328,
+            0.5639
+          ],
+          "improved": 21,
+          "worsened": 18,
+          "unchanged": 1492,
+          "boosted_questions": 729
+        }
+      ]
+    },
+    {
+      "dataset": "longmemeval",
+      "embedder": "model2vec",
+      "groups": 100,
+      "results": [
+        {
+          "budget": 1000,
+          "questions": 100,
+          "delta_pp": 0.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "worsened": 0,
+          "unchanged": 100,
+          "boosted_questions": 0
+        },
+        {
+          "budget": 2000,
+          "questions": 100,
+          "delta_pp": 0.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "worsened": 0,
+          "unchanged": 100,
+          "boosted_questions": 0
+        },
+        {
+          "budget": 4000,
+          "questions": 100,
+          "delta_pp": 0.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "worsened": 0,
+          "unchanged": 100,
+          "boosted_questions": 7
+        }
+      ]
+    },
+    {
+      "dataset": "longmemeval",
+      "embedder": "none",
+      "groups": 100,
+      "results": [
+        {
+          "budget": 1000,
+          "questions": 100,
+          "delta_pp": 0.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "worsened": 0,
+          "unchanged": 100,
+          "boosted_questions": 0
+        },
+        {
+          "budget": 2000,
+          "questions": 100,
+          "delta_pp": 0.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "worsened": 0,
+          "unchanged": 100,
+          "boosted_questions": 0
+        },
+        {
+          "budget": 4000,
+          "questions": 100,
+          "delta_pp": 0.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "worsened": 0,
+          "unchanged": 100,
+          "boosted_questions": 4
+        }
+      ]
+    }
+  ]
+}
