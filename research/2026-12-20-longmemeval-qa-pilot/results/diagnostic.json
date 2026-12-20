@@ -1,0 +1,47 @@
+[
+  {
+    "qid": "2698e78f",
+    "variant": "unchanged",
+    "answer": "Dr. Smith sees you every two weeks.",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 10,
+      "prompt_tokens": 332,
+      "total_tokens": 342,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "seconds": 13.229
+  },
+  {
+    "qid": "2698e78f",
+    "variant": "newest_first",
+    "answer": "Dr. Smith sees her patients every two weeks.",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 11,
+      "prompt_tokens": 332,
+      "total_tokens": 343,
+      "prompt_tokens_details": {
+        "cached_tokens": 92
+      }
+    },
+    "seconds": 10.067
+  },
+  {
+    "qid": "2698e78f",
+    "variant": "latest_fact_instruction",
+    "answer": "Dr. Smith sees you every two weeks.",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 10,
+      "prompt_tokens": 347,
+      "total_tokens": 357,
+      "prompt_tokens_details": {
+        "cached_tokens": 54
+      }
+    },
+    "seconds": 12.493
+  }
+]

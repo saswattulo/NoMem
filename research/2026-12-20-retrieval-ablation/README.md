@@ -1,0 +1,74 @@
+---
+date: 2026-12-20
+agent: ChatGPT (NoMem research and benchmark conversation)
+area: benchmarks
+status: tried
+related:
+  - research/2026-12-05-llm-free-robustness-findings.md
+  - research/2026-12-05-locomo-failure-analysis/README.md
+  - research/2026-12-20-token-budget-sweep/README.md
+  - research/2026-12-20-longmemeval-qa-pilot/README.md
+summary: Paired local experiments on candidate depth, archival allocation, packing cost, adaptive budgets and cross-encoder reranking.
+---
+
+# NoMem offline experiment suite
+Run on 20 December 2026. Repository snapshot: saswattulo/NoMem main at 4c010d54129179118877d5b0559436726fc81e4a. No production source or remote branches were changed. The scripts implement local experimental configurations/policies against the unmodified NoMem API.
+
+## Main results
+- Native 4,000-token context recall, LoCoMo (1,531 answerable labelled questions): 85.48% at K=30, 89.81% at K=100, 90.07% at K=100 / 90% archival allocation. At 1,000 tokens, 80.39%, 80.49%, 80.55%.
+- LoCoMo native K=50 at 2k yields 85.75%, K=100 85.83%; K=75 at 4k yields 89.47%, K=100 89.81%.
+- Pool=200, K=200, rank-packed 8k yields 94.56% LoCoMo recall vs 90.33% for pool=100, K=100; search ceiling 94.88% vs 90.33%.
+- LongMemEval (sample of 100, not full 470 answerable): token-aware rank packing 96.63% versus 92.05% standard rank packing at 4k; LoCoMo 89.64% versus 89.91%. LoCoMo corpus turn median 32 approximate tokens; sample LME turns median 106, assistant median 427.
+- Adaptive budget (2k or 4k, margin <= .15 allocates 4k), calibrated on even LoCoMo conversation groups; odd groups recall 88.23% / 2889 used vs fixed 4k 89.35% / 3625. LME 90.30% / 2766 vs 92.05% / 3987.
+- Cross-encoder sampled 100 LoCoMo questions (10 equally spaced from each conversation), with 500-token budget: no rerank 66.80%; K=20 rerank 73.45%; K=50 rerank 75.77%. No gain at 4k. Median extra rerank latency (concurrent load, one ONNX intra-op thread/worker) 301 ms and 910 ms respectively. Conditional rerank20, margin < .10, reranked 46%, recall 71.45%, mean added ~155 ms. Conditional thresholds were evaluated on this same sample and are exploratory.
+- Existing targeted unit tests passed: 58 passed, 1 skipped.
+
+## Reproduce
+Clone the repository and check out the above commit; copy scripts/*.py into its benchmarks/ directory. Use Python 3.12, model2vec==0.13.0, numpy==2.3.5, onnxruntime==1.32.0, tokenizers==0.23.3. Fetch publicly available datasets using the repo's benchmarks/kit/fetch_data.sh script. Download model files from Hugging Face: minishlab/potion-base-8M (config.json, tokenizer.json, model.safetensors). For reranking use cross-encoder/ms-marco-MiniLM-L6-v2 (tokenizer.json, onnx/model_qint8_avx512_vnni.onnx; the platform-specific filename can differ). Set MODEL and RERANKER to respective local folders. Only the model files/data are external dependencies; no LLM API key needed.
+
+```sh
+mkdir -p results
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false TZ=UTC
+python benchmarks/experimental_ablation.py --model "$MODEL" --dataset locomo --out results/locomo.jsonl --workers 8
+python benchmarks/experimental_ablation.py --model "$MODEL" --dataset longmemeval --limit 100 --out results/lme.jsonl --workers 5
+python benchmarks/experimental_rerank.py --model "$MODEL" --reranker "$RERANKER" --out results/rerank.jsonl --per-group 10 --workers 4
+python benchmarks/experimental_depth.py --model "$MODEL" --out results/depth.jsonl --workers 7
+python benchmarks/experimental_analysis.py --locomo results/locomo.jsonl --lme results/lme.jsonl --out results
+python benchmarks/experimental_additional_summary.py --depth results/depth.jsonl --rerank results/rerank.jsonl --locomo results/locomo.jsonl --lme results/lme.jsonl --out results --lengths
+python -m pytest -q tests/test_core.py tests/test_annotate_retrieval.py tests/test_rerank.py
+```
+
+### Input hashes
+- LoCoMo dataset (commit 3eb6f2c585f5): SHA256 79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4
+- LongMemEval dataset (commit 98d7416c24c7): SHA256 d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442
+- Potion model SHA256 f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2
+- Cross-encoder INT8 AVX512 VNNI ONNX SHA256 3573b6b9593cb2f75987a31815d409ca3dd8808629118fd20451bb1a5d90cec7
+
+## Interpretation and limitations
+- Metrics are mean fraction of reference evidence turns recovered per question, any-evidence and all-evidence recall; no answer generation, QA accuracy, hallucination, or abstention evaluation. LoCoMo omits category 5 and unresolved/no-evidence questions. LME uses the repository's deterministic 100-answerable-question subsample and clock. LoCoMo ingestion follows repo's caption-inclusive benchmark.
+- Native context recall uses repository's evidence text substring criterion (raw or dated content); separate packing uses complete evidence turn IDs of lines included. Compare methods within each family. Pack lines use QA harness dates and roles and contain entire turns, not spans. ApproxCounter is approximate; budget assertions cover counter-based memory tokens only, not complete provider chat requests. Native assembly includes facts and recent conversation, while packed retrieval does not, so these are not fully interchangeable production prompts.
+- For packing, candidates from real calls at K=30 and K=100 are reused; for native context assembly, searches are cached per query/depth, and measured assembly excludes search (depth CSV reports combined search + assembly). Diversity features and pack timings are separately logged. Concurrency and hardware affect latency. Cross-encoder truncates question/message pair to 256 model tokens by default.
+- Native archival ratios above are initial/max reservations, not enforced actual allocation; 100% archival cap may still leave room for recent turns when retrieval cannot fill it.
+- The adaptive policy grid was tuned exclusively using even-indexed LoCoMo conversations, then measured on odd groups and LME. Compared with a budget-matched *expected* randomized policy, not a single realized random run; improvement is small. Policy uses no gold labels at inference.
+- Bootstrap intervals are exploratory paired percentile bootstraps (3,000 replicates): LoCoMo clusters by only 10 conversations, LME resamples questions; no multiple-comparison correction. Native K30->K100 at 4k estimated +4.34 pp, 95% interval [3.55, 5.11]; at 1k +0.10 pp [-0.13, 0.32]. Token-aware vs rank at LME 4k +4.58 pp [1.67, 8.17].
+- No conclusion about production quality or actual costs from this experiment alone. Dataset-dependent differences motivate testing message profiles and task type, not applying one global policy. Reranking results are exploratory due to small sample. No paid APIs or upstream changes.
+
+## Files
+- scripts/experimental_ablation.py: native context ratios, exact search depths, packing variants (rank, MMR, weighted token cost, weighted query lexical coverage).
+- scripts/experimental_depth.py: candidate-pool and top-k sweep.
+- scripts/experimental_rerank.py: cross-encoder depth/latency comparison.
+- scripts/experimental_analysis.py: summaries, adaptive policies and paired bootstrap.
+- scripts/experimental_additional_summary.py: additional experiment summaries and corpus lengths.
+- results/*.jsonl: question-level outputs; results/*.csv and *.json: summaries and methodology metadata. Dataset source text is not included beyond question text in experiment outputs.
+
+## Repository archival note
+This experiment is distinct from the earlier failure analysis: that study diagnosed wrong answers at a 1,000-token context budget, while these runs systematically vary budgets, candidate depth, and allocation (including LongMemEval). Earlier work already tested rerank variants; the new depth/budget and latency grid measures the cost vs context-budget interaction, not a new reranker. No production change was shipped.
+
+Historical raw per-question logs were retained in the original private experiment archive. As with the existing failure analysis, this Git directory preserves reproducible scripts, summaries, hashes, and reported results without adding multilines of generated JSONL to a small repository. Reproduce against the original commit rather than assuming current main is identical.
+
+| Raw generated file | Bytes | SHA-256 |
+|---|---:|---|
+| `results/rerank.jsonl` | 133384 | `342ea6b82277d0a6fd0f7a9809ab396cf9b8b8bd3d4dd183092c7a85b39e7a7f` |
+| `results/depth.jsonl` | 6374268 | `fb0f3223da734199c4d5be30771650a54796303a4905e258d145f460d871bdad` |
+| `results/lme.jsonl` | 466059 | `f4f882ffc911a86db207aac0905e9004f265662d13367705f832725cc0977c77` |
+| `results/locomo.jsonl` | 7089070 | `0a1515ad7da3fcccc75043ff7b4de815e51bf8dea563ba294c011225dd517142` |
