@@ -331,14 +331,27 @@ class NoMem:
             current = st.current_slots(uid, sl.subject, sl.attribute)
             if any(r["value"].lower() == sl.value.lower() for r in current):
                 continue
+            # A message can arrive out of event-time order (a backfilled
+            # import, a corrected timestamp). If this fact's own time is
+            # earlier than a slot that's already open, closing that open
+            # slot here would give it valid_to < valid_from. Instead leave
+            # the newer slot open and record this one as history that was
+            # already superseded, so every interval stays valid_to >= valid_from.
+            superseded_at = None
             if not sl.multi:
                 for row in current:
-                    close(row, f"{attr}: {row['value']} -> {sl.value}", sl.value)
+                    if row["valid_from"] > ts:
+                        superseded_at = row["valid_from"] if superseded_at is None \
+                            else min(superseded_at, row["valid_from"])
+                    else:
+                        close(row, f"{attr}: {row['value']} -> {sl.value}", sl.value)
             if sl.attribute in opposite:
                 for row in st.current_slots(uid, sl.subject, opposite[sl.attribute]):
                     if row["value"].lower() == sl.value.lower():
                         close(row, f"{row['attribute']} -> {sl.attribute}: {sl.value}")
-            st.add_slot(uid, sl.subject, sl.attribute, sl.value, sl.multi, ts, msg.id, commit=False)
+            new_id = st.add_slot(uid, sl.subject, sl.attribute, sl.value, sl.multi, ts, msg.id, commit=False)
+            if superseded_at is not None:
+                st.close_slot(new_id, superseded_at, None, commit=False)
         return linked
 
     def _negate_slot(self, sl, slots: list, msg: Message, close, linked: set[int]) -> None:

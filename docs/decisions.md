@@ -12,6 +12,29 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-20: Fix the invalid-interval bitemporal bug by refusing to close
+  a newer open slot with an older message's time; full point-in-time
+  queries stay out of scope for now.** A single-value slot fact (e.g.
+  `location`) is closed with the message's own timestamp whenever a new
+  value for the same subject/attribute arrives. If that message's timestamp
+  is *earlier* than the currently open slot's `valid_from` (a backfilled
+  import, a corrected timestamp, any out-of-event-time arrival), the old
+  code still closed the open (newer) slot with the older time, producing
+  `valid_to < valid_from`. `NoMem._apply_slots()` now compares the new
+  message's timestamp against each open slot's `valid_from`: it only closes
+  a slot that started at or before the new message's time, and otherwise
+  records the new value as already-superseded history (`valid_to` set to
+  the open slot's `valid_from`) rather than touching the slot that's
+  chronologically current. *Why:* an external research review reproduced
+  the invalid interval directly (insert a newer-dated fact, then an
+  older-dated one); the fix is scoped to the narrow correctness bug the
+  review found. It does **not** implement the review's full proposal
+  (separate event-time/transaction-time columns, `as_of` queries, or
+  rebuilding overlapping intervals when several out-of-order facts for the
+  same attribute arrive in one batch) — two facts both older than the
+  current one, inserted in the wrong order, can still get overlapping
+  historical windows. That's a larger, separate change if it's ever needed.
+
 - **2026-12-17: Add `content/docs/`, an agent-facing content source set, and
   require it to be updated on every release.** Six files
   (00-overview through 05-timeline) cover architecture, retrieval and
