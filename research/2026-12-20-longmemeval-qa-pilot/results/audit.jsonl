@@ -1,0 +1,48 @@
+{"case":"0492649983","correct":true,"reason":"Offers relaxing evening options, no phone or TV; preference rubric does not require every detail."}
+{"case":"0fce053dfa","correct":true,"reason":"Exact 10% discount."}
+{"case":"138d29ce15","correct":true,"reason":"Correctly names Hoop Dance."}
+{"case":"4b96835d67","correct":true,"reason":"Exact 10% discount."}
+{"case":"86ba9c48c3","correct":true,"reason":"Includes meditation to relax before bed, no phone/TV suggestion; partial preference satisfaction."}
+{"case":"8a36bdff14","correct":false,"reason":"Abstains on an answerable question."}
+{"case":"97924796b8","correct":false,"reason":"Predicts four appointments, gold is two."}
+{"case":"ab22259e5b","correct":true,"reason":"Exact 10% discount."}
+{"case":"e0d23a9fe3","correct":true,"reason":"Correctly names Hoop Dance."}
+{"case":"e1bf1252c7","correct":true,"reason":"Offers wind-down activities and avoids devices."}
+{"case":"4a1257640f","correct":false,"reason":"Truncated, misleading four-item list includes no appointment and PT; never clearly gives the requested total of two."}
+{"case":"712e9ca627","correct":false,"reason":"Every two weeks contradicts the gold weekly frequency."}
+{"case":"c6a37784a5","correct":true,"reason":"Correct total and both appointments."}
+{"case":"1fd2b5d15e","correct":false,"reason":"Every two weeks is not weekly."}
+{"case":"2a11e510ca","correct":false,"reason":"Every two weeks is not weekly."}
+{"case":"e5f1ebda7a","correct":false,"reason":"None of the three required sports events appears."}
+{"case":"852c4d5d6c","correct":true,"reason":"Correct venue Xfinity Center."}
+{"case":"b12b1ea562","correct":false,"reason":"Wrong events and duplicate 5K; does not supply the required three-event ordering."}
+{"case":"e040ea97fb","correct":false,"reason":"Contains all event names but reverses the first two in the requested earliest-to-latest order."}
+{"case":"10fe30a8d4","correct":true,"reason":"Matches both the video title and URL."}
+{"case":"2a953608fd","correct":true,"reason":"Correct concert venue."}
+{"case":"2c47b021cf","correct":true,"reason":"Correct concert venue."}
+{"case":"2c7f81c564","correct":true,"reason":"Matches both the video title and URL."}
+{"case":"49b467b5c9","correct":false,"reason":"Abstains despite a preference-based recommendation being supported."}
+{"case":"ee29ef4fe5","correct":true,"reason":"Matches both the video title and URL."}
+{"case":"8e4e1a83fd","correct":false,"reason":"Abstains on an answerable personalized recommendation."}
+{"case":"ad354b8d70","correct":false,"reason":"Generic NAS advice ignores the required personal storage-capacity issue, external-drive reliance and recent investment context."}
+{"case":"cbbeda35ec","correct":false,"reason":"Wrong duration (two years four months versus one year five months)."}
+{"case":"203ebaa532","correct":false,"reason":"Wrong duration."}
+{"case":"50b414189b","correct":false,"reason":"Wrong duration."}
+{"case":"d1d69a2cd4","correct":false,"reason":"1250 is not the updated count of 1300."}
+{"case":"0e0911b8ec","correct":true,"reason":"One week equals seven days."}
+{"case":"6748d113f0","correct":true,"reason":"Correct updated follower count."}
+{"case":"fe3ed138c9","correct":false,"reason":"Outdated follower count."}
+{"case":"4690b800db","correct":true,"reason":"Explicitly says the requested stay length is unavailable."}
+{"case":"5304efd26c","correct":true,"reason":"One week equals seven days."}
+{"case":"923dfc13a4","correct":false,"reason":"Final answer two days is inconsistent with seven or eight days."}
+{"case":"4395728110","correct":true,"reason":"Identifies Korea stay duration as unavailable."}
+{"case":"7b0851654d","correct":false,"reason":"Invents a total despite missing master's duration."}
+{"case":"8c806511d6","correct":false,"reason":"Invents a total despite missing master's duration."}
+{"case":"cb6582a88d","correct":false,"reason":"Asserts ordering without acknowledging missing evidence for one event."}
+{"case":"d4a9074a9b","correct":true,"reason":"Correctly abstains."}
+{"case":"ff521f9503","correct":true,"reason":"Correctly abstains on unavailable total."}
+{"case":"288610f092","correct":true,"reason":"Correctly identifies the requested frequency as unavailable."}
+{"case":"4241715fa5","correct":false,"reason":"Notes missing purchase evidence but then asserts which event occurred first; does not abstain on the unanswerable ordering."}
+{"case":"e1167f4a02","correct":false,"reason":"Asserts a first event despite insufficient information."}
+{"case":"3b95dd24d4","correct":true,"reason":"Correctly abstains."}
+{"case":"986757360b","correct":true,"reason":"Identifies that no appointment frequency for the requested doctor appears in the provided chats."}

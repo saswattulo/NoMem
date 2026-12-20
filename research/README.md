@@ -97,3 +97,13 @@ next.
   (bad gold / not retrieved / retrieved but not packed / in context but
   still wrong), plus index-time and reranking experiments on top of it.
   Predates this convention; retrofitted with frontmatter.
+- [`2026-12-20-token-budget-sweep/`](2026-12-20-token-budget-sweep/)
+  — systematic 250–8k context-token budget sweep, native vs packed retrieval,
+  rules-only vs Model2Vec hybrid, LoCoMo + sampled LongMemEval.
+- [`2026-12-20-retrieval-ablation/`](2026-12-20-retrieval-ablation/)
+  — depth/pool/archival allocation, cost-aware and diversity packing,
+  adaptive budgets, latency, conditional reranking and paired intervals.
+- [`2026-12-20-product-and-research-directions.md`](2026-12-20-product-and-research-directions.md)
+  — proposed product positioning and next research/evaluation questions.
+- [`2026-12-20-longmemeval-qa-pilot/`](2026-12-20-longmemeval-qa-pilot/)
+  — CPU-only downstream QA pilot with a fixed local reader and judge.
