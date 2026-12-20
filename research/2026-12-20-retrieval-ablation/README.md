@@ -126,3 +126,82 @@ python "$SCRIPT" --dataset longmemeval --model "$MODEL" --limit 100 --workers 7 
 ```
 
 Completed output: `results/adaptive_top_k_validation_locomo.json`.
+
+
+## Completion of the interrupted validation (2026-12-20)
+
+All three unfinished comparisons from the initial implementation run have
+now been completed: LoCoMo rules-only (1,531 answerable questions with
+resolvable evidence), LongMemEval-S hybrid (100 answerable sampled questions),
+and LongMemEval-S rules-only (the same 100-question sample). The earlier
+LoCoMo hybrid result was already complete and was not rerun. The same pinned
+datasets, Model2Vec weights, ApproxCounter, budgets, exact native assembly,
+and default ranking/allocation were used. All 35 Python production source
+files match the Git blob hashes of PR #70's earlier head
+`f565daae0ce442c9fbc6b9f3c2e2534dedb6c7db`. No production code changed.
+
+| Dataset / retrieval mode | Budget | Fixed K=30 recall | Auto recall | Change (pp) | Improved / worsened / unchanged questions | Fixed / auto p50 (ms) | Fixed / auto p95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| LoCoMo, rules-only | 1,000 | 77.34% | 77.34% | +0.00 | 0 / 0 / 1531 | 13.16 / 13.21 | 27.14 / 26.03 |
+| LoCoMo, rules-only | 2,000 | 81.16% | 82.92% | +1.76 | 71 / 9 / 1451 | 14.53 / 19.11 | 31.46 / 38.62 |
+| LoCoMo, rules-only | 4,000 | 82.95% | 87.64% | +4.69 | 146 / 17 / 1368 | 16.52 / 41.38 | 37.73 / 79.76 |
+| LongMemEval, Model2Vec | 1,000 | 82.62% | 82.62% | +0.00 | 0 / 0 / 100 | 15.39 / 15.16 | 27.52 / 34.04 |
+| LongMemEval, Model2Vec | 2,000 | 87.05% | 87.05% | +0.00 | 0 / 0 / 100 | 14.57 / 22.25 | 24.00 / 51.67 |
+| LongMemEval, Model2Vec | 4,000 | 89.55% | 90.05% | +0.50 | 1 / 0 / 99 | 16.15 / 51.97 | 27.73 / 83.30 |
+| LongMemEval, rules-only | 1,000 | 78.03% | 78.03% | +0.00 | 0 / 0 / 100 | 15.09 / 15.77 | 29.42 / 31.66 |
+| LongMemEval, rules-only | 2,000 | 82.87% | 83.87% | +1.00 | 1 / 0 / 99 | 13.73 / 22.43 | 32.54 / 54.69 |
+| LongMemEval, rules-only | 4,000 | 84.67% | 85.42% | +0.75 | 2 / 0 / 98 | 15.88 / 51.23 | 54.58 / 98.01 |
+
+
+The three new runs completed 10,386 native context builds, with zero
+ApproxCounter budget overruns. Including the completed hybrid LoCoMo run,
+the four comparisons total 19,572 builds with zero overruns. At 1k,
+messages and token counts were asserted identical for fixed and automatic
+depth for every question. At 4k the model-free LoCoMo run gains 4.69 pp,
+while LongMemEval gains only 0.50 pp (hybrid) or 0.75 pp (rules-only).
+The hybrid LME gain is driven by one question with improved partial evidence;
+99 are unchanged. Deep retrieval increases build latency in both datasets.
+The modest LME gains on 100 questions are exploratory, not full-dataset
+estimates; no QA answers or reader/judge calls were made. This supports
+retaining the opt-in policy rather than making deeper retrieval the default,
+and testing cost-aware packing for the longer LME messages before increasing
+candidate depth further.
+
+Timing: seven worker processes, UTC, 9 vCPUs (AMD EPYC 9V74), Python
+3.12.16, SQLite 3.55.0, Model2Vec 0.13.0, NumPy 2.3.5.
+The rules-only LoCoMo and hybrid LME runs overlapped briefly, so latency
+includes concurrent load and is not a controlled single-query measurement.
+Input hashes match the pinned inputs documented above. Total wall time
+for each of the new runs, excluding download/setup and dataset loading:
+42.08 s (LoCoMo rules), 138.65 s (LME hybrid), 113.87 s (LME rules).
+All four configurations' complete summaries are stored in
+`results/adaptive_top_k_validation*.json`; the prior LoCoMo hybrid
+summary has no resumed_groups field because it predates checkpointing.
+
+### Restart-safe reproduction
+
+The validation script now supports `--checkpoint DIRECTORY`. A manifest
+binds the checkpoint to the dataset and model file hashes, question count,
+selection limit, source hashes, Python version, and worker count. Per-group
+JSON results are atomically replaced as each group completes. Rerunning with
+identical arguments reuses completed groups; incompatible manifests are
+rejected. A resume reports the current invocation's wall time and the number
+of reused groups; per-query latency from completed groups is retained,
+not remeasured. A completed LoCoMo rules run was resumed from all ten
+group checkpoints; its metric arrays matched exactly, and a different
+worker count was correctly rejected. The new three measurements were
+uninterrupted (zero reused groups).
+
+```sh
+# After fetching the pinned datasets and weights, from repository root:
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false TZ=UTC
+SCRIPT=research/2026-12-20-retrieval-ablation/scripts/validate_adaptive_top_k.py
+mkdir -p results
+python "$SCRIPT" --dataset locomo --workers 7 --checkpoint results/locomo-rules-checkpoint --out results/locomo-rules.json
+python "$SCRIPT" --dataset longmemeval --model "$MODEL" --limit 100 --workers 7 --checkpoint results/lme-hybrid-checkpoint --out results/lme-hybrid.json
+python "$SCRIPT" --dataset longmemeval --limit 100 --workers 7 --checkpoint results/lme-rules-checkpoint --out results/lme-rules.json
+```
+
+Checkpoints contain question IDs and metric rows only; they are working
+files. The repository preserves the reproducible runner and aggregate
+summaries rather than checking in large generated checkpoints.
