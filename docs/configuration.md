@@ -38,8 +38,8 @@ NoMem(
 | `db` | `":memory:"` | SQLite path, `":memory:"`, a Postgres URL (`postgresql://...`, see [Postgres](postgres.md)), or a shared `SQLiteStore` / `PostgresStore`. |
 | `counter` | best available | A `TokenCounter`. `OpenAICounter` if `tiktoken` is installed and loads, else `ScriptCounter`. |
 | `retrieval_top_k` | `30` | Matches `build_context` considers per query, packed best first within the archival budget. Set a non-negative integer (0 disables archival retrieval), or `"auto"` for budget-aware depth. (`search()` returns 5 unless you pass `k`.) |
-| `archival_ratio` | `0.3` | Budget share (after core) reserved for retrieved memories. Unused share rolls over. |
-| `archival_max_ratio` | `0.9` | How far that share may stretch for a direct match that does not fit, taking tokens from the oldest recent turns. Set it to `archival_ratio` for a fixed slice. At 0.9 retrieval can leave 10% for recent conversation; use 0.6 to keep more. |
+| `archival_ratio` | `0.3` | Initial share of the available budget reserved for retrieved memories. Set a number from 0 to 1, or `"auto"` for query-aware allocation. Unused share rolls over. |
+| `archival_max_ratio` | `0.9` | How far that share may stretch for a direct match that does not fit, taking tokens from the oldest recent turns. Set it to a numeric `archival_ratio` for a fixed slice. With `archival_ratio="auto"` it is a hard upper bound on archival allocation. At 0.9 retrieval can leave 10% for recent conversation; use 0.6 to keep more. |
 | `retrieval` | `RetrievalConfig()` | Ranker weights and priors (below). |
 | `embedder` | `None` | Optional vector ranker. `None` keeps NoMem model-free. |
 | `reranker` | `None` | Optional second pass that reorders the top matches, e.g. `CrossEncoderReranker()` from `nomem.rerank`. See [Retrieval](retrieval.md#optional-reranker). |
@@ -79,6 +79,40 @@ can increase latency and change which recent turns fit. The policy is
 opt-in: existing callers retain Top-K 30. Python's
 `MemoryService(retrieval_top_k="auto")` also supports this mode, including
 per-request context budgets. This is not a proven QA-accuracy improvement.
+
+### Query-aware archival allocation (opt-in)
+
+```python
+mem = NoMem(
+    max_tokens=4000,
+    retrieval_top_k="auto",
+    archival_ratio="auto",
+    archival_max_ratio=0.9,
+)
+```
+
+The ordinary numeric default is 30% initially, with stretching up to 90%
+for direct matches. The automatic mode starts at the smaller of 30% and
+`archival_max_ratio`. It may instead reserve up to the smaller of 90% and
+that maximum when:
+
+- more than 2,000 tokens remain after core, facts, and summary reserves;
+- the best hit and at least three of the first five ranked hits are direct
+  matches outside the recent window that the initial slice would leave;
+- each of those counted hits costs at most 64 tokens (stored message cost
+  under the configured counter, before retrieval formatting).
+
+This rule uses only the existing retrieval results, not a new search or LLM.
+The chosen reservation is logged by `ContextResult.explain()`. The exact
+packer, flexible stretching, the recent window, and the total budget still
+apply, so reserved tokens are not necessarily used. The maximum is honored
+even when set below 30%; 0 disables archival search. Explicit numeric
+`archival_ratio` retains the original behavior, including its existing
+max-ratio semantics. The configuration is also accepted by Python's
+`MemoryService`. Both automatic depth and allocation are independent opt-ins.
+
+This is a conservative heuristic, not a claim of universally higher QA
+accuracy. Larger archival reservations can displace recent context.
 
 ## `RetrievalConfig`
 

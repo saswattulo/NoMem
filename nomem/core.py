@@ -90,6 +90,10 @@ class NoMem:
         archival_ratio: Fraction of the post-core budget reserved for
             retrieved memories when a ``query`` is given (the rest goes to
             recent conversation; unused reservation rolls over to it).
+            Set to ``"auto"`` for a conservative query-aware reservation:
+            start at 30%, increase to at most 90% for large remaining
+            budgets and several short, older direct matches. Automatic
+            reservation and stretching respect ``archival_max_ratio``.
         archival_max_ratio: How far retrieval may stretch past
             ``archival_ratio`` when a matching memory doesn't fit the reserved
             slice: up to this fraction of the post-core budget, taken from the
@@ -152,7 +156,7 @@ class NoMem:
         db: Union[str, SQLiteStore, Any] = ":memory:",
         counter: Optional[TokenCounter] = None,
         retrieval_top_k: Union[int, Literal["auto"]] = 30,
-        archival_ratio: float = 0.3,
+        archival_ratio: Union[float, Literal["auto"]] = 0.3,
         archival_max_ratio: float = 0.9,
         retrieval: Optional[RetrievalConfig] = None,
         embedder=None,
@@ -173,8 +177,10 @@ class NoMem:
             raise ValueError(f"summary_ratio must be within [0.0, 1.0], got {summary_ratio}")
         if not 0.0 <= facts_ratio <= 1.0:
             raise ValueError(f"facts_ratio must be within [0.0, 1.0], got {facts_ratio}")
-        if not 0.0 <= archival_ratio <= 1.0:
-            raise ValueError(f"archival_ratio must be within [0.0, 1.0], got {archival_ratio}")
+        if archival_ratio != "auto" and (
+            not isinstance(archival_ratio, (int, float)) or not 0.0 <= archival_ratio <= 1.0
+        ):
+            raise ValueError(f'archival_ratio must be within [0.0, 1.0] or "auto", got {archival_ratio!r}')
         if not 0.0 <= archival_max_ratio <= 1.0:
             raise ValueError(f"archival_max_ratio must be within [0.0, 1.0], got {archival_max_ratio}")
         _check_scope(scope)
@@ -564,9 +570,11 @@ class NoMem:
         Returns the retrieved messages, their ids, the tokens they cost and the
         reservation to take off the window's budget (see :meth:`_resolve_archival`).
         """
-        if not (query and self.retrieval_top_k != 0 and self.archival_ratio > 0 and budget > 0):
+        ratio = (min(0.3, self.archival_max_ratio)
+                 if self.archival_ratio == "auto" else self.archival_ratio)
+        if not (query and self.retrieval_top_k != 0 and ratio > 0 and budget > 0):
             return [], set(), 0, 0
-        cap = int(budget * self.archival_ratio)
+        cap = int(budget * ratio)
         if cap <= 0:
             return [], set(), 0, 0
         flex = max(cap, int(budget * self.archival_max_ratio))
@@ -591,6 +599,34 @@ class NoMem:
         if self.max_tokens <= 2000:
             return 50
         return 100
+
+    def _adaptive_archival_cap(self, hits: list[Hit], recent: list[Message],
+                               budget: int, cap: int, flex: int, log: list[LogEntry]) -> int:
+        """Raise the initial reservation only for strong short-message archival demand.
+
+        Compare the first five hits to the window that the initial slice
+        would leave. Requiring the best hit and at least three hits to be
+        short, older direct matches avoids expanding for recent-led queries,
+        neighbor-only evidence, or bulky document-like hits. The ordinary
+        stretch and deduplication rules still apply.
+        """
+        upper = min(flex, int(budget * 0.9))
+        old_short = []
+        if budget > 2000 and upper > cap:
+            shown = self._window_ids(recent, budget - cap)
+            old_short = [
+                h for h in hits[:5]
+                if h.message.id not in shown and self._tokens(h.message) <= 64
+                and (not h.reasons or any(
+                    not reason.startswith(("context#", "near#", "repeats "))
+                    for reason in h.reasons))
+            ]
+        chosen = upper if len(old_short) >= 3 and old_short[0] is hits[0] else cap
+        log.append(LogEntry("retrieval", "archival",
+            f"automatic archival cap={chosen} tok (base={cap}, max={flex}; "
+            f"short older direct hits among first five={len(old_short)}; "
+            f"remaining budget={budget})", 0, chosen))
+        return chosen
 
     def _resolve_archival(
         self,
@@ -631,6 +667,8 @@ class NoMem:
             log.append(LogEntry("retrieval", "archival",
                 f"automatic retrieval_top_k={top_k} (max_tokens={self.max_tokens})", 0, cap))
         hits = self.search_hits(query, top_k, scope=scope)
+        if self.archival_ratio == "auto":
+            cap = self._adaptive_archival_cap(hits, recent, budget, cap, flex, log)
         self._why = {h.message.id: ", ".join(h.reasons) for h in hits}
         self._query = query
         candidates = [h.message for h in hits]
