@@ -17,6 +17,16 @@ for hit in mem.search_hits("where did I live before?", k=3):
 
 `reasons` names every ranker that proposed the message and its rank there.
 
+## Budget-aware context retrieval
+
+By default, `build_context()` considers up to 30 hits. With
+`NoMem(retrieval_top_k="auto")`, it considers up to 30, 50, or 100 depending on
+the current total context budget. Deeper retrieval gives the packer more
+choices without increasing the token cap, but can cost extra latency.
+See [Configuration](configuration.md#budget-aware-retrieval-depth-opt-in)
+for the exact tiers. Direct search still uses its own `k`, independently
+of context retrieval.
+
 ## Text normalisation
 
 Messages are stored and shown exactly as written. What keyword search
