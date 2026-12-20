@@ -12,6 +12,26 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-20: Add `research/`, a repo folder for raw research dumps, with
+  a naming and frontmatter convention aimed at agents, not just humans.**
+  Any agent or person investigating an area (retrieval, conflicts, temporal
+  handling, scaling, ...) drops its write-up there as
+  `research/YYYY-MM-DD-topic-slug.md` (or a same-named directory when there
+  are scripts or data alongside it), with required frontmatter (`date`,
+  `agent`, `area`, `status`, `related`, `summary`). *Why:* PR #66's
+  entity-carryover ranker experiment nearly duplicated an earlier
+  recall-gap finding, caught only by chance cross-checking; the two
+  existing research dumps that prompted this folder — the 2026-12-05
+  LLM-free robustness findings report and the 2026-12-05 LoCoMo failure
+  analysis — lived only as project files, not in the repo, so a fresh agent
+  had no way to find them unprompted. The folder is explicitly *not*
+  canonical: `docs/decisions.md`, `CHANGELOG.md`, and `content/docs/`
+  remain the logs of what actually happened; `research/` is the working
+  material behind those entries, kept so the next investigation starts
+  from what's already known instead of from zero. The failure-analysis
+  scripts were brought in as-is; their large, fully-reproducible JSON
+  outputs (~1.8 MB) were deliberately left out of the repo.
+
 - **2026-12-20: Fix the invalid-interval bitemporal bug by refusing to close
   a newer open slot with an older message's time; full point-in-time
   queries stay out of scope for now.** A single-value slot fact (e.g.
