@@ -100,6 +100,41 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Retrieval and accuracy
 
+- **2026-12-20: Fixed `entities()` capturing a possessive `'s` as part of
+  the name** (e.g. "Caroline's" instead of "Caroline"), found while
+  re-measuring the "evidence not in top-100" miss rate on current `main`:
+  of 1,533 resolvable LoCoMo questions, 71 (4.6%) still have no evidence
+  turn in the top 100 after the Dec neighbour-indexing/captions PRs
+  (down from the Dec 5 baseline's 38% of *wrong answers*, a different
+  denominator but the same direction). A possessive question never
+  matched a plain mention of the same name, so the `entity` ranker
+  silently couldn't use it on any "What is X's ...?" / "What does X's
+  ... ?" question — a large share of LoCoMo's phrasing. Fixed in
+  `nomem.annotate.entities()`; verified "O'Brien"-style genuine
+  apostrophe-in-name spans are unaffected. Full suite (527 tests)
+  unchanged; this alone moved the top-100 miss count only slightly
+  (still being measured against `build_context()`'s LLM-free gold-in-context
+  proxy, which stayed flat at ~58.6%, within noise) — shipped on its own
+  merits as a real, isolated bug, not for a headline number.
+- **2026-12-20 (parked, not shipped): a session-wide entity-carryover
+  ranker** (`carry`: find a turn within N messages *after* one naming a
+  query entity, so a pronoun-only reply like "They give me the strength to
+  keep going" is findable through whoever "they" names earlier in the
+  session). Prototyped (`nomem/store.py` `carry_ranked`, a new rank-only
+  ranker in `nomem/retrieval.py`, off by default) and measured free:
+  rescued only 3 of the 71 fully-missing LoCoMo questions (68/1533,
+  4.4%), and `build_context()` gold-in-context was flat (903 -> 904/1540,
+  noise), despite a cheap stemmed-word-overlap feasibility check
+  suggesting up to 49/71 were reachable. *Why parked:* the gap between
+  the feasibility estimate and the real implementation is that
+  `annotate.entities()` only extracts capitalized proper nouns, while most
+  of the remaining missing turns are answered through a common-noun
+  referent ("my friends and family", "my mentors") that's never a
+  capitalized entity and so never anchors the carry window. Closing that
+  needs a broader topic/keyphrase carryover, which risks the same
+  precision problems PR 33's near-ranker had to guard against (see the
+  12-05 robustness research), so it's parked rather than shipped for a
+  measured-noise result.
 - **2026-12-18: Added a `diet` slot pattern for resuming meat-eating**
   ("I started/begun/gone back to eating meat/chicken/fish/pork/beef/
   dairy"). Found while debugging a report that the inspector's Conflicts

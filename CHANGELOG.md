@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Fix:** a possessive question ("What is Caroline's identity?", "What does
+  Melanie's family give her?") extracted the entity as `"caroline's"` /
+  `"melanie's"` instead of `"caroline"` / `"melanie"`, because the
+  name-matching regex allows an apostrophe mid-name (for "O'Brien") and so
+  also swallowed the English possessive `'s`. The question's entity then
+  never matched the same name as plainly mentioned in a stored message, so
+  the `entity` ranker (and a to-be-added carry-over ranker, see below) could
+  never find it. `nomem.annotate.entities()` now strips a trailing `'s`
+  after capturing a name; "O'Brien" and other genuine apostrophe-in-name
+  spans are unaffected (they don't end in `'s`). Found while investigating
+  why NoMem's LoCoMo retrieval still misses a small, fully-diagnosed set of
+  questions after the Dec 11 robustness PRs (see `docs/decisions.md`).
 - **Docs:** added `content/docs/`, a multi-file, in-repo documentation set
   (architecture, retrieval and reranking, conflict resolution, canonical
   benchmark numbers, project timeline) meant as source material for AI

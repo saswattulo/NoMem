@@ -63,6 +63,14 @@ def test_entities_skip_sentence_fillers_and_speaker_prefix():
         "mel", "san francisco", "lgbtq"}
 
 
+def test_entities_strip_possessive_so_questions_match_statements():
+    assert A.entities("What is Caroline's identity?") == ["caroline"]
+    assert A.entities("What does Melanie's family give her?") == ["melanie"]
+    assert set(A.entities("Melanie: Caroline went to San Francisco")) == {"caroline", "san francisco"}
+    # a genuine apostrophe-in-name isn't mistaken for a possessive
+    assert A.entities("O'Brien went to the store") == ["o'brien"]
+
+
 def test_importance_ranks_facts_above_filler():
     assert A.importance("Thanks!") == 0.0
     assert A.importance("I'm allergic to peanuts, remember that.", A.extract_slots(
