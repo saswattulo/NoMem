@@ -1,0 +1,99 @@
+# Research notes
+
+Raw research output — deep-research reports, failure analyses, literature
+reviews, benchmark experiments that didn't ship — dumped here by whichever
+agent (this project's threads, external deep-research tools, Saswat himself)
+produced them. The goal is to stop re-running research that's already been
+done: this folder exists because PR #66's entity-carryover ranker experiment
+nearly duplicated work already captured in an earlier recall-gap note, and
+was only caught by chance cross-checking.
+
+**This folder is not a canonical source.** It holds working notes, not
+conclusions. The canonical logs are:
+
+- [`docs/decisions.md`](../docs/decisions.md) — why NoMem is the way it is,
+  one dated entry per decision actually made.
+- [`CHANGELOG.md`](../CHANGELOG.md) — what shipped, per release.
+- [`content/docs/`](../content/docs/) — canonical current numbers and
+  architecture, for agents writing external content about NoMem.
+- [`docs/research.md`](../docs/research.md) — the public-facing design
+  rationale and headline results page.
+
+A finding that leads to a real change still needs its own entry in
+`docs/decisions.md` and `CHANGELOG.md` as usual (see
+[`CONTRIBUTING.md`](../CONTRIBUTING.md)). The file you add here is the raw
+material behind that entry, kept for whoever investigates the same area
+next.
+
+## If you are an agent about to drop research output here
+
+1. **Search first.** Before you start researching or experimenting, check
+   whether this has been looked at already:
+
+   ```bash
+   grep -ril "<topic keywords>" research/
+   ls research/
+   ```
+
+   Read anything that overlaps. If your findings mostly repeat an existing
+   file, don't write a new one — update the existing file's frontmatter
+   (`status`, `related`) and add a short dated note instead.
+
+2. **Name your file** `YYYY-MM-DD-topic-slug.md` (date you produced it,
+   kebab-case topic), directly in `research/`. If your output is more than
+   one file (scripts, data, intermediate results alongside a write-up), make
+   a directory instead: `research/YYYY-MM-DD-topic-slug/` with a `README.md`
+   inside it carrying the frontmatter below, plus whatever else you need.
+   Don't invent a different top-level location for research output.
+
+3. **Start the file with this frontmatter**, filled in:
+
+   ```yaml
+   ---
+   date: 2026-12-20          # when you produced this, not when it's merged
+   agent: Claude Sonnet 5.5 (NoMem project thread)   # model/agent and context, be specific
+   area: retrieval           # one of: retrieval, conflicts, temporal, scaling,
+                              # product, benchmarks, security, docs, other
+   status: proposed          # see statuses below
+   related:
+     - research/2026-12-05-llm-free-robustness-findings.md
+     - PR #66
+   summary: One line, what this is and the headline finding.
+   ---
+   ```
+
+   `status` values:
+   - `proposed` — written up, not yet tried.
+   - `tried` — implemented and measured, outcome recorded in the file.
+   - `shipped` — tried and merged; link the PR in `related` and also add
+     the usual `docs/decisions.md` / `CHANGELOG.md` entries.
+   - `parked` — tried or proposed, deliberately not pursued now; say why.
+   - `superseded` — a later file or decision replaced this one; link it in
+     `related`.
+
+   When a file's status changes later (e.g. `proposed` → `shipped`), edit
+   that file's frontmatter rather than leaving it stale.
+
+4. **Cross-link.** Put every related research file, issue, or PR number in
+   `related`. If your work builds on, contradicts, or repeats part of an
+   earlier file, say so in the body too, not just the frontmatter — the
+   next reader needs to know *why* without opening both files.
+
+5. **Write for the next agent, not just for Saswat.** State sources,
+   confidence, and what's unverified (see the existing files for the style:
+   effort/latency estimates are marked as such, vendor-reported numbers are
+   flagged). Don't present an untested idea as a finding.
+
+## What's here
+
+- [`2026-12-05-llm-free-robustness-findings.md`](2026-12-05-llm-free-robustness-findings.md)
+  — ranked web-research report on LLM-free robustness techniques (multi-hop,
+  temporal, contradiction/knowledge-update, preference/aggregation,
+  engineering/eval, competitor ideas). Predates this convention; retrofitted
+  with frontmatter. Several items shipped as later PRs (see its `related`
+  list and `docs/decisions.md`).
+- [`2026-12-05-locomo-failure-analysis/`](2026-12-05-locomo-failure-analysis/)
+  — reproduces a saved LoCoMo run exactly and classifies every wrong answer
+  (bad gold / not retrieved / retrieved but not packed / in context but
+  still wrong), plus index-time and reranking experiments on top of it.
+  Predates this convention; retrofitted with frontmatter.
