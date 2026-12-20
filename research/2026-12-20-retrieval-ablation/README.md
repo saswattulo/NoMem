@@ -72,3 +72,57 @@ Historical raw per-question logs were retained in the original private experimen
 | `results/depth.jsonl` | 6374268 | `fb0f3223da734199c4d5be30771650a54796303a4905e258d145f460d871bdad` |
 | `results/lme.jsonl` | 466059 | `f4f882ffc911a86db207aac0905e9004f265662d13367705f832725cc0977c77` |
 | `results/locomo.jsonl` | 7089070 | `0a1515ad7da3fcccc75043ff7b4de815e51bf8dea563ba294c011225dd517142` |
+
+
+## Follow-up: validate the opt-in Top-K implementation (2026-12-20)
+
+The earlier candidate-depth experiments motivated an opt-in production
+setting, `NoMem(retrieval_top_k="auto")`. It retains the fixed K=30 default,
+selects 30/50/100 for total context budgets up to 1k/up to 2k/above 2k,
+and does not change ranking, archival allocation or direct search. See
+`docs/decisions.md` for the rationale. The implementation commit tested
+here is `6472c17f61ec619503628fb008cd7f288c9da152`, based on main at
+`12565e833441169dc46a7ad2bf183dab10021735`.
+
+The paired validation script calls the real `build_context` for fixed 30
+and automatic depth on the same questions, without caching search results.
+At 1k it also asserts that the structured messages and token counts are
+identical between modes. It asserts budget compliance and the selected
+automatic depth for every query. The implementation reproduced the earlier
+experimental numbers on all 1,531 LoCoMo questions with resolved evidence
+(categories 1–4; captions included; duplicate evidence IDs counted once).
+
+| Total budget | Fixed K=30 recall | Auto K | Auto recall | Change (pp) | Fixed / auto build p50 (ms) | Fixed / auto build p95 (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 80.39% | 30 | 80.39% | 0.00 | 14.97 / 15.10 | 28.80 / 27.92 |
+| 2,000 | 84.11% | 50 | 85.75% | +1.64 | 16.01 / 21.46 | 30.55 / 42.42 |
+| 4,000 | 85.48% | 100 | 89.81% | +4.34 | 17.72 / 46.25 | 39.35 / 88.56 |
+
+All 9,186 context builds fit the configured approximate token budget.
+The 4k all-evidence recall rose from 78.64% to 83.41%; deep retrieval
+increased latency. The measured p50/p95 include real search and context
+assembly in 7 workers on 9 vCPUs (AMD EPYC 9V74), with concurrent test
+load, so they are not isolated single-query latency measurements.
+
+Tests: 550 passed, 20 skipped, 16 stress tests deselected by the standard
+pytest configuration, including 21 new focused tests. The xenon complexity
+check passed. Python 3.12.16, SQLite 3.55.0, Model2Vec 0.13.0, NumPy 2.3.5,
+ApproxCounter; the dataset and model hashes match the earlier experiment
+above. This validates the implementation on the same dataset, not a
+held-out policy-tuning experiment or QA accuracy evaluation. The
+LongMemEval and rules-only validation runs were interrupted by an execution
+environment restart before final summaries were available; no results from
+those runs are claimed here. The completed LoCoMo JSON summary was restored
+from captured console output.
+
+Reproduce from the repository root (with the same pinned dataset/model):
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false TZ=UTC
+SCRIPT=research/2026-12-20-retrieval-ablation/scripts/validate_adaptive_top_k.py
+python "$SCRIPT" --dataset locomo --model "$MODEL" --workers 7 --out locomo-topk.json
+python "$SCRIPT" --dataset longmemeval --model "$MODEL" --limit 100 --workers 7 --out lme-topk.json
+# Omit --model for rules-only comparisons.
+```
+
+Completed output: `results/adaptive_top_k_validation_locomo.json`.
