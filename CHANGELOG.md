@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Fix:** a slot fact recorded with an older timestamp than the currently
+  open one for the same subject/attribute (e.g. a backfilled import, or a
+  corrected timestamp arriving after the live message) closed the *newer*
+  open fact using the *older* message's time, giving it `valid_to <
+  valid_from` — an invalid interval. For example, recording "I live in
+  Bangalore" at a later timestamp and then "I live in Pune" at an earlier
+  one left Bangalore's interval closed before it had even opened.
+  `NoMem._apply_slots()` now only closes an open slot with a message whose
+  own timestamp is at or after that slot's `valid_from`; an earlier-timed
+  fact is instead recorded already-closed, as history superseded by the
+  slot that's still open, so `valid_to >= valid_from` always holds and the
+  chronologically newest fact always stays current. This does not yet give
+  NoMem full point-in-time ("as of") queries over the fact history — see
+  `docs/decisions.md`.
 - **Fix:** a possessive question ("What is Caroline's identity?", "What does
   Melanie's family give her?") extracted the entity as `"caroline's"` /
   `"melanie's"` instead of `"caroline"` / `"melanie"`, because the

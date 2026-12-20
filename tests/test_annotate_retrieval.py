@@ -104,6 +104,24 @@ def test_new_single_value_supersedes_old_one_and_keeps_history():
     assert paris["valid_to"] == REF + 86400 and paris["closed_by"] is not None
 
 
+def test_out_of_order_timestamp_does_not_corrupt_valid_interval():
+    # A fact can arrive after a chronologically newer one (backfilled
+    # import, corrected timestamp). The newer fact must stay the current
+    # one, and every interval must still satisfy valid_to >= valid_from.
+    mem = mk()
+    mem.add_user("I live in Bangalore.", timestamp=REF + 86400)
+    mem.add_user("I live in Pune.", timestamp=REF)
+    current = {(f["attribute"], f["value"]) for f in mem.facts()}
+    assert current == {("location", "Bangalore")}
+    hist = mem.fact_history()
+    for f in hist:
+        if f["valid_to"] is not None:
+            assert f["valid_to"] >= f["valid_from"]
+    pune = next(f for f in hist if f["value"] == "Pune")
+    assert pune["valid_from"] == REF
+    assert pune["valid_to"] == REF + 86400
+
+
 def test_multi_value_slots_accumulate_and_negation_closes_one():
     mem = mk()
     mem.add_user("I love coffee.")
