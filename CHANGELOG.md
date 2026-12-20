@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Retrieval:** optional `NoMem(packing_strategy="cost")` selects archival
+  hits using relevance discounted by the fourth root of estimated rendered
+  token cost. Ranking, display order, recent window and exact rendered-budget
+  rules are unchanged; the default remains `"rank"`. Configured rerankers
+  fall back to rank order. The choice appears in the context explanation.
+
 - **Retrieval:** opt in to budget-aware archival candidate depth with
   `NoMem(retrieval_top_k="auto")` (also available through Python's
   `MemoryService`). Each context build selects K=30 at up to 1,000

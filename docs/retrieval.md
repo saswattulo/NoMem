@@ -27,6 +27,17 @@ See [Configuration](configuration.md#budget-aware-retrieval-depth-opt-in)
 for the exact tiers. Direct search still uses its own `k`, independently
 of context retrieval.
 
+## Cost-aware packing
+
+Use `NoMem(packing_strategy="cost")` to favor relatively short, relevant
+archival hits without changing direct search results. It discounts a hit's
+score by the fourth root of its estimated rendered token cost (with a floor
+of 10), then uses the existing two-pass, exact-budget packer, preserving
+search/display order and the rules for stretching into the recent window.
+This can help histories with long assistant messages but may displace
+important long evidence. It is opt-in; configured rerankers fall back to
+rank packing. See [Configuration](configuration.md#cost-aware-archival-packing-opt-in).
+
 ## Text normalisation
 
 Messages are stored and shown exactly as written. What keyword search
