@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Retrieval:** opt in to budget-aware archival candidate depth with
+  `NoMem(retrieval_top_k="auto")` (also available through Python's
+  `MemoryService`). Each context build selects K=30 at up to 1,000
+  tokens, K=50 at up to 2,000 and K=100 above 2,000, and records the chosen
+  depth in its explanation. The default remains fixed at 30, explicit
+  integers and direct search retain their behavior, and context budgets
+  still apply. A larger pool of hits may improve evidence recall at the
+  cost of additional processing time.
 - **Docs:** added `research/`, a repo folder for raw research dumps (deep
   research reports, failure analyses, experiments that didn't ship), with a
   naming convention (`YYYY-MM-DD-topic-slug.md`) and required frontmatter

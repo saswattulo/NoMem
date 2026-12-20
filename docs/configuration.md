@@ -37,7 +37,7 @@ NoMem(
 | `scope` | `"session"` | What archival search reads: `"session"` (this session) or `"user"` (every session of this user, for cross-session recall). `search()`, `search_hits()` and `build_context()` take `scope=` to override it per call. |
 | `db` | `":memory:"` | SQLite path, `":memory:"`, a Postgres URL (`postgresql://...`, see [Postgres](postgres.md)), or a shared `SQLiteStore` / `PostgresStore`. |
 | `counter` | best available | A `TokenCounter`. `OpenAICounter` if `tiktoken` is installed and loads, else `ScriptCounter`. |
-| `retrieval_top_k` | `30` | Matches `build_context` considers per query, packed best first until the archival share is full. (`search()` returns 5 unless you pass `k`.) |
+| `retrieval_top_k` | `30` | Matches `build_context` considers per query, packed best first within the archival budget. Set a non-negative integer (0 disables archival retrieval), or `"auto"` for budget-aware depth. (`search()` returns 5 unless you pass `k`.) |
 | `archival_ratio` | `0.3` | Budget share (after core) reserved for retrieved memories. Unused share rolls over. |
 | `archival_max_ratio` | `0.9` | How far that share may stretch for a direct match that does not fit, taking tokens from the oldest recent turns. Set it to `archival_ratio` for a fixed slice. At 0.9 retrieval can leave 10% for recent conversation; use 0.6 to keep more. |
 | `retrieval` | `RetrievalConfig()` | Ranker weights and priors (below). |
@@ -50,6 +50,35 @@ NoMem(
 | `conflicts` | `ConflictConfig()` | Contradiction detection (below). |
 | `resolve_dates` | `True` | Retrieved memories show the date each relative time expression means: "yesterday" said on 8 May 2023 reads "yesterday (7 May 2023)". Rules only; the stored text is unchanged. |
 | `update_labels` | `False` | Show retrieved memories oldest to newest and mark the newest of those that share the question's topic on different days `(latest mention of this)`. Helps questions about facts that changed, hurts "how many" questions. See [Facts and conflicts](facts-and-conflicts.md#latest-mention-labels). |
+
+### Budget-aware retrieval depth (opt-in)
+
+```python
+from nomem import NoMem
+
+mem = NoMem(max_tokens=4000, retrieval_top_k="auto")  # up to 100 candidates
+mem.add_user("I collect antique maps.")
+ctx = mem.build_context("What do I collect?")
+print(ctx.explain())  # includes the chosen depth
+```
+
+| Current `max_tokens` | Automatic Top-K |
+| --- | ---: |
+| Up to 1,000 | 30 |
+| 1,001–2,000 | 50 |
+| Over 2,000 | 100 |
+
+The depth is resolved on each context build from the configured total token
+budget, not the remaining archival slice. It is a candidate limit, not a
+guarantee that all hits fit. The existing budget, archival ratios, ranker
+pool, scoping, and packing rules still apply. Explicit integers retain a fixed
+depth; `search()` and `search_hits()` are unchanged.
+
+A larger candidate list can improve evidence recall at larger budgets, but
+can increase latency and change which recent turns fit. The policy is
+opt-in: existing callers retain Top-K 30. Python's
+`MemoryService(retrieval_top_k="auto")` also supports this mode, including
+per-request context budgets. This is not a proven QA-accuracy improvement.
 
 ## `RetrievalConfig`
 

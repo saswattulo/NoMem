@@ -27,7 +27,7 @@ import time
 import warnings
 from datetime import datetime
 from functools import lru_cache, wraps
-from typing import Any, Optional, Union
+from typing import Any, Literal, Optional, Union
 
 from . import annotate as A
 from .compactor import Compactor, ExtractiveCompactor
@@ -83,8 +83,10 @@ class NoMem:
         counter: How tokens are counted (pluggable). Defaults to the best
             available local counter.
         retrieval_top_k: How many archival matches ``build_context`` considers
-            per query. They are packed best first until the archival share of
-            the budget is full, so a deep pool costs nothing when only a few fit.
+            per query, packed best first within the archival budget. Defaults
+            to 30; use ``"auto"`` to select 30, 50, or 100 from the current
+            ``max_tokens`` (up to 1k, up to 2k, or larger, respectively).
+            Deeper retrieval can increase latency; ``0`` disables it.
         archival_ratio: Fraction of the post-core budget reserved for
             retrieved memories when a ``query`` is given (the rest goes to
             recent conversation; unused reservation rolls over to it).
@@ -149,7 +151,7 @@ class NoMem:
         session_id: str = "default",
         db: Union[str, SQLiteStore, Any] = ":memory:",
         counter: Optional[TokenCounter] = None,
-        retrieval_top_k: int = 30,
+        retrieval_top_k: Union[int, Literal["auto"]] = 30,
         archival_ratio: float = 0.3,
         archival_max_ratio: float = 0.9,
         retrieval: Optional[RetrievalConfig] = None,
@@ -176,8 +178,10 @@ class NoMem:
         if not 0.0 <= archival_max_ratio <= 1.0:
             raise ValueError(f"archival_max_ratio must be within [0.0, 1.0], got {archival_max_ratio}")
         _check_scope(scope)
-        if retrieval_top_k < 0:
-            raise ValueError(f"retrieval_top_k must be >= 0, got {retrieval_top_k}")
+        if retrieval_top_k != "auto" and (
+            not isinstance(retrieval_top_k, int) or retrieval_top_k < 0
+        ):
+            raise ValueError(f'retrieval_top_k must be a non-negative integer or "auto", got {retrieval_top_k!r}')
         self.max_tokens = max_tokens
         self.core = core
         self.user_id = user_id
@@ -401,8 +405,8 @@ class NoMem:
                     scope: Optional[str] = None) -> list[Hit]:
         """Like :meth:`search`, with scores and the rankers that found each hit.
 
-        ``k`` defaults to 5. (``build_context`` considers ``retrieval_top_k``
-        candidates, a deeper pool, since it packs as many as the budget holds.)
+        ``k`` defaults to 5, independently of the fixed or automatic
+        ``retrieval_top_k`` used by ``build_context``.
         """
         k = SEARCH_K if k is None else k
         scope = self._scope(scope)
@@ -560,7 +564,7 @@ class NoMem:
         Returns the retrieved messages, their ids, the tokens they cost and the
         reservation to take off the window's budget (see :meth:`_resolve_archival`).
         """
-        if not (query and self.retrieval_top_k > 0 and self.archival_ratio > 0 and budget > 0):
+        if not (query and self.retrieval_top_k != 0 and self.archival_ratio > 0 and budget > 0):
             return [], set(), 0, 0
         cap = int(budget * self.archival_ratio)
         if cap <= 0:
@@ -577,6 +581,16 @@ class NoMem:
         if unread > 0:
             log.append(LogEntry("budget_exhausted", "working",
                 f"{unread} older message(s) not read: they cannot fit the budget", 0, None))
+
+    def _context_top_k(self) -> int:
+        """Resolve context retrieval depth from the current total budget."""
+        if self.retrieval_top_k != "auto":
+            return self.retrieval_top_k
+        if self.max_tokens <= 1000:
+            return 30
+        if self.max_tokens <= 2000:
+            return 50
+        return 100
 
     def _resolve_archival(
         self,
@@ -612,7 +626,11 @@ class NoMem:
                 "retrieval unavailable (SQLite built without FTS5)", 0, cap))
             return [], set(), 0, 0
 
-        hits = self.search_hits(query, self.retrieval_top_k, scope=scope)
+        top_k = self._context_top_k()
+        if self.retrieval_top_k == "auto":
+            log.append(LogEntry("retrieval", "archival",
+                f"automatic retrieval_top_k={top_k} (max_tokens={self.max_tokens})", 0, cap))
+        hits = self.search_hits(query, top_k, scope=scope)
         self._why = {h.message.id: ", ".join(h.reasons) for h in hits}
         self._query = query
         candidates = [h.message for h in hits]
@@ -623,7 +641,7 @@ class NoMem:
         # Stretching for one of those would just move it out of the window.
         shown = self._window_ids(recent, budget - cap) if flex > cap else set()
         spend = flex
-        for _ in range(self.retrieval_top_k + 2):
+        for _ in range(top_k + 2):
             window = self._window_ids(recent, budget - spend)
             settled = self._retrieve(candidates, cap, flex, window, [], shown)[2]
             if settled == spend:

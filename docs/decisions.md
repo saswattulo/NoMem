@@ -143,6 +143,25 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Retrieval and accuracy
 
+- **2026-12-20: Add opt-in budget-aware context Top-K.**
+  `NoMem(retrieval_top_k="auto")` resolves to 30 for a context budget up
+  to 1,000 tokens, 50 up to 2,000, and 100 above that; it resolves on every
+  context build, including when `MemoryService` changes the request budget.
+  An explicit integer still fixes the depth (0 disables archival retrieval),
+  the default stays 30, and direct search, the ranker pool and archival
+  allocation are unchanged. *Why:* the
+  [candidate depth ablation](https://github.com/saswattulo/NoMem/tree/main/research/2026-12-20-retrieval-ablation)
+  measured 85.48% to 89.81% LoCoMo evidence recall (1,531 labelled
+  questions) at a 4k context budget when K increased from 30 to 100,
+  with only 0.10 percentage points of gain at 1k. At 2k K50 recovered
+  most of the observed benefit with less latency than K100. The tiers
+  use the configured total budget, as in the experiment, and cap the
+  automatic search depth at 100 even for larger budgets. They are a
+  heuristic (intermediate budgets were not tuned); no QA gain is claimed.
+  Keeping the policy opt-in avoids imposing the latency and changed recent
+  context trade-off on existing applications. The chosen K appears in
+  `ContextResult.explain()`. No models, dependencies or storage changes.
+
 - **2026-12-20: Fixed `entities()` capturing a possessive `'s` as part of
   the name** (e.g. "Caroline's" instead of "Caroline"), found while
   re-measuring the "evidence not in top-100" miss rate on current `main`:
