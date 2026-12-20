@@ -60,6 +60,18 @@ the memory tiers and the token budget, and
 [Design and research](https://saswattulo.github.io/NoMem/research/) explains
 why the design is what it is.
 
+## Research notes
+
+Before you (human or agent) start researching or experimenting on an area —
+retrieval, conflicts, temporal handling, scaling, and so on — check
+[`research/`](research/README.md) first for an existing write-up, so you
+don't duplicate work already done. When you produce research output of your
+own (a deep-research report, a failure analysis, a benchmark experiment that
+didn't ship), drop it there too, following that folder's naming and
+frontmatter conventions. It's raw material, not a canonical log — a finding
+that leads to a real change still needs the usual `docs/decisions.md` and
+`CHANGELOG.md` entries.
+
 ## Keeping the code easy to read
 
 CI checks code complexity with [radon](https://radon.readthedocs.io/)

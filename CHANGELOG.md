@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Docs:** added `research/`, a repo folder for raw research dumps (deep
+  research reports, failure analyses, experiments that didn't ship), with a
+  naming convention (`YYYY-MM-DD-topic-slug.md`) and required frontmatter
+  (`date`, `agent`, `area`, `status`, `related`, `summary`) aimed at AI
+  agents picking up NoMem research, so they check for and cross-link prior
+  work instead of duplicating it. Retrofitted the two research write-ups
+  that previously only existed as project files (the 2026-12-05 LLM-free
+  robustness findings report and the 2026-12-05 LoCoMo failure analysis)
+  into the folder under this convention. Not a canonical log —
+  `docs/decisions.md`, `CHANGELOG.md` and `content/docs/` remain that.
 - **Fix:** a slot fact recorded with an older timestamp than the currently
   open one for the same subject/attribute (e.g. a backfilled import, or a
   corrected timestamp arriving after the live message) closed the *newer*
