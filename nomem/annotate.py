@@ -103,6 +103,7 @@ _CAP_SPAN = re.compile(rf"\b({_NAME}(?:\s+(?:of|the|de|van|von|&)?\s*{_NAME})*)"
 _ACRONYM = re.compile(r"\b[A-Z]{2,}[A-Z0-9+]*\b")
 _NUMBER = re.compile(r"(?:[$£€]\s?)?\b\d[\d,.]*\s?(?:%|k|m|bn|dollars|euros|pounds|years?|kg|km|miles)?\b")
 _SPEAKER_PREFIX = re.compile(r"^\s*([A-Z][\w'\-]*(?: [A-Z][\w'\-]*)?):\s+")
+_POSSESSIVE = re.compile(r"['\u2019]s$")
 
 
 def entities(text: str) -> list[str]:
@@ -111,6 +112,13 @@ def entities(text: str) -> list[str]:
     body = T.deconfuse(_SPEAKER_PREFIX.sub("", T.clean(text)))
     for span in _CAP_SPAN.findall(body):
         span = span.strip(" '")
+        # The name regex allows an apostrophe mid-name (O'Brien), which also
+        # swallows an English possessive ("Caroline's" -> "Caroline"); a
+        # question like "What is Caroline's identity?" must produce the same
+        # entity as a statement mentioning "Caroline", or the entity and
+        # carry-over rankers never match a possessive question to its answer.
+        if len(span) > 2:
+            span = _POSSESSIVE.sub("", span)
         first = span.split()[0].lower()
         if first in _COMMON_CAPS and len(span.split()) == 1:
             continue
