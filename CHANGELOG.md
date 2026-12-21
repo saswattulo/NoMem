@@ -8,6 +8,12 @@
   rules are unchanged; the default remains `"rank"`. Configured rerankers
   fall back to rank order. The choice appears in the context explanation.
 
+- **Retrieval:** opt in to query-aware initial archival allocation with
+  `NoMem(archival_ratio="auto")`. Uses already-retrieved short older direct
+  hits and the remaining token budget to decide whether to raise the
+  initial reservation, respecting `archival_max_ratio`. The decision is
+  explained in the log, and the numeric default and normal packer are
+  unchanged. No extra search or model calls.
 - **Retrieval:** opt in to budget-aware archival candidate depth with
   `NoMem(retrieval_top_k="auto")` (also available through Python's
   `MemoryService`). Each context build selects K=30 at up to 1,000

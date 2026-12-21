@@ -89,6 +89,8 @@ the year would be a guess. `m.dated_content` gives the labelled text of any
    its date and any conflict marker. They get `archival_ratio` (30%) of the
    remaining budget, and may stretch to `archival_max_ratio` (90%) for a
    direct match that does not fit, taking tokens from the oldest recent turns.
+   An opt-in `archival_ratio="auto"` adjusts the initial slice for
+   archive-heavy short-message queries (see [Configuration](configuration.md#query-aware-archival-allocation-opt-in)).
 4. **Recent conversation**: newest first, as a contiguous window, until the
    budget runs out.
 5. Optionally, an **extractive summary** of the turns that just fell out of

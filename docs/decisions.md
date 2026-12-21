@@ -155,6 +155,23 @@ Dates are when the decision was made. "PR" numbers refer to
   because head and tail scores may be on different scales. See
   [native packing validation](../research/2026-12-21-cost-aware-packing/README.md).
 
+- **2026-12-20: Opt-in query-aware initial archival reservation.**
+  `archival_ratio="auto"` starts at min(30%, archival_max_ratio), raises
+  the initial share to at most 90% (bounded by archival_max_ratio) only
+  when more than 2k tokens remain and at least three of the first five
+  hits (including the best hit) are short (at most 64 message tokens), older
+  direct matches outside the baseline recent window. No second search,
+  model, reranking or packing changes. *Why:* the earlier
+  [allocation ablation](https://github.com/saswattulo/NoMem/tree/main/research/2026-12-20-retrieval-ablation)
+  found a small gain from a 90% initial slice at 4k on LoCoMo with K100
+  (89.81% to 90.07%), but a loss on the sampled LongMemEval
+  (90.05% to 89.55%); long assistant turns also characterize the latter.
+  The conservative thresholds are a new heuristic, not previously
+  optimized. Numeric ratios/defaults retain their behavior; auto respects
+  a lower maximum (including zero). Keep it opt-in because a larger
+  reservation can displace recent memories. See the follow-up research
+  validation; all results are evidence recall, not QA accuracy.
+
 - **2026-12-20: Add opt-in budget-aware context Top-K.**
   `NoMem(retrieval_top_k="auto")` resolves to 30 for a context budget up
   to 1,000 tokens, 50 up to 2,000, and 100 above that; it resolves on every
