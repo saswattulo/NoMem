@@ -8,6 +8,7 @@ related:
   - research/2026-12-05-locomo-failure-analysis/README.md
   - research/2026-12-20-token-budget-sweep/README.md
   - research/2026-12-20-longmemeval-qa-pilot/README.md
+  - research/2026-12-21-cost-aware-packing/README.md
 summary: Paired local experiments on candidate depth, archival allocation, packing cost, adaptive budgets and cross-encoder reranking.
 ---
 
@@ -205,3 +206,5 @@ python "$SCRIPT" --dataset longmemeval --limit 100 --workers 7 --checkpoint resu
 Checkpoints contain question IDs and metric rows only; they are working
 files. The repository preserves the reproducible runner and aggregate
 summaries rather than checking in large generated checkpoints.
+
+2026-12-21 follow-up: [native cost-aware packing validation](../2026-12-21-cost-aware-packing/README.md) tests the same cost exponent inside NoMem's real two-pass budget packer. It is not directly interchangeable with the ranking-only packing results above.

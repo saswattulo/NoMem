@@ -1,0 +1,215 @@
+{
+  "replicates": 10000,
+  "seed": 20261221,
+  "comparisons": [
+    {
+      "dataset": "locomo",
+      "embedder": "model2vec",
+      "sample": "primary",
+      "groups": 10,
+      "results": [
+        {
+          "budget": 1000,
+          "questions": 1531,
+          "delta_pp": -0.8469,
+          "bootstrap_95_pct_interval_pp": [
+            -1.5399,
+            -0.2702
+          ],
+          "improved": 15,
+          "worsened": 36,
+          "unchanged": 1480,
+          "changed_contexts": 1292
+        },
+        {
+          "budget": 2000,
+          "questions": 1531,
+          "delta_pp": -0.1983,
+          "bootstrap_95_pct_interval_pp": [
+            -0.5781,
+            0.1182
+          ],
+          "improved": 11,
+          "worsened": 22,
+          "unchanged": 1498,
+          "changed_contexts": 1196
+        },
+        {
+          "budget": 4000,
+          "questions": 1531,
+          "delta_pp": -0.1949,
+          "bootstrap_95_pct_interval_pp": [
+            -0.5527,
+            0.1469
+          ],
+          "improved": 5,
+          "worsened": 9,
+          "unchanged": 1517,
+          "changed_contexts": 1230
+        }
+      ]
+    },
+    {
+      "dataset": "locomo",
+      "embedder": "none",
+      "sample": "primary",
+      "groups": 10,
+      "results": [
+        {
+          "budget": 1000,
+          "questions": 1531,
+          "delta_pp": -0.6139,
+          "bootstrap_95_pct_interval_pp": [
+            -1.0101,
+            -0.2535
+          ],
+          "improved": 12,
+          "worsened": 25,
+          "unchanged": 1494,
+          "changed_contexts": 998
+        },
+        {
+          "budget": 2000,
+          "questions": 1531,
+          "delta_pp": 0.2145,
+          "bootstrap_95_pct_interval_pp": [
+            -0.0784,
+            0.4863
+          ],
+          "improved": 9,
+          "worsened": 4,
+          "unchanged": 1518,
+          "changed_contexts": 914
+        },
+        {
+          "budget": 4000,
+          "questions": 1531,
+          "delta_pp": -0.0288,
+          "bootstrap_95_pct_interval_pp": [
+            -0.2379,
+            0.1567
+          ],
+          "improved": 4,
+          "worsened": 7,
+          "unchanged": 1520,
+          "changed_contexts": 1145
+        }
+      ]
+    },
+    {
+      "dataset": "longmemeval",
+      "embedder": "model2vec",
+      "sample": "primary",
+      "groups": 100,
+      "results": [
+        {
+          "budget": 1000,
+          "questions": 100,
+          "delta_pp": 1.9,
+          "bootstrap_95_pct_interval_pp": [
+            -0.6667,
+            4.9667
+          ],
+          "improved": 5,
+          "worsened": 2,
+          "unchanged": 93,
+          "changed_contexts": 63
+        },
+        {
+          "budget": 2000,
+          "questions": 100,
+          "delta_pp": 2.0,
+          "bootstrap_95_pct_interval_pp": [
+            -1.1667,
+            5.3333
+          ],
+          "improved": 7,
+          "worsened": 1,
+          "unchanged": 92,
+          "changed_contexts": 81
+        },
+        {
+          "budget": 4000,
+          "questions": 100,
+          "delta_pp": 5.6667,
+          "bootstrap_95_pct_interval_pp": [
+            2.0,
+            9.9167
+          ],
+          "improved": 9,
+          "worsened": 0,
+          "unchanged": 91,
+          "changed_contexts": 84
+        }
+      ]
+    },
+    {
+      "dataset": "longmemeval",
+      "embedder": "none",
+      "sample": "primary",
+      "groups": 100,
+      "results": [
+        {
+          "budget": 1000,
+          "questions": 100,
+          "delta_pp": 0.8333,
+          "bootstrap_95_pct_interval_pp": [
+            -0.5,
+            3.0
+          ],
+          "improved": 1,
+          "worsened": 1,
+          "unchanged": 98,
+          "changed_contexts": 39
+        },
+        {
+          "budget": 2000,
+          "questions": 100,
+          "delta_pp": 0.5,
+          "bootstrap_95_pct_interval_pp": [
+            -0.8333,
+            2.1667
+          ],
+          "improved": 2,
+          "worsened": 2,
+          "unchanged": 96,
+          "changed_contexts": 59
+        },
+        {
+          "budget": 4000,
+          "questions": 100,
+          "delta_pp": 1.0833,
+          "bootstrap_95_pct_interval_pp": [
+            -0.1667,
+            2.6667
+          ],
+          "improved": 4,
+          "worsened": 1,
+          "unchanged": 95,
+          "changed_contexts": 81
+        }
+      ]
+    },
+    {
+      "dataset": "longmemeval",
+      "embedder": "model2vec",
+      "sample": "disjoint holdout",
+      "groups": 50,
+      "results": [
+        {
+          "budget": 4000,
+          "questions": 50,
+          "delta_pp": 2.0,
+          "bootstrap_95_pct_interval_pp": [
+            0.0,
+            5.0
+          ],
+          "improved": 2,
+          "worsened": 0,
+          "unchanged": 48,
+          "changed_contexts": 40
+        }
+      ]
+    }
+  ]
+}

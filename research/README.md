@@ -111,3 +111,6 @@ next.
   — paired validation of opt-in query-aware archival reservation, holding
   adaptive Top-K constant, with recent/archival token trade-offs and
   restart-safe per-group measurements.
+- [`2026-12-21-cost-aware-packing/`](2026-12-21-cost-aware-packing/)
+  — opt-in token-aware native archival packing, paired budget sweeps and
+  a disjoint LongMemEval-S sample to check generalization.

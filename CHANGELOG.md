@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Retrieval:** optional `NoMem(packing_strategy="cost")` selects archival
+  hits using relevance discounted by the fourth root of estimated rendered
+  token cost. Ranking, display order, recent window and exact rendered-budget
+  rules are unchanged; the default remains `"rank"`. Configured rerankers
+  fall back to rank order. The choice appears in the context explanation.
+
 - **Retrieval:** opt in to query-aware initial archival allocation with
   `NoMem(archival_ratio="auto")`. Uses already-retrieved short older direct
   hits and the remaining token budget to decide whether to raise the

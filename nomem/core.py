@@ -87,6 +87,11 @@ class NoMem:
             to 30; use ``"auto"`` to select 30, 50, or 100 from the current
             ``max_tokens`` (up to 1k, up to 2k, or larger, respectively).
             Deeper retrieval can increase latency; ``0`` disables it.
+        packing_strategy: ``"rank"`` (default) or ``"cost"``. Cost-aware packing
+            prioritizes relevance divided by estimated archival line cost to
+            the power 0.25. It changes selection, not search or display order.
+            With a reranker configured, use rank order because blended and
+            first-pass scores may not share a scale.
         archival_ratio: Fraction of the post-core budget reserved for
             retrieved memories when a ``query`` is given (the rest goes to
             recent conversation; unused reservation rolls over to it).
@@ -156,6 +161,7 @@ class NoMem:
         db: Union[str, SQLiteStore, Any] = ":memory:",
         counter: Optional[TokenCounter] = None,
         retrieval_top_k: Union[int, Literal["auto"]] = 30,
+        packing_strategy: Literal["rank", "cost"] = "rank",
         archival_ratio: Union[float, Literal["auto"]] = 0.3,
         archival_max_ratio: float = 0.9,
         retrieval: Optional[RetrievalConfig] = None,
@@ -188,6 +194,8 @@ class NoMem:
             not isinstance(retrieval_top_k, int) or retrieval_top_k < 0
         ):
             raise ValueError(f'retrieval_top_k must be a non-negative integer or "auto", got {retrieval_top_k!r}')
+        if packing_strategy not in ("rank", "cost"):
+            raise ValueError(f'packing_strategy must be "rank" or "cost", got {packing_strategy!r}')
         self.max_tokens = max_tokens
         self.core = core
         self.user_id = user_id
@@ -195,6 +203,7 @@ class NoMem:
         self.scope = scope
         self.counter = counter or default_counter()
         self.retrieval_top_k = retrieval_top_k
+        self.packing_strategy = packing_strategy
         self.archival_ratio = archival_ratio
         self.archival_max_ratio = archival_max_ratio
         self._owns_store = isinstance(db, str)
@@ -628,6 +637,30 @@ class NoMem:
             f"remaining budget={budget})", 0, chosen))
         return chosen
 
+    def _packing_order(self, hits: list[Hit], log: list[LogEntry]) -> list[Message]:
+        """Prioritize short relevant archival lines, independently of display rank.
+
+        Count the dated, role-labelled line including guard markup, but not
+        the shared heading or selection-dependent conflict/update labels.
+        The full rendered block is still counted for every admission.
+        Compute priorities once per build, before window settling.
+        """
+        if self.packing_strategy == "rank":
+            return [h.message for h in hits]
+        if self.retriever.reranker is not None:
+            # Rerankers can mix a rescored head with a first-pass tail.
+            log.append(LogEntry("retrieval", "archival",
+                "packing_strategy=cost: using rank order with configured reranker", 0, None))
+            return [h.message for h in hits]
+
+        def utility(hit: Hit) -> float:
+            line = self._retrieved_line(hit.message)
+            return hit.score / max(10, self.counter.count(line + "\n")) ** 0.25
+
+        log.append(LogEntry("retrieval", "archival",
+            "packing_strategy=cost (score / max(10, estimated line tokens)^0.25)", 0, None))
+        return [h.message for h in sorted(hits, key=utility, reverse=True)]
+
     def _resolve_archival(
         self,
         query: str,
@@ -668,6 +701,7 @@ class NoMem:
                 f"automatic retrieval_top_k={top_k} (max_tokens={self.max_tokens})", 0, cap))
         hits = self.search_hits(query, top_k, scope=scope)
         if self.archival_ratio == "auto":
+            # Allocation uses the original relevance ranking, not packing priority.
             cap = self._adaptive_archival_cap(hits, recent, budget, cap, flex, log)
         self._why = {h.message.id: ", ".join(h.reasons) for h in hits}
         self._query = query
@@ -675,13 +709,15 @@ class NoMem:
         # Only turns that name a time can gain a date label; skip the rest.
         self._timed = self.store.timed_ids([m.id for m in candidates]) if self.annotate else None
 
+        packing_order = self._packing_order(hits, log)
+
         # Turns the window shows when only the fixed slice is reserved.
         # Stretching for one of those would just move it out of the window.
         shown = self._window_ids(recent, budget - cap) if flex > cap else set()
         spend = flex
         for _ in range(top_k + 2):
             window = self._window_ids(recent, budget - spend)
-            settled = self._retrieve(candidates, cap, flex, window, [], shown)[2]
+            settled = self._retrieve(candidates, cap, flex, window, [], shown, packing_order)[2]
             if settled == spend:
                 break
             spend = settled
@@ -694,7 +730,7 @@ class NoMem:
 
         # Replay the settled pass, this time onto the real log.
         window = self._window_ids(recent, budget - spend)
-        retrieved, ids, used = self._retrieve(candidates, cap, flex, window, log, shown)
+        retrieved, ids, used = self._retrieve(candidates, cap, flex, window, log, shown, packing_order)
         return retrieved, ids, used, spend
 
     def _retrieve(
@@ -705,13 +741,14 @@ class NoMem:
         exclude: set[int],
         log: list[LogEntry],
         shown: Union[set[int], frozenset[int]] = frozenset(),
+        packing_order: Optional[list[Message]] = None,
     ):
         """Greedily fill up to ``cap`` tokens with the best archival matches.
 
-        Two passes. The first fills the reserved ``cap`` in rank order,
+        Two passes. The first fills the reserved ``cap`` in packing order,
         passing over matches that don't fit, exactly as a fixed slice would.
         The second goes back to the matches it passed over, best first, and
-        takes each that fits ``flex``: the slice stretches by what that match
+        takes each that fits ``flex`` in the same order: the slice stretches by what that match
         needs and the recent window gives the tokens up. So stretching only
         ever adds to what the fixed slice holds, never displaces it.
 
@@ -733,13 +770,13 @@ class NoMem:
         # conflicts up once here rather than in every render.
         self._conflict_cache = self._prefetch_conflicts(candidates)
         try:
-            return self._fill(candidates, cap, flex, exclude, log, shown, why, included, cost_with)
+            return self._fill(packing_order if packing_order is not None else candidates,
+                              cap, flex, exclude, log, shown, why, included, cost_with, rank)
         finally:
             self._conflict_cache = None
 
-    def _fill(self, candidates, cap, flex, exclude, log, shown, why, included, cost_with):
+    def _fill(self, candidates, cap, flex, exclude, log, shown, why, included, cost_with, rank):
         """The two passes of :meth:`_retrieve`; ``included`` is shared with ``cost_with``."""
-        rank = {m.id: i for i, m in enumerate(candidates)}
         passed: list[Message] = []
         used = 0
 
@@ -923,13 +960,19 @@ class NoMem:
             items = sorted(items, key=lambda m: (m.created_at, m.id))
             labels = mention_labels(items, self._query or "")
         guard = self.guard_memories
-        lines = [f"- [{_date(m.created_at)}{self._where(m)}] {m.role}: "
-                 f"{_fenced(self._shown(m)) if guard else self._shown(m)}{labels.get(m.id, '')}"
-                 f"{notes.get(m.id, '')}{flag_note(m.content) if guard else ''}"
+        lines = [self._retrieved_line(m, labels.get(m.id, ""), notes.get(m.id, ""))
                  for m in items]
         if guard:
             return {"role": "system", "content": "\n".join([GUARD_HEADER, "<memories>", *lines, "</memories>"])}
         return {"role": "system", "content": "\n".join(["Relevant earlier context:", *lines])}
+
+    def _retrieved_line(self, m: Message, label: str = "", note: str = "") -> str:
+        """One rendered archival line, shared by packing estimates and the block."""
+        text = self._shown(m)
+        guard = self.guard_memories
+        return (f"- [{_date(m.created_at)}{self._where(m)}] {m.role}: "
+                f"{_fenced(text) if guard else text}{label}{note}"
+                f"{flag_note(m.content) if guard else ''}")
 
     def _shown(self, m: Message) -> str:
         """A retrieved memory's text as the agent sees it (dates resolved)."""

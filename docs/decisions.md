@@ -143,6 +143,18 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Retrieval and accuracy
 
+- **2026-12-21: Keep cost-aware archival packing opt-in.**
+  `packing_strategy="cost"` discounts raw hit relevance by the fourth root
+  of the estimated rendered line token cost (floor 10). Both greedy passes
+  share that order, while displayed memories remain in original search rank
+  (or chronological order when update labels are enabled). The budget check
+  still counts the actual rendered block. *Why:* a separate ranking-only
+  experiment showed larger gains on LongMemEval's longer turns than on
+  LoCoMo; compact memories are not necessarily better evidence, so keep the
+  default unchanged. When a reranker is configured, preserve its rank order
+  because head and tail scores may be on different scales. See
+  [native packing validation](../research/2026-12-21-cost-aware-packing/README.md).
+
 - **2026-12-20: Opt-in query-aware initial archival reservation.**
   `archival_ratio="auto"` starts at min(30%, archival_max_ratio), raises
   the initial share to at most 90% (bounded by archival_max_ratio) only

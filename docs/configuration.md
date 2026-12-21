@@ -12,6 +12,7 @@ NoMem(
     db=":memory:",
     counter=None,
     retrieval_top_k=30,
+    packing_strategy="rank",
     archival_ratio=0.3,
     archival_max_ratio=0.9,
     retrieval=None,
@@ -38,6 +39,7 @@ NoMem(
 | `db` | `":memory:"` | SQLite path, `":memory:"`, a Postgres URL (`postgresql://...`, see [Postgres](postgres.md)), or a shared `SQLiteStore` / `PostgresStore`. |
 | `counter` | best available | A `TokenCounter`. `OpenAICounter` if `tiktoken` is installed and loads, else `ScriptCounter`. |
 | `retrieval_top_k` | `30` | Matches `build_context` considers per query, packed best first within the archival budget. Set a non-negative integer (0 disables archival retrieval), or `"auto"` for budget-aware depth. (`search()` returns 5 unless you pass `k`.) |
+| `packing_strategy` | `"rank"` | Archival selection priority: `"rank"` (existing behaviour), or `"cost"` (experimental relevance per discounted token cost). Does not change search order. |
 | `archival_ratio` | `0.3` | Initial share of the available budget reserved for retrieved memories. Set a number from 0 to 1, or `"auto"` for query-aware allocation. Unused share rolls over. |
 | `archival_max_ratio` | `0.9` | How far that share may stretch for a direct match that does not fit, taking tokens from the oldest recent turns. Set it to a numeric `archival_ratio` for a fixed slice. With `archival_ratio="auto"` it is a hard upper bound on archival allocation. At 0.9 retrieval can leave 10% for recent conversation; use 0.6 to keep more. |
 | `retrieval` | `RetrievalConfig()` | Ranker weights and priors (below). |
@@ -113,6 +115,31 @@ max-ratio semantics. The configuration is also accepted by Python's
 
 This is a conservative heuristic, not a claim of universally higher QA
 accuracy. Larger archival reservations can displace recent context.
+
+### Cost-aware archival packing (opt-in)
+
+```python
+mem = NoMem(max_tokens=4000, retrieval_top_k="auto", packing_strategy="cost")
+```
+
+The cost mode prioritizes each hit by `score / max(10, estimated_line_tokens)**0.25`.
+The estimate uses the active counter for its dated and role-labelled archival
+line, including guard markup when enabled. Shared headings and
+selection-dependent conflict/update labels are excluded from that estimate;
+the full rendered block is still counted for every admission. The final
+block remains in original retrieval rank (or chronological order with
+`update_labels=True`). Both fixed-slice admission and direct-match stretching
+use the selected priority. Search depth, archival ratios, scoping, recent
+window deduplication, and budget enforcement are unchanged. When both
+`archival_ratio="auto"` and `packing_strategy="cost"` are enabled, allocation
+is decided from the original ranked hits before cost-based selection. The
+individual benchmark results do not establish a combined accuracy gain.
+
+Cost-aware packing can favor concise evidence over lengthy detail; it is
+experimental, not a universal quality improvement. A configured reranker
+uses rank order instead, since its scores may not share one scale. The
+context log explains which strategy is in use. Python's
+`MemoryService(packing_strategy="cost")` accepts the same option.
 
 ## `RetrievalConfig`
 
