@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Benchmarks:** `benchmarks/qa_bench.py` gained `--retrieval-top-k` and
+  `--search-pool` CLI flags (PR #76), letting the LoCoMo J/F1 harness sweep
+  `NoMem(retrieval_top_k=..., retrieval=RetrievalConfig(pool=...))` instead
+  of always using the library defaults. Defaults (30, 100) are unchanged,
+  so the canonical 1K run and its cache files are unaffected. A follow-up
+  paid sweep using these flags found 4K/retrieval_top_k=200 the best
+  measured LoCoMo config (J 78.5) and 8K a regression (J 77.4); see
+  `research/2026-12-21-locomo-budget-qa-sweep.md`.
+
 - **Retrieval:** optional `NoMem(packing_strategy="cost")` selects archival
   hits using relevance discounted by the fourth root of estimated rendered
   token cost. Ranking, display order, recent window and exact rendered-budget

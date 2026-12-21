@@ -143,6 +143,21 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Retrieval and accuracy
 
+- **2026-12-21: `retrieval_top_k`/pool at 4K (K200) is the best measured
+  LoCoMo QA config so far; 8K is not recommended.** A paid LLM-judged J
+  sweep across 4 configs (PR #76 added `--retrieval-top-k`/`--search-pool`
+  to `benchmarks/qa_bench.py` to make this possible) found J improving from
+  the 1K baseline (74.9) through 2K/K50 (77.4) and 4K/K100 (78.0) to a peak
+  at 4K/K200 (78.5, also the best F1 at 56.3), then *regressing* at 8K/K200
+  (77.4) — almost entirely a temporal-category drop (78.8 to 73.5). *Why:*
+  more budget and deeper retrieval help up to a point, but doubling the
+  budget again without changing retrieval depth let the model search a much
+  longer prompt for the same evidence, which hurt rather than helped — a
+  lost-in-the-middle-style effect consistent with the 2026-12-05 failure
+  analysis. No production defaults changed (`retrieval_top_k` default stays
+  30); this only used the new opt-in CLI flags for an experiment. See
+  [research/2026-12-21-locomo-budget-qa-sweep.md](../research/2026-12-21-locomo-budget-qa-sweep.md).
+
 - **2026-12-21: Keep cost-aware archival packing opt-in.**
   `packing_strategy="cost"` discounts raw hit relevance by the fourth root
   of the estimated rendered line token cost (floor 10). Both greedy passes
