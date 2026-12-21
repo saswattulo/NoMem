@@ -2,11 +2,13 @@
 date: 2026-12-20
 agent: ChatGPT (NoMem research and implementation conversation)
 area: retrieval
-status: tried
+status: shipped
 related:
   - research/2026-12-20-retrieval-ablation/README.md
   - research/2026-12-20-longmemeval-qa-pilot/README.md
   - PR #70
+  - research/2026-12-21-combined-policies/README.md
+  - PR #71
 summary: Paired evaluation of opt-in query-aware initial archival reservation, with adaptive Top-K held constant.
 ---
 
@@ -185,3 +187,5 @@ python research/2026-12-20-adaptive-archival/analyze_validation.py   results/loc
 
 The working checkpoint data are not tracked; rerun from pinned inputs.
 
+
+Follow-up: [combined full retrieval-policy evaluation](../2026-12-21-combined-policies/README.md) compares the separate opt-ins and their combination on the full eligible datasets.

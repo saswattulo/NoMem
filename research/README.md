@@ -114,3 +114,5 @@ next.
 - [`2026-12-21-cost-aware-packing/`](2026-12-21-cost-aware-packing/)
   — opt-in token-aware native archival packing, paired budget sweeps and
   a disjoint LongMemEval-S sample to check generalization.
+- [`2026-12-21-combined-policies/`](2026-12-21-combined-policies/)
+  — full native benchmark of original fixed Top-K, each adaptive policy and all three combined.
