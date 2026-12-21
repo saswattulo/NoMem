@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Docs:** add a developer guide to choosing context budgets, Top-K,
+  archival allocation and packing strategies, with workload-specific
+  starting profiles, measured evidence-recall trade-offs, and a validation
+  workflow. No runtime defaults change.
+
 - **Retrieval:** optional `NoMem(packing_strategy="cost")` selects archival
   hits using relevance discounted by the fourth root of estimated rendered
   token cost. Ranking, display order, recent window and exact rendered-budget

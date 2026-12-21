@@ -1,5 +1,8 @@
 # Configuration
 
+For workload-specific starting profiles, benchmark trade-offs, and a
+step-by-step evaluation plan, see [Choosing hyperparameters](tuning.md).
+
 ## `NoMem(...)`
 
 ```python
@@ -31,7 +34,7 @@ NoMem(
 
 | Argument | Default | What it does |
 | --- | --- | --- |
-| `max_tokens` | `3000` | Hard cap on the assembled context. Never exceeded. |
+| `max_tokens` | `3000` | Counter-based cap on the assembled context, except when fixed `core` alone exceeds it. |
 | `core` | `""` | Fixed persona or rules, always included first. |
 | `user_id` | `"default"` | Scope for facts and conflicts (shared across sessions). |
 | `session_id` | `"default"` | Scope for messages and the recent window. |
@@ -134,6 +137,8 @@ window deduplication, and budget enforcement are unchanged. When both
 `archival_ratio="auto"` and `packing_strategy="cost"` are enabled, allocation
 is decided from the original ranked hits before cost-based selection. The
 individual benchmark results do not establish a combined accuracy gain.
+See [Choosing hyperparameters](tuning.md#4-what-the-benchmark-tells-us) for
+the measured evidence-recall trade-offs when these policies are combined.
 
 Cost-aware packing can favor concise evidence over lengthy detail; it is
 experimental, not a universal quality improvement. A configured reranker
