@@ -15,8 +15,8 @@ summary: Full native evidence-recall benchmark of original fixed Top-K and the a
 
 # Combined retrieval-policy benchmark
 
-**Progress:** both LoCoMo runs and full LongMemEval-S hybrid completed;
-LongMemEval-S rules-only is still running.
+**Completed:** both full eligible datasets in hybrid and rules-only modes;
+60,030 native context builds, zero ApproxCounter budget overruns.
 
 ## Research question
 
@@ -219,3 +219,79 @@ rows (600 archive validation, 600 cost validation, 100 holdout validation)
 match exactly on recall, all-evidence flag, total/recent/retrieved tokens.
 The full-run source is the joined implementation, so this checks the
 merge did not change either standalone policy's measured behavior.
+
+### longmemeval-rules
+
+| Policy | 1k evidence recall | 2k | 4k | 4k all evidence | 4k candidate recall@K | 4k build p50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| legacy | 77.33% | 84.67% | 86.94% | 80.21% | 89.47% | 15.59 |
+| adaptive_k | 77.33% | 84.79% | 87.49% | 81.06% | 93.79% | 42.89 |
+| adaptive_k_archive | 77.33% | 84.79% | 87.49% | 81.06% | 93.79% | 41.91 |
+| adaptive_k_cost | 79.96% | 86.41% | 89.23% | 82.98% | 93.79% | 46.47 |
+| combined | 79.96% | 86.41% | 89.23% | 82.98% | 93.79% | 46.54 |
+
+At 4k, combined versus legacy: +2.29 pp, paired 95% interval [+1.38,+3.34],
+26 improved / 0 worsened / 444 unchanged. All-evidence recall increases
+80.21% to 82.98%. At fixed adaptive K, cost-aware packing improves recall
+by +1.74 pp [+0.93,+2.66] (21 improved, 1 worsened, 448 unchanged).
+Automatic allocation expands the reservation for 29 of the 470 histories
+but makes no recall difference for either packing strategy. The 4k
+allocation × packing interaction is zero. On the 320 previously unsampled
+histories, combined vs legacy +1.86 pp [+0.94,+2.93] (16 improved,
+0 worsened). Both 600-row saved standalone rules-only validation
+comparisons (allocation and cost packing) match on recall, all-evidence
+flag, total/recent/retrieved tokens across the original 100 questions.
+
+## Comparison at 4k: original vs all opt-ins
+
+| Dataset / retrieval | Legacy recall | Combined recall | Gain (pp) | Combined all evidence | Candidate recall @100 | Build median ms legacy → combined | Recent tokens legacy → combined |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| LoCoMo hybrid | 85.48% | 89.69% | +4.21 | 83.21% | 90.33% | 16.88 → 43.12 | 2792.38 → 627.36 |
+| LoCoMo rules | 82.95% | 87.89% | +4.93 | 82.17% | 89.30% | 15.26 → 41.30 | 2776.14 → 850.93 |
+| LongMemEval hybrid | 92.22% | 96.28% | +4.06 | 92.98% | 98.69% | 15.92 → 49.80 | 277.79 → 195.33 |
+| LongMemEval rules | 86.94% | 89.23% | +2.29 | 82.98% | 93.79% | 15.59 → 46.54 | 264.93 → 201.63 |
+
+The cost of higher recall is increased retrieval/build time and displacement
+of recent turns, especially on LoCoMo. These are measured concurrent
+latencies, not single-query production latency. At 4k, compared instead
+with adaptive-K rank (same K100), LongMemEval hybrid cost/combined p50 is
+49.66/49.80 ms versus 45.57 ms rank. No additional LLM or embedding
+inference beyond the existing retrieval model is introduced.
+
+## Conclusion
+
+- 60,030 contexts evaluated (2,001 eligible questions × five policies ×
+  three budgets × two retrieval modes). All fit their counter-based
+  budgets. Actual context recounts agree, no duplicated recent/archival
+  message IDs in the log, identical ranking across the four same-K arms,
+  and identical structured contexts for the automatic-allocation equivalence checks
+  at small budgets. The runs took about 1,132 seconds (18.9 minutes)
+  combined, excluding setup/analysis.
+- Hybrid 4k full answerable LongMemEval-S: **96.28% context recall** and
+  92.98% all-evidence recall, 98.69% turn candidate recall@100. This is a
+  full answerable-set result, not QA accuracy (30 abstentions excluded).
+  The prior 96.48% combined 150-question score was a sample.
+- LoCoMo hybrid best overall tested: **90.05% context recall** with adaptive
+  Top-K + adaptive allocation and rank packing. All three gives 89.69%;
+  no universal preset. Rules-only combined is highest at 4k (87.89%),
+  but its difference vs allocation alone is not persuasive.
+- For long heterogeneous histories, adaptive-K + cost packing with ordinary
+  numeric archival allocation is the parsimonious choice on this data:
+  allocation does not improve LongMemEval recall. For compact dialogues
+  use adaptive-K + rank (optionally adaptive allocation), especially at
+  1k where cost packing regresses.
+- Keep strategies independently opt-in; do not choose a policy by
+  benchmark name in production. A next experiment should pre-register a
+  candidate-length profile gate and evaluate on genuinely independent
+  histories. Full LongMemEval-S is now observed, so it is no longer a
+  held-out tuning test for a new strategy.
+- Evidence substring recall may include quoted conflicting evidence
+  and does not show that the answer can be produced from it. No downstream
+  QA, abstention accuracy, exact provider token cost, or production
+  latency/cost savings are established. The next accuracy benchmark
+  should use a fixed reader and independent judge with both answerable
+  and abstention examples; no paid LLM calls were made here.
+- No production code or defaults changed; all results, scripts and
+  manifests are research-only. The source had passed 590 tests after
+  PR #72 conflict resolution; these benchmark-specific invariants were
+  checked throughout the full run.
