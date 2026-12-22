@@ -91,3 +91,36 @@ def test_default_fallback_is_script_aware(monkeypatch):
     _broken_tiktoken(monkeypatch, ImportError("no tiktoken"))
     with pytest.warns(UserWarning, match="ScriptCounter"):
         assert isinstance(default_counter(), ScriptCounter)
+
+
+def test_signature_distinguishes_counter_config():
+    assert ApproxCounter(4.0).signature() == ApproxCounter(4.0).signature()
+    assert ApproxCounter(4.0).signature() != ApproxCounter(5.0).signature()
+
+    from nomem.tokens import ScriptCounter
+
+    assert ApproxCounter().signature() != ScriptCounter().signature()
+    assert ScriptCounter(1.1).signature() == ScriptCounter(1.1).signature()
+    assert ScriptCounter(1.1).signature() != ScriptCounter(1.2).signature()
+
+
+def test_signature_ignores_private_attributes():
+    class CharCounter(TokenCounter):
+        def __init__(self):
+            self._secret = object()  # e.g. a loaded model; not part of the config
+
+        def count(self, text: str) -> int:
+            return len(text)
+
+    assert CharCounter().signature() == CharCounter().signature() == "CharCounter()"
+
+
+def test_openai_counter_signature_reflects_encoding():
+    from nomem.tokens import OpenAICounter
+
+    a = OpenAICounter.__new__(OpenAICounter)
+    a._enc = type("Enc", (), {"name": "cl100k_base"})()
+    b = OpenAICounter.__new__(OpenAICounter)
+    b._enc = type("Enc", (), {"name": "o200k_base"})()
+    assert a.signature() == a.signature()
+    assert a.signature() != b.signature()

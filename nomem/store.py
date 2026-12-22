@@ -609,6 +609,33 @@ class SQLiteStore:
                 out[r["id"]] = self._row_to_message(r)
         return out
 
+    # -- store-wide metadata ----------------------------------------------
+
+    def get_meta(self, key: str) -> Optional[str]:
+        """A value previously set with :meth:`set_meta`, or ``None``."""
+        row = self.conn.execute("SELECT value FROM nomem_meta WHERE key = ?", (key,)).fetchone()
+        return row["value"] if row else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        """Remember one store-wide string under ``key``, across processes and restarts."""
+        self.conn.execute("INSERT OR REPLACE INTO nomem_meta (key, value) VALUES (?, ?)", (key, value))
+        self.conn.commit()
+
+    def recount_tokens(self, counter) -> int:
+        """Recompute every message's cached ``tokens`` with ``counter``.
+
+        Needed after the store is read with a counter whose counts aren't
+        comparable to whatever counted it when written (see
+        :meth:`nomem.core.NoMem.recount_tokens`). Returns how many rows were
+        updated.
+        """
+        rows = self.conn.execute("SELECT id, role, content FROM messages").fetchall()
+        for row in rows:
+            tokens = counter.count_message(row["role"], row["content"])
+            self.conn.execute("UPDATE messages SET tokens = ? WHERE id = ?", (tokens, row["id"]))
+        self.conn.commit()
+        return len(rows)
+
     # -- annotations ------------------------------------------------------
 
     def add_annotation(self, msg: Message, user_id: str, session_id: str, ann, commit: bool = True) -> None:

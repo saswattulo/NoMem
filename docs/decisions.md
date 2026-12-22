@@ -354,6 +354,41 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Storage, scale and privacy
 
+- **2026-12-22: A message's cached token count is checked against the active
+  `TokenCounter`'s signature before it is trusted; a mismatch falls back to
+  recomputing live instead of silently exceeding `max_tokens`.** Each
+  `TokenCounter` now has a `signature()` (class + public config, e.g.
+  `ScriptCounter(margin=1.1)`), recorded in a new store-wide `nomem_meta`
+  key (SQLite and Postgres) the first time a `NoMem` with a given counter
+  touches the store. If a later `NoMem` opens the same store under a
+  counter with a different signature, `build_context()` stops trusting that
+  store's cached `tokens` column (which was written by the old counter) and
+  recounts every candidate message live; a `UserWarning` fires once, and
+  `NoMem.recount_tokens()` rewrites the cache so the fast path returns.
+  *Why:* confirmed (research item 6) that `default_counter()` silently
+  picks a different counter depending on whether `tiktoken` is installed —
+  so the same code against the same persisted store, run once in a
+  tiktoken-less dev environment and later in a production one with it
+  installed, left old messages' cached counts from the lenient fallback
+  counter uncorrected under the stricter one. Reproduced directly: a 50-token
+  budget assembled a context that was really 168 tokens once admission used
+  the stale cache. No schema migration needed (reuses `nomem_meta`, already
+  used for the FTS rowid/tokenizer upgrades); Postgres gained the same
+  `nomem_meta` table it previously lacked.
+- **2026-12-22: Core memory still surfaces an overrun by default instead of
+  truncating it (`test_core_larger_than_budget_is_surfaced_not_hidden`
+  still holds the default to this); `NoMem(strict_budget=True)` opts into
+  truncating a fixed `core` prompt that alone exceeds `max_tokens` (cut at
+  the character level with a `[…]` marker, binary-searched to the largest
+  prefix that fits; dropped entirely if even that doesn't fit), so the
+  assembled context never exceeds the cap at all under that flag.**
+  *Why:* a misconfigured persona is usually a one-time, caller-visible
+  mistake better fixed at the source than silently truncated into a system
+  prompt that reads as a different, unintended set of instructions — so
+  that stays the default — but some callers need the cap held
+  unconditionally (e.g. a hard downstream context-window limit), and
+  character-level truncation is the only generic way to shrink arbitrary
+  text (including unspaced scripts) to an exact token cap without a model.
 - **2026-12-11: SQLite stores run in WAL mode with a busy timeout, and every
   store method takes a lock; `add()` is one transaction that rolls back on any
   error** (PR 47). Schema carries `PRAGMA user_version`, with layout changes
