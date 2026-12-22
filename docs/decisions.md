@@ -354,6 +354,36 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Storage, scale and privacy
 
+- **2026-12-22: A message's cached token count is checked against the active
+  `TokenCounter`'s signature before it is trusted; a mismatch falls back to
+  recomputing live instead of silently exceeding `max_tokens`.** Each
+  `TokenCounter` now has a `signature()` (class + public config, e.g.
+  `ScriptCounter(margin=1.1)`), recorded in a new store-wide `nomem_meta`
+  key (SQLite and Postgres) the first time a `NoMem` with a given counter
+  touches the store. If a later `NoMem` opens the same store under a
+  counter with a different signature, `build_context()` stops trusting that
+  store's cached `tokens` column (which was written by the old counter) and
+  recounts every candidate message live; a `UserWarning` fires once, and
+  `NoMem.recount_tokens()` rewrites the cache so the fast path returns.
+  *Why:* confirmed (research item 6) that `default_counter()` silently
+  picks a different counter depending on whether `tiktoken` is installed —
+  so the same code against the same persisted store, run once in a
+  tiktoken-less dev environment and later in a production one with it
+  installed, left old messages' cached counts from the lenient fallback
+  counter uncorrected under the stricter one. Reproduced directly: a 50-token
+  budget assembled a context that was really 168 tokens once admission used
+  the stale cache. No schema migration needed (reuses `nomem_meta`, already
+  used for the FTS rowid/tokenizer upgrades); Postgres gained the same
+  `nomem_meta` table it previously lacked.
+- **2026-12-22: Core memory stays the one deliberate exception to the hard
+  cap (unchanged; `test_core_larger_than_budget_is_surfaced_not_hidden`
+  still holds it to this): a fixed `core` prompt that alone exceeds
+  `max_tokens` is still included in full, with a `budget_exhausted` log
+  entry, rather than truncated or dropped.** *Why:* re-checked while fixing
+  the token-budget bug above; a misconfigured persona is a one-time,
+  caller-visible mistake to fix at the source, whereas silently truncating
+  it risks a system prompt that reads as a different, unintended set of
+  instructions.
 - **2026-12-11: SQLite stores run in WAL mode with a busy timeout, and every
   store method takes a lock; `add()` is one transaction that rolls back on any
   error** (PR 47). Schema carries `PRAGMA user_version`, with layout changes

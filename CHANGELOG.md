@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Fix:** a message's cached token count is now checked against the active
+  `TokenCounter`'s signature before `build_context()` trusts it. Reopening a
+  store under a different counter (e.g. the `ScriptCounter` fallback
+  upgrading to an exact `OpenAICounter` once `tiktoken` becomes available)
+  used to silently admit messages using the old counter's stale per-message
+  counts, which could push the assembled context past `max_tokens` with no
+  warning. Every `TokenCounter` now has a `signature()`; a mismatch against
+  the signature recorded for the store falls back to recounting every
+  candidate message live (correct, just slower) and raises a `UserWarning`.
+  New `NoMem.recount_tokens()` rewrites the cache to restore the fast path.
+  Stores gain a small `nomem_meta` table for this (Postgres did not have
+  one before; SQLite already did, reused as-is) — no action needed unless
+  you see the new warning.
+
 - **Retrieval:** opt-in `NoMem.deep_retrieval()` classmethod preset (4,000
   token budget, `retrieval_top_k=200`, `retrieval=RetrievalConfig(pool=200)`,
   `archival_ratio="auto"`) for the best-measured LoCoMo config from the
