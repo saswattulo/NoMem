@@ -481,3 +481,42 @@ def test_same_counter_config_on_reopen_does_not_warn(tmp_path):
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         make(max_tokens=1000, db=db)
+
+
+# -- strict_budget: truncate core instead of surfacing the overrun -------
+
+def test_strict_budget_default_unchanged():
+    # Unchanged from test_core_larger_than_budget_is_surfaced_not_hidden:
+    # strict_budget defaults to False, so core is still shown whole.
+    big_core = "x" * 500
+    mem = make(max_tokens=50, core=big_core)
+    mem.add_user("hello")
+    result = mem.build_context()
+    assert big_core in result.text
+    assert any(e.action == "budget_exhausted" and e.tier == "core" for e in result.log)
+
+
+def test_strict_budget_truncates_oversized_core():
+    big_core = "word " * 200
+    mem = make(max_tokens=50, core=big_core, strict_budget=True)
+    mem.add_user("hello")
+    result = mem.build_context()
+
+    assert result.tokens_used <= 50
+    assert len(result.text) <= 50  # CharCounter: 1 char == 1 token
+    core_message = result.messages[0]["content"]
+    assert core_message != big_core
+    assert core_message.startswith("word")
+    assert core_message.endswith("[…]")
+    assert any(e.action == "budget_exhausted" and e.tier == "core" for e in result.log)
+
+
+def test_strict_budget_drops_core_when_nothing_fits():
+    mem = make(max_tokens=2, core="x" * 500, strict_budget=True)
+    mem.add_user("hi")
+    result = mem.build_context()
+
+    assert result.messages == [] or result.messages[0]["role"] != "system"
+    assert result.tokens_used <= 2
+    assert any(e.action == "budget_exhausted" and e.tier == "core" and "dropped entirely" in e.detail
+               for e in result.log)

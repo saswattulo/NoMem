@@ -75,7 +75,11 @@ class NoMem:
     """Token-budgeted, transparent memory for one ``user_id`` + ``session_id``.
 
     Args:
-        max_tokens: Hard cap on the assembled context. Never exceeded.
+        max_tokens: Hard cap on the assembled context. Never exceeded, except
+            by a fixed ``core`` prompt that alone is already bigger (surfaced
+            via a ``budget_exhausted`` log entry rather than silently
+            dropped); set ``strict_budget=True`` to truncate it instead and
+            hold the cap unconditionally.
         core: Fixed persona/rules, always included first.
         db: SQLite path, ``":memory:"``, a Postgres URL (``postgresql://...``,
             ``pip install nomem-ai[postgres]``), or a shared store
@@ -149,6 +153,10 @@ class NoMem:
             :mod:`nomem.guard`). Defends against stored prompt injection.
             Default ``False`` here (benchmarks measure the plain block);
             :class:`~nomem.service.MemoryService` turns it on.
+        strict_budget: Hold ``max_tokens`` unconditionally, truncating an
+            oversized fixed ``core`` prompt instead of including it in full.
+            Default ``False`` (surface the overrun instead; see
+            ``max_tokens``), matching every released version until now.
     """
 
     def __init__(
@@ -176,6 +184,7 @@ class NoMem:
         resolve_dates: bool = True,
         update_labels: bool = False,
         guard_memories: bool = False,
+        strict_budget: bool = False,
     ):
         if max_tokens < 1:
             raise ValueError(f"max_tokens must be >= 1, got {max_tokens}")
@@ -223,6 +232,7 @@ class NoMem:
         self.resolve_dates = resolve_dates
         self.update_labels = update_labels
         self.guard_memories = guard_memories
+        self.strict_budget = strict_budget
         self._query = None
         self.retriever = Retriever(self.store, user_id, session_id, retrieval, embedder, reranker)
 
@@ -637,19 +647,63 @@ class NoMem:
         return self.counter.count_message(m.role, m.content)
 
     def _add_core(self, messages: list[dict], log: list[LogEntry]) -> int:
-        """Append the fixed ``core`` prompt, if any; return its token cost."""
+        """Append the fixed ``core`` prompt, if any; return its token cost.
+
+        Normally included whole even past the budget (the one deliberate
+        exception to the hard cap: surfacing an oversized persona beats
+        silently dropping it). With ``strict_budget=True`` it is truncated
+        instead, so the assembled context truly never exceeds ``max_tokens``.
+        """
         if not self.core:
             return 0
         core_tokens = self.counter.count_message("system", self.core)
         left = self.max_tokens - core_tokens
-        messages.append({"role": "system", "content": self.core})
-        if left < 0:
+        if left >= 0:
+            messages.append({"role": "system", "content": self.core})
+            log.append(LogEntry("core", "core", "included fixed core memory", core_tokens, left))
+            return core_tokens
+
+        if not self.strict_budget:
+            messages.append({"role": "system", "content": self.core})
             log.append(LogEntry("budget_exhausted", "core",
                 f"core memory ({core_tokens} tok) alone exceeds max_tokens ({self.max_tokens})",
                 core_tokens, left))
+            return core_tokens
+
+        text, tokens = self._truncate_core(self.core, self.max_tokens)
+        if text:
+            messages.append({"role": "system", "content": text})
+            detail = (f"core memory ({core_tokens} tok) alone exceeds max_tokens "
+                      f"({self.max_tokens}); truncated to {tokens} tok (strict_budget=True)")
         else:
-            log.append(LogEntry("core", "core", "included fixed core memory", core_tokens, left))
-        return core_tokens
+            detail = (f"core memory ({core_tokens} tok) alone exceeds max_tokens "
+                      f"({self.max_tokens}); dropped entirely, even truncated it doesn't fit "
+                      "(strict_budget=True)")
+        log.append(LogEntry("budget_exhausted", "core", detail, tokens, self.max_tokens - tokens))
+        return tokens
+
+    def _truncate_core(self, text: str, cap: int) -> tuple[str, int]:
+        """The longest prefix of ``text`` (plus a truncation marker) that fits ``cap`` tokens.
+
+        Binary search over character count rather than words: core text may
+        be unspaced (CJK) or have very long words, and this only runs when
+        the whole thing already doesn't fit, so cutting mid-word is an
+        accepted cost of ``strict_budget=True``, not a new failure mode.
+        Returns ``("", 0)`` if even the marker alone doesn't fit ``cap``.
+        """
+        marker = " […]"
+        lo, hi = 0, len(text)
+        best, best_tokens = "", 0
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            candidate = text[:mid].rstrip() + marker if mid > 0 else ""
+            tokens = self.counter.count_message("system", candidate) if candidate else 0
+            if tokens <= cap:
+                best, best_tokens = candidate, tokens
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        return best, best_tokens
 
     def _archival(self, query: Optional[str], recent: list[Message], budget: int,
                   log: list[LogEntry], scope: str):
