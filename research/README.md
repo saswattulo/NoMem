@@ -114,3 +114,10 @@ next.
 - [`2026-12-21-cost-aware-packing/`](2026-12-21-cost-aware-packing/)
   — opt-in token-aware native archival packing, paired budget sweeps and
   a disjoint LongMemEval-S sample to check generalization.
+- [`2026-12-21-locomo-budget-qa-sweep.md`](2026-12-21-locomo-budget-qa-sweep.md)
+  — paid LLM-judged LoCoMo sweep across context budgets and retrieval
+  depth; found the best measured config (4K, `retrieval_top_k=200`) and
+  that 8K regresses, later shipped as `NoMem.deep_retrieval()`.
+- [`2026-12-21-post-merge-sweep/`](2026-12-21-post-merge-sweep/)
+  — combined free benchmark sweep confirming PR #71 and PR #72 together
+  introduce no regression to default behavior.

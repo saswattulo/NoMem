@@ -1,0 +1,333 @@
+{
+  "label": "latest",
+  "embedder": null,
+  "vector_weight": null,
+  "store": "sqlite",
+  "locomo": {
+    "questions": 1531,
+    "budget": 1000,
+    "overall": {
+      "r@5": 62.2,
+      "r@10": 71.6,
+      "ctx": 77.3
+    },
+    "by_category": {
+      "multi-hop": {
+        "r@5": 24.6,
+        "r@10": 36.1,
+        "ctx": 47.6
+      },
+      "temporal": {
+        "r@5": 69.8,
+        "r@10": 77.2,
+        "ctx": 80.5
+      },
+      "open-domain": {
+        "r@5": 25.4,
+        "r@10": 32.0,
+        "ctx": 37.2
+      },
+      "single-hop": {
+        "r@5": 75.7,
+        "r@10": 85.6,
+        "ctx": 90.3
+      }
+    },
+    "latency_ms": {
+      "add_p50": 1.075,
+      "add_p95": 2.546,
+      "search_p50": 5.018,
+      "search_p95": 6.881,
+      "build_p50": 8.84,
+      "build_p95": 11.401
+    },
+    "avg_context_tokens": 976
+  },
+  "longmemeval": {
+    "questions": 470,
+    "turns_ingested": 231606,
+    "budget": 1000,
+    "overall": {
+      "turn r@5": 72.8,
+      "turn r@10": 81.0,
+      "session r@5": 89.5,
+      "session r@10": 94.5,
+      "session all@5": 81.5,
+      "session all@10": 90.0,
+      "ctx": 77.3
+    },
+    "by_type": {
+      "single-session-user": {
+        "turn r@5": 91.4,
+        "turn r@10": 96.9,
+        "session r@5": 100.0,
+        "session r@10": 100.0,
+        "session all@5": 100.0,
+        "session all@10": 100.0,
+        "ctx": 94.5,
+        "n": 64
+      },
+      "single-session-assistant": {
+        "turn r@5": 89.3,
+        "turn r@10": 92.9,
+        "session r@5": 100.0,
+        "session r@10": 100.0,
+        "session all@5": 100.0,
+        "session all@10": 100.0,
+        "ctx": 71.4,
+        "n": 56
+      },
+      "single-session-preference": {
+        "turn r@5": 44.4,
+        "turn r@10": 51.1,
+        "session r@5": 66.7,
+        "session r@10": 80.0,
+        "session all@5": 66.7,
+        "session all@10": 80.0,
+        "ctx": 54.4,
+        "n": 30
+      },
+      "multi-session": {
+        "turn r@5": 57.9,
+        "turn r@10": 72.1,
+        "session r@5": 84.3,
+        "session r@10": 93.1,
+        "session all@5": 66.1,
+        "session all@10": 82.6,
+        "ctx": 69.2,
+        "n": 121
+      },
+      "knowledge-update": {
+        "turn r@5": 85.2,
+        "turn r@10": 91.9,
+        "session r@5": 99.3,
+        "session r@10": 99.3,
+        "session all@5": 98.6,
+        "session all@10": 98.6,
+        "ctx": 90.3,
+        "n": 72
+      },
+      "temporal-reasoning": {
+        "turn r@5": 70.1,
+        "turn r@10": 77.0,
+        "session r@5": 84.6,
+        "session r@10": 91.4,
+        "session all@5": 72.4,
+        "session all@10": 85.0,
+        "ctx": 77.1,
+        "n": 127
+      }
+    },
+    "latency_ms": {
+      "add_p50": 4.059,
+      "add_p95": 66.925,
+      "search_p50": 9.131,
+      "search_p95": 14.174,
+      "build_p50": 13.629,
+      "build_p95": 24.349
+    },
+    "avg_context_tokens": 887,
+    "seconds": 3216.1
+  },
+  "stress": {
+    "scale": [
+      {
+        "messages": 1000,
+        "ingest_msgs_per_s": 1676,
+        "query_p50_ms": 1.84,
+        "query_p95_ms": 2.12,
+        "planted_recall": "8/8"
+      },
+      {
+        "messages": 10000,
+        "ingest_msgs_per_s": 1482,
+        "query_p50_ms": 2.9,
+        "query_p95_ms": 3.14,
+        "planted_recall": "8/8"
+      },
+      {
+        "messages": 50000,
+        "ingest_msgs_per_s": 1305,
+        "query_p50_ms": 7.58,
+        "query_p95_ms": 8.38,
+        "planted_recall": "8/8"
+      },
+      {
+        "messages": 100000,
+        "ingest_msgs_per_s": 1454,
+        "query_p50_ms": 13.14,
+        "query_p95_ms": 15.87,
+        "planted_recall": "8/8"
+      }
+    ],
+    "invariants": {
+      "invariant_trials": 500,
+      "violations": 0
+    }
+  },
+  "updates": {
+    "tuned": {
+      "updates": 40,
+      "detected": 40,
+      "detection_recall": 100.0,
+      "by_kind": {
+        "slot": 16,
+        "update": 19,
+        "frame": 5
+      },
+      "both_surfaced": 100.0,
+      "controls": 30,
+      "false_flags": 0,
+      "false_flag_rate": 0.0,
+      "missed": [],
+      "false_flag_pairs": [],
+      "safety_updates": 1,
+      "safety_detected": 1,
+      "safety_controls": 1,
+      "safety_false_flags": 0
+    },
+    "dev": {
+      "updates": 20,
+      "detected": 20,
+      "detection_recall": 100.0,
+      "by_kind": {
+        "update": 12,
+        "slot": 6,
+        "frame": 2
+      },
+      "both_surfaced": 100.0,
+      "controls": 20,
+      "false_flags": 1,
+      "false_flag_rate": 5.0,
+      "missed": [],
+      "false_flag_pairs": [
+        "I'm learning French. | I'm learning to cook Thai food now."
+      ],
+      "safety_updates": 0,
+      "safety_detected": 0,
+      "safety_controls": 0,
+      "safety_false_flags": 0
+    },
+    "dev2": {
+      "updates": 25,
+      "detected": 25,
+      "detection_recall": 100.0,
+      "by_kind": {
+        "update": 17,
+        "frame": 6,
+        "slot": 2
+      },
+      "both_surfaced": 100.0,
+      "controls": 25,
+      "false_flags": 0,
+      "false_flag_rate": 0.0,
+      "missed": [],
+      "false_flag_pairs": [],
+      "safety_updates": 0,
+      "safety_detected": 0,
+      "safety_controls": 0,
+      "safety_false_flags": 0
+    },
+    "dev3": {
+      "updates": 30,
+      "detected": 24,
+      "detection_recall": 80.0,
+      "by_kind": {
+        "update": 21,
+        "frame": 3
+      },
+      "both_surfaced": 80.0,
+      "controls": 30,
+      "false_flags": 0,
+      "false_flag_rate": 0.0,
+      "missed": [
+        "I left nursing, I'm a paramedic now.",
+        "I moved my account to Monzo.",
+        "School pickup is at 2:45 this term.",
+        "My commute is only 30 minutes since the move.",
+        "My phone bill is 22 pounds a month on the new plan.",
+        "I support Spurs now, don't laugh."
+      ],
+      "false_flag_pairs": [],
+      "safety_updates": 0,
+      "safety_detected": 0,
+      "safety_controls": 0,
+      "safety_false_flags": 0
+    },
+    "dev4": {
+      "updates": 30,
+      "detected": 25,
+      "detection_recall": 83.3,
+      "by_kind": {
+        "slot": 3,
+        "update": 17,
+        "frame": 5
+      },
+      "both_surfaced": 80.0,
+      "controls": 30,
+      "false_flags": 0,
+      "false_flag_rate": 0.0,
+      "missed": [
+        "We moved, our new flat is on the 9th floor.",
+        "I meditate in the evening now, mornings are too rushed.",
+        "I updated my emergency contact to my wife.",
+        "They moved the concert to Wembley.",
+        "I moved to Bitwarden after the breach."
+      ],
+      "false_flag_pairs": [],
+      "safety_updates": 0,
+      "safety_detected": 0,
+      "safety_controls": 0,
+      "safety_false_flags": 0
+    },
+    "neg_dev": {
+      "updates": 36,
+      "detected": 36,
+      "detection_recall": 100.0,
+      "by_kind": {
+        "slot": 18,
+        "negation": 18
+      },
+      "both_surfaced": 97.2,
+      "controls": 36,
+      "false_flags": 0,
+      "false_flag_rate": 0.0,
+      "missed": [],
+      "false_flag_pairs": [],
+      "safety_updates": 13,
+      "safety_detected": 13,
+      "safety_controls": 13,
+      "safety_false_flags": 0
+    },
+    "neg_heldout": {
+      "updates": 20,
+      "detected": 19,
+      "detection_recall": 95.0,
+      "by_kind": {
+        "slot": 12,
+        "negation": 4,
+        "update": 3
+      },
+      "both_surfaced": 90.0,
+      "controls": 20,
+      "false_flags": 0,
+      "false_flag_rate": 0.0,
+      "missed": [
+        "I came off sertraline last month."
+      ],
+      "false_flag_pairs": [],
+      "safety_updates": 8,
+      "safety_detected": 7,
+      "safety_controls": 8,
+      "safety_false_flags": 0
+    },
+    "locomo": {
+      "messages": 5882,
+      "conflicts": 3,
+      "per_1k_messages": 0.5,
+      "by_kind": {
+        "update": 3
+      }
+    }
+  }
+}
