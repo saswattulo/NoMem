@@ -201,7 +201,6 @@ class NoMem:
         self.user_id = user_id
         self.session_id = session_id
         self.scope = scope
-        self.counter = counter or default_counter()
         self.retrieval_top_k = retrieval_top_k
         self.packing_strategy = packing_strategy
         self.archival_ratio = archival_ratio
@@ -213,6 +212,7 @@ class NoMem:
         # built from it as one transaction.
         self._lock = _store_lock(self.store)
         self._log: list[LogEntry] = []
+        self.counter = counter or default_counter()  # after self.store: the setter checks it
         self.annotate = annotate
         self.facts_ratio = facts_ratio
         self.summary_ratio = summary_ratio
@@ -225,6 +225,63 @@ class NoMem:
         self.guard_memories = guard_memories
         self._query = None
         self.retriever = Retriever(self.store, user_id, session_id, retrieval, embedder, reranker)
+
+    @property
+    def counter(self) -> TokenCounter:
+        """How tokens are counted (see the ``counter`` constructor arg)."""
+        return self._counter
+
+    @counter.setter
+    def counter(self, value: TokenCounter) -> None:
+        """Set the counter, and check it against whatever last wrote this store.
+
+        A message's token count is cached at write time, by whichever
+        counter wrote it. If this store was last written under a different
+        counter (a different class, model, or calibration — ``counter``'s
+        new signature disagrees with the one recorded in the store), those
+        cached counts aren't safe to trust: :meth:`build_context` falls back
+        to recomputing every message live with ``value`` until
+        :meth:`recount_tokens` brings the cache back in step.
+        """
+        self._counter = value
+        self._stale_tokens = False
+        get_meta = getattr(self.store, "get_meta", None)
+        if get_meta is None:
+            return
+        sig = value.signature()
+        written_by = get_meta("token_counter_sig")
+        if written_by is None:
+            self.store.set_meta("token_counter_sig", sig)
+        elif written_by != sig:
+            self._stale_tokens = True
+            warnings.warn(
+                f"this store's cached per-message token counts were written by a different "
+                f"TokenCounter ({written_by!r}) than this one ({sig!r}); recomputing them live "
+                "(correct, just slower) until you call recount_tokens()",
+                stacklevel=3,
+            )
+
+    def recount_tokens(self) -> int:
+        """Recompute every message's cached ``tokens`` with the current counter.
+
+        Needed once after swapping to a counter whose counts aren't
+        comparable with whatever counted this store before — for example,
+        moving from the :class:`~nomem.tokens.ScriptCounter` fallback to an
+        exact :class:`~nomem.tokens.OpenAICounter` once ``tiktoken`` becomes
+        available, or reopening a persisted store under a different
+        ``counter=``. Until this runs, :meth:`build_context` is still
+        correct (it recomputes live instead of trusting the stale cache);
+        this only restores the cache's speed. Returns how many messages were
+        updated.
+        """
+        recount = getattr(self.store, "recount_tokens", None)
+        if recount is None:
+            raise NotImplementedError(f"{type(self.store).__name__} does not support recount_tokens()")
+        with self._lock:
+            n = recount(self.counter)
+            self.store.set_meta("token_counter_sig", self.counter.signature())
+            self._stale_tokens = False
+        return n
 
     @classmethod
     def deep_retrieval(cls, max_tokens: int = 4000, **kwargs) -> "NoMem":
@@ -574,8 +631,10 @@ class NoMem:
     # -- assembly helpers ------------------------------------------------
 
     def _tokens(self, m: Message) -> int:
-        """A message's token cost (stored at write time; counted if missing)."""
-        return m.tokens if m.tokens is not None else self.counter.count_message(m.role, m.content)
+        """A message's token cost (stored at write time; counted if missing or stale)."""
+        if m.tokens is not None and not self._stale_tokens:
+            return m.tokens
+        return self.counter.count_message(m.role, m.content)
 
     def _add_core(self, messages: list[dict], log: list[LogEntry]) -> int:
         """Append the fixed ``core`` prompt, if any; return its token cost."""

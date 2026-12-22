@@ -417,3 +417,67 @@ def test_no_stretch_for_a_turn_found_only_as_a_neighbour():
     res = mem.build_context(query="where am I staying and what's my budget?")
     assert not any("slice stretched" in e.detail for e in res.log)
     assert "What neighborhoods should I stay in?" in res.text
+
+
+# -- token-budget contract: cached counts must not go stale --------------
+
+class DoubleCounter(TokenCounter):
+    """Counts twice as many tokens per character as :class:`CharCounter`.
+
+    Stands in for "a different, stricter counter" (e.g. swapping from an
+    estimate to an exact one, or between models) without needing a real
+    tokenizer.
+    """
+
+    per_message_overhead = 1
+
+    def count(self, text: str) -> int:
+        return len(text) * 2
+
+
+def test_counter_swap_on_existing_store_warns_and_recomputes_live():
+    mem = make(max_tokens=50, db=":memory:")
+    for i in range(20):
+        mem.add_user(f"padding-{i}" * 3)
+
+    with pytest.warns(UserWarning, match="recount_tokens"):
+        mem.counter = DoubleCounter()
+
+    result = mem.build_context()
+    # Every included message's *real* cost under the new counter, not the
+    # stale cache from CharCounter, must fit the budget.
+    real = sum(mem.counter.count_message(m["role"], m["content"]) for m in result.messages)
+    assert real <= mem.max_tokens
+    assert real == result.tokens_used
+
+
+def test_recount_tokens_clears_staleness_and_restores_the_cache():
+    mem = make(max_tokens=1000, db=":memory:")
+    mem.add_user("hello")
+    with pytest.warns(UserWarning):
+        mem.counter = DoubleCounter()
+    assert mem._stale_tokens
+
+    n = mem.recount_tokens()
+    assert n == 1
+    assert not mem._stale_tokens
+
+    # No warning this time: the store now agrees with the active counter.
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        mem.counter = DoubleCounter()
+
+
+def test_same_counter_config_on_reopen_does_not_warn(tmp_path):
+    import warnings
+
+    db = str(tmp_path / "mem.db")
+    mem = make(max_tokens=1000, db=db)
+    mem.add_user("hello")
+    mem.close()
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        make(max_tokens=1000, db=db)

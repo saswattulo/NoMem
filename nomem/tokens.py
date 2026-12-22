@@ -36,6 +36,21 @@ class TokenCounter(ABC):
     def count_message(self, role: str, content: str) -> int:
         return self.count(f"{role}: {content}") + self.per_message_overhead
 
+    def signature(self) -> str:
+        """Identifies this counter's class and configuration.
+
+        A cached token count is only safe to reuse if the counter that would
+        recompute it today has an equal signature to the one that counted it
+        originally; a mismatch (a different class, model, or calibration)
+        means the two may not agree on the same text, so the count must be
+        treated as stale. The default covers every counter in this module:
+        its class name plus every public (non-underscore) instance
+        attribute, which is enough unless a subclass keeps its real
+        configuration in a private attribute (see :class:`OpenAICounter`).
+        """
+        bits = ", ".join(f"{k}={v}" for k, v in sorted(vars(self).items()) if not k.startswith("_"))
+        return f"{type(self).__name__}({bits})"
+
 
 class ApproxCounter(TokenCounter):
     """Character-based heuristic. No dependencies, fully deterministic.
@@ -126,6 +141,11 @@ class OpenAICounter(TokenCounter):
 
     def count(self, text: str) -> int:
         return len(self._enc.encode(text))
+
+    def signature(self) -> str:
+        # The model/encoding args aren't kept as attributes (only the loaded
+        # encoding is); its name is what actually determines the count.
+        return f"OpenAICounter(encoding={self._enc.name})"
 
 
 class AnthropicCounter(TokenCounter):
