@@ -67,6 +67,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "benchmarks"))
 
 from nomem import ApproxCounter  # noqa: E402
+from nomem.retrieval import RetrievalConfig  # noqa: E402
 import locomo_text  # noqa: E402
 from locomo_text import turn_caption, turn_text  # noqa: E402
 
@@ -202,9 +203,17 @@ def _nomem_embedder(name: str | None):
 
 
 def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, limit_q=None,
-                   llm="openai:gpt-4o-mini", ingest_workers=10, turns_per_add=1, max_usd=None):
+                   llm="openai:gpt-4o-mini", ingest_workers=10, turns_per_add=1, max_usd=None,
+                   retrieval_top_k=30, search_pool=SEARCH_POOL):
     """Return context records for every (system, question). Retrieval only; the
-    one exception is ``mem0-infer``, whose ``add`` calls an LLM (Mem0's own)."""
+    one exception is ``mem0-infer``, whose ``add`` calls an LLM (Mem0's own).
+
+    ``retrieval_top_k`` and ``search_pool`` configure the ``nomem``/``nomem-search``
+    systems only: ``retrieval_top_k`` is NoMem's own ``build_context`` depth
+    (``NoMem(retrieval_top_k=...)``); ``search_pool`` is both the ranker
+    candidate pool (``RetrievalConfig(pool=...)``) and the ``k`` passed to
+    ``mem.search()`` for ``nomem-search``'s packing. Mem0's own search pool is
+    unaffected and stays at the module default ``SEARCH_POOL``."""
     from nomem import NoMem
 
     data = json.loads(LOCOMO.read_text())[:limit_convs]
@@ -235,7 +244,8 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
             t_conv = time.perf_counter()
             if "nomem" in systems or "nomem-search" in systems:
                 mem = NoMem(max_tokens=budget, counter=ApproxCounter(),
-                            session_id=f"conv{ci}", **emb_kw)
+                            session_id=f"conv{ci}", retrieval_top_k=retrieval_top_k,
+                            retrieval=RetrievalConfig(pool=search_pool), **emb_kw)
                 for _, base, i, turn in _turns(conv):
                     mem.add("user", f"{turn['speaker']}: {turn['text']}", timestamp=base + i * 30,
                             caption=turn_caption(turn))
@@ -247,7 +257,7 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
                                        time.perf_counter() - t0))
                     if "nomem-search" in systems:
                         t0 = time.perf_counter()
-                        hits = mem.search(qa["question"], SEARCH_POOL)
+                        hits = mem.search(qa["question"], search_pool)
                         text, used = _pack([(h.created_at, h.dated_content) for h in hits], budget, counter)
                         out.append(rec("nomem-search", ci, qi, qa, text, used,
                                        time.perf_counter() - t0))
@@ -674,6 +684,11 @@ def main() -> None:
     ap.add_argument("--systems", default="nomem,nomem-search,full,none",
                     help=f"comma list from {','.join(SYSTEMS)}")
     ap.add_argument("--budget", type=int, default=1000, help="context tokens (ApproxCounter)")
+    ap.add_argument("--retrieval-top-k", default="30",
+                    help="nomem/nomem-search: NoMem(retrieval_top_k=...) depth, or 'auto'")
+    ap.add_argument("--search-pool", type=int, default=SEARCH_POOL,
+                    help="nomem/nomem-search: RetrievalConfig(pool=...) and nomem-search's "
+                         "mem.search() k; Mem0's own search pool is unaffected")
     ap.add_argument("--embedder", default="potion", choices=["potion", "none"])
     ap.add_argument("--provider", default="openai", choices=["openai", "anthropic", "mock"])
     ap.add_argument("--answer-model")
@@ -697,6 +712,7 @@ def main() -> None:
                     help="index the spoken text only, without photo captions (runs before 2026-12)")
     args = ap.parse_args()
     locomo_text.CAPTIONS = not args.no_captions
+    retrieval_top_k = args.retrieval_top_k if args.retrieval_top_k == "auto" else int(args.retrieval_top_k)
 
     systems = [s for s in args.systems.split(",") if s]
     bad = set(systems) - set(SYSTEMS)
@@ -709,7 +725,9 @@ def main() -> None:
     # Contexts are deterministic for a given setup; save them per system so the
     # slow ones (Mem0 ingest is ~3 min per conversation) are built once.
     tag = f"b{args.budget}-{args.embedder}" + (f"-c{args.convs}" if args.convs else "") \
-        + (f"-l{args.limit}" if args.limit else "") + ("" if args.no_captions else "-cap")
+        + (f"-l{args.limit}" if args.limit else "") + ("" if args.no_captions else "-cap") \
+        + (f"-k{retrieval_top_k}" if retrieval_top_k != 30 else "") \
+        + (f"-pool{args.search_pool}" if args.search_pool != SEARCH_POOL else "")
     records = []
     for s in systems:
         fs = s + (f"-p{args.turns_per_add}" if s == "mem0-infer" and args.turns_per_add > 1 else "")
@@ -718,7 +736,8 @@ def main() -> None:
             records += [json.loads(x) for x in path.read_text().splitlines()]
             continue
         recs = build_contexts([s], args.budget, args.embedder, args.convs, args.limit,
-                              args.llm, args.ingest_workers, args.turns_per_add, args.max_usd)
+                              args.llm, args.ingest_workers, args.turns_per_add, args.max_usd,
+                              retrieval_top_k, args.search_pool)
         path.write_text("".join(json.dumps(r) + "\n" for r in recs))
         if s in INGEST_USAGE:
             (RESULTS / f"qa_ingest_{fs}_{tag}.json").write_text(json.dumps(INGEST_USAGE[s], indent=2))
