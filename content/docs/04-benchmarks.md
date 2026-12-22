@@ -9,10 +9,12 @@ alongside every release (see the release checklist in `docs/releasing.md`)
 — if you are reading this after a new release, check those source files
 for anything newer before using a number from here.
 
-As of this writing: NoMem 0.7.0, measured after the robustness PRs through
-#50 (Unicode normalization, negation-aware slots, contradiction rules round
-three, thread safety/WAL, server tenancy, fuzz/stress fixes). Mem0 rows are
-`mem0ai` 2.2.1 (open source).
+As of this writing: NoMem 0.8.0, plus unreleased work (`deep_retrieval()`
+opt-in preset, the stale-token-counter-cache fix). Default-config J scores
+were measured after the robustness PRs through #50 (Unicode normalization,
+negation-aware slots, contradiction rules round three, thread safety/WAL,
+server tenancy, fuzz/stress fixes). Mem0 rows are `mem0ai` 2.2.1 (open
+source).
 
 ## Answer accuracy (LLM-judged "J" score)
 
@@ -56,6 +58,30 @@ Multi-hop, temporal and open-domain differences are within noise and should
 not be reported as wins or losses either way. The temporal result is a
 story in its own right — see [05-timeline.md](05-timeline.md) — because it
 closed a 7-point gap using date-resolution rules alone, with no LLM.
+
+## Opt-in: larger budget, deeper retrieval
+
+The numbers above are the 1,000-token default. A separate, one-off sweep
+(not a new default, not re-validated on LongMemEval) tried larger context
+budgets together with deeper retrieval on LoCoMo, using `qa_bench.py`'s
+`--retrieval-top-k`/`--search-pool` flags (PR #76):
+
+| Budget | `retrieval_top_k` / pool | LoCoMo J | F1 |
+| --- | --- | --- | --- |
+| 1,000 (default) | 30 / 100 | 74.9 | 54.4 |
+| 2,000 | 50 / 100 | 77.4 | 55.9 |
+| 4,000 | 100 / 100 | 78.0 | 55.5 |
+| **4,000** | **200 / 200** | **78.5** | **56.3** |
+| 8,000 | 200 / 200 | 77.4 (regresses) | 55.0 |
+
+J improves with budget and retrieval depth up to 4,000 tokens, peaks at
+`retrieval_top_k=200`, then *drops* at 8,000 tokens — almost entirely a
+temporal-category regression (78.8 to 73.5), a lost-in-the-middle-style
+effect rather than a bug. The best config (4,000 tokens,
+`retrieval_top_k=200`, pool 200) ships as the opt-in `NoMem.deep_retrieval()`
+preset; plain `NoMem()` still defaults to the 1,000-token config above.
+Full methodology:
+[research/2026-12-21-locomo-budget-qa-sweep.md](https://github.com/saswattulo/NoMem/blob/main/research/2026-12-21-locomo-budget-qa-sweep.md).
 
 ## Retrieval-only metrics (no LLM on either side)
 
