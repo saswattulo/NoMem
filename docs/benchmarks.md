@@ -28,13 +28,42 @@ about 10% of the budget for recent turns, which a live agent needs but a
 benchmark question rarely does. See [NoMem vs Mem0](comparison.md) for the
 published Mem0 numbers and why they are not comparable.
 
+## Opt-in: larger budget, deeper retrieval
+
+The numbers above are the 1,000-token default. A separate, one-off sweep
+(not a new default, not re-validated on LongMemEval) tried larger context
+budgets together with deeper retrieval on LoCoMo, using `qa_bench.py`'s
+`--retrieval-top-k`/`--search-pool` flags (PR #76):
+
+| Budget | `retrieval_top_k` / pool | LoCoMo J | F1 |
+| --- | --- | --- | --- |
+| 1,000 (default) | 30 / 100 | 74.9 | 54.4 |
+| 2,000 | 50 / 100 | 77.4 | 55.9 |
+| 4,000 | 100 / 100 | 78.0 | 55.5 |
+| **4,000** | **200 / 200** | **78.5** | **56.3** |
+| 8,000 | 200 / 200 | 77.4 (regresses) | 55.0 |
+
+J improves with budget and retrieval depth up to 4,000 tokens, peaks at
+`retrieval_top_k=200`, then *drops* at 8,000 tokens — almost entirely a
+temporal-category regression (78.8 to 73.5), a lost-in-the-middle-style
+effect rather than a bug. The best config
+(4,000 tokens, `retrieval_top_k=200`, pool 200) ships as the opt-in
+`NoMem.deep_retrieval()` preset (see [Configuration](configuration.md));
+plain `NoMem()` still defaults to the 1,000-token config above. Full
+methodology: [research/2026-12-21-locomo-budget-qa-sweep.md](https://github.com/saswattulo/NoMem/blob/main/research/2026-12-21-locomo-budget-qa-sweep.md).
+
 ## Retrieval
 
 Current defaults, rules only and with Model2Vec (`potion-base-8M`), all
 questions. `benchmarks/run_all.py --longmemeval-limit 0`, 4 CPUs. These
 retrieval numbers are unaffected by the Unicode, negation and server
 robustness work in later releases (see CHANGELOG), so they are not re-dated
-with every release.
+with every release. A post-merge regression check (rules only, no
+Model2Vec) after the 2026-12-21 archival-allocation and cost-aware-packing
+PRs re-measured LoCoMo context recall at 77.3% and LongMemEval context
+recall at 77.3%, consistent with no regression from either opt-in feature
+(both are off by default); see
+[research/2026-12-21-post-merge-sweep](https://github.com/saswattulo/NoMem/blob/main/research/2026-12-21-post-merge-sweep/README.md).
 
 | | Rules only | + Model2Vec |
 | --- | --- | --- |
