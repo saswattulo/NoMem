@@ -226,6 +226,26 @@ class NoMem:
         self._query = None
         self.retriever = Retriever(self.store, user_id, session_id, retrieval, embedder, reranker)
 
+    @classmethod
+    def deep_retrieval(cls, max_tokens: int = 4000, **kwargs) -> "NoMem":
+        """Opt-in preset: deeper archival retrieval at a 4k-token budget.
+
+        Sets ``retrieval_top_k=200``, ``retrieval=RetrievalConfig(pool=200)``
+        and ``archival_ratio="auto"``; pass any of those (or ``max_tokens``)
+        to override. Everything else, including every other constructor
+        default, is unchanged.
+
+        Measured the best LoCoMo J/F1 of four budget/depth configs tried on
+        2026-12-21 (78.5 J / 56.3 F1, vs 74.9 J / 54.4 F1 for the 1k
+        default); see ``research/2026-12-21-locomo-budget-qa-sweep.md``. A
+        held-out, single run — not a new default, and not re-validated on
+        LongMemEval.
+        """
+        kwargs.setdefault("retrieval_top_k", 200)
+        kwargs.setdefault("retrieval", RetrievalConfig(pool=200))
+        kwargs.setdefault("archival_ratio", "auto")
+        return cls(max_tokens=max_tokens, **kwargs)
+
     # -- writing ---------------------------------------------------------
 
     def add(
