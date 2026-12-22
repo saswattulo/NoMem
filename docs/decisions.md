@@ -169,6 +169,22 @@ Dates are when the decision was made. "PR" numbers refer to
   30); this only used the new opt-in CLI flags for an experiment. See
   [research/2026-12-21-locomo-budget-qa-sweep.md](../research/2026-12-21-locomo-budget-qa-sweep.md).
 
+- **2026-12-21: Confirmed PR #71 (query-aware archival allocation) and PR
+  #72 (cost-aware packing) together change nothing for default callers.**
+  Both land as opt-in (`archival_ratio="auto"`, `packing_strategy="cost"`),
+  off by default, so a combined free benchmark sweep on `main` with both
+  merged and every option left at its default
+  (`benchmarks/kit/run.sh --full`) was run as a no-op regression check, per
+  the standing rule to sweep after every release. LoCoMo context recall
+  77.3% (1,531 q, 1,000 tokens), LongMemEval context recall 77.3% (470 q),
+  scale (100k messages, 8/8 planted facts, 0/500 budget-invariant
+  violations) and contradiction/negation detection all consistent with
+  prior individual PR numbers. *Why:* two PRs that both touch retrieval
+  config landed close together; confirming the combination introduces no
+  regression is cheap (no LLM, no cost) and catches an interaction a
+  single-PR review could miss. See
+  [research/2026-12-21-post-merge-sweep](../research/2026-12-21-post-merge-sweep/README.md).
+
 - **2026-12-21: Keep cost-aware archival packing opt-in.**
   `packing_strategy="cost"` discounts raw hit relevance by the fourth root
   of the estimated rendered line token cost (floor 10). Both greedy passes
