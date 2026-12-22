@@ -222,6 +222,7 @@ project's claims easy to verify and reuse.
 | 0.6.0 | 7 Dec 2026 | Postgres store, reranker, update labels, contradiction rules round three |
 | 0.7.0 | 13 Dec 2026 | Negation-aware updates and safety slots, Unicode-correct text handling, opt-in server tenancy and injection guard, thread/WAL safety, schema migrations |
 | 0.8.0 | 17 Dec 2026 | Memory inspector (`nomem inspect`), Docker image, reproducible benchmark kit, JS/TS SDK (`nomem-sdk`) |
+| 0.9.0 | 22 Dec 2026 | Opt-in `deep_retrieval()` preset, budget-aware top-k, adaptive archival allocation, cost-aware packing, `strict_budget`; fixes for stale token-counter caching and bitemporal slot ordering; `content/docs/` agent-facing content set |
 
 A one-off paid sweep on 21 December tried larger context budgets together
 with deeper retrieval on LoCoMo (not a new default): J peaked at 78.5
