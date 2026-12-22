@@ -2,7 +2,7 @@
 date: 2026-12-21
 agent: ChatGPT (NoMem research and implementation conversation)
 area: retrieval
-status: tried
+status: shipped
 related:
   - research/2026-12-20-retrieval-ablation/README.md
   - research/2026-12-20-token-budget-sweep/README.md
@@ -10,6 +10,8 @@ related:
   - research/2026-12-20-product-and-research-directions.md
   - PR #70
   - PR #71
+  - research/2026-12-21-combined-policies/README.md
+  - PR #72
 summary: Paired native validation of cost-aware archival packing against rank packing at 1k, 2k and 4k, plus a disjoint LongMemEval-S holdout.
 ---
 
@@ -218,3 +220,5 @@ adaptive archival allocation separately as a factorial experiment, rather
 than combining independent gains. Evaluate downstream QA using a fixed
 reader and independent judge, including abstentions, and compare against
 rank packing at identical context budgets before recommending any default.
+
+Follow-up: [combined full retrieval-policy evaluation](../2026-12-21-combined-policies/README.md) compares the separate opt-ins and their combination on the full eligible datasets.

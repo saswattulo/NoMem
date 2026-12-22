@@ -1,0 +1,86 @@
+{
+  "dataset": "locomo",
+  "dataset_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "groups": 10,
+  "limit": null,
+  "budgets": [
+    1000,
+    2000,
+    4000
+  ],
+  "policies": {
+    "legacy": [
+      30,
+      0.3,
+      "rank"
+    ],
+    "adaptive_k": [
+      "auto",
+      0.3,
+      "rank"
+    ],
+    "adaptive_k_archive": [
+      "auto",
+      "auto",
+      "rank"
+    ],
+    "adaptive_k_cost": [
+      "auto",
+      0.3,
+      "cost"
+    ],
+    "combined": [
+      "auto",
+      "auto",
+      "cost"
+    ]
+  },
+  "model_sha256": {
+    "config.json": "2a6ac0e9aaa356a68a5688070db78fc3a464fefe85d2f06a1905ce3718687553",
+    "tokenizer.json": "e67e803f624fb4d67dea1c730d06e1067e1b14d830e2c2202569e3ef0f70bb50",
+    "model.safetensors": "f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2"
+  },
+  "workers": 8,
+  "python": "3.12.16",
+  "source_sha256": {
+    "nomem/__init__.py": "c73c04d4f70ba46bb7724d1a81361f8900628cb822a1cb0b2ee993a0c0d89cdd",
+    "nomem/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "nomem/ann.py": "86a26b882aab2a9aa0174e56b1b118f148959bc2e29da4fbf9c0a5f5e6aaa23a",
+    "nomem/annotate.py": "9a1dc5a6e4884d66abc4017fffa85a6754160cea6ac590810bd5ecad859ea1a3",
+    "nomem/auth.py": "a9e95c220845a9a89eb85da745fb9c0e8e864d8f0f331117359ab2641b75415d",
+    "nomem/banner.py": "dc357113a9506d90a8c84f24be4cb3f0dedcd492124d424b56fdfc7f95d647bc",
+    "nomem/cli.py": "762716dc303dd624e618ed3c231dcfcfc8db5fc8e1e642d29b004a1fca9d98bf",
+    "nomem/compactor.py": "30b4b548adcf491d1c41141f1bf194e16c0f0f635250f77bb7b6aadbe2f8c5b3",
+    "nomem/conflicts.py": "0deb419f7efc9999cd5cbc9a12ee216c233052ca385344f231e3abd61c56d68b",
+    "nomem/core.py": "840fb351629121e124e1cfe93e8ed5e84a3d6a4ba8ae73ad7514fb43d362467a",
+    "nomem/embed.py": "8568637c472c6233a7c68107d225d21037a9a1c8d1f13a0c5db80030fe8cb6ef",
+    "nomem/guard.py": "b8e810fbb18693c4bf47e451b0ce8aa044033b688b6eff7d720838c00696d374",
+    "nomem/http_api.py": "bdf3dae84e6895871bd05d6acbbeaf05e78de8e05569a0468a8d2011852710f9",
+    "nomem/inspector.py": "66ac6857fd6d6e0a9601d1289eeff8703c9e9b93cb2eda2ada13ce9134eb7a4d",
+    "nomem/integrations/__init__.py": "024da1c7360416a08854690cb00a15d1e5fdec808275b8f7b10ad7d7c0adcfa7",
+    "nomem/integrations/_toolkit.py": "f9f5dee326cd49b0d21f0f296a21201b8934e01571a3c3b928fec4859bf12d1e",
+    "nomem/integrations/anthropic.py": "abdf35cdffb390581de4d293514636b18fd8f07f16d7aac1df8caa507a45503a",
+    "nomem/integrations/crewai.py": "c6098e63f137e9d6854750fd3bbdddcc75cfacab6964bdf951d2e425353eb9d2",
+    "nomem/integrations/langchain.py": "cd873f72a2490700b941bab238e4b97ac80d986473abb2de54bc8946f9ad9a98",
+    "nomem/integrations/langgraph.py": "3c73f986bbc665d32b1b8fa6bc08a00a924e945abbea135cb7234ac21e6597ce",
+    "nomem/integrations/llamaindex.py": "2f0af5e0d431c85d3a1c98bc0c14e7981438bc98e950e85aa3805d4f99732a86",
+    "nomem/integrations/openai_agents.py": "7129ebe148ccbe7adf3f4e71678950bca72a3923bebb8c3c9b1db4d71372e198",
+    "nomem/mcp_server.py": "8119e01842e8f2c70cbb33dcaee81975371c49761298edb31dd9db657e4823b5",
+    "nomem/models.py": "c077320b509de4aeabb11194779d46314455b0fbb90a1ddb6ec9cb60d2f5835b",
+    "nomem/pg_store.py": "220d3e35c5fdad86fd7bfa2383bdafcbf2605ce4c6e5632f2a55a3b63bc29662",
+    "nomem/rerank.py": "8f979b538c55250b4ee7a4274c495df08428eb21225ffaabfad0bb665f594a39",
+    "nomem/retrieval.py": "6b83a89a36e9510630326dea199ea92d9ae14d636ed2faa5f15106c9b6db4249",
+    "nomem/scope.py": "8d43a44b5b1289426687e1c551c02140ace661115bd951743e0013b472e0885c",
+    "nomem/service.py": "a738f76f89584da1e616c13cc8a47efb829e11c5613033766adffc5ea60effdb",
+    "nomem/store.py": "f34eb0c80f24a616764fcd216abe0a98cd30fbd9304d950a81476f399252147f",
+    "nomem/temporal.py": "e0e9a17953e5f2b02b750f358beea125376e396583ac5959b720272118965464",
+    "nomem/textnorm.py": "5cd28321e728dfe370ffc242196829517788522fd020f5030b4fe81fec2d7e0e",
+    "nomem/tokens.py": "36137e99c900786a38f27ab354fbe685098376bed6be98532a1c7396b9efd53f",
+    "nomem/updates.py": "8769a9337d6f4b1aef8a5901c35287e1f77d0eab40dfab48e2b2490cb828921b",
+    "nomem/validate.py": "516fa25ae93a15578b7b3070da4c709d4d486d21be15f57a183b790a554482fa",
+    "research/2026-12-21-combined-policies/validate_combined.py": "ec86dbe0caf42bba60804d51cef35457d0b36bd692c934968e799dabd9bf7a75",
+    "benchmarks/locomo_bench.py": "34c6c1d69f17b1801911c8be60a14669ea5e5774bd8464266bc0a42d87b5d648",
+    "benchmarks/longmemeval_bench.py": "13d2c8e0a51b3dfe42a971401718ca056585f5821a3f590e665f0ecf17d12d66",
+    "benchmarks/locomo_text.py": "a9a463815852df73d6996b2d958cc8063be99dc766a782dad90352c2d4105c33"
+  }
+}
