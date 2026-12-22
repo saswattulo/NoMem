@@ -375,15 +375,20 @@ Dates are when the decision was made. "PR" numbers refer to
   the stale cache. No schema migration needed (reuses `nomem_meta`, already
   used for the FTS rowid/tokenizer upgrades); Postgres gained the same
   `nomem_meta` table it previously lacked.
-- **2026-12-22: Core memory stays the one deliberate exception to the hard
-  cap (unchanged; `test_core_larger_than_budget_is_surfaced_not_hidden`
-  still holds it to this): a fixed `core` prompt that alone exceeds
-  `max_tokens` is still included in full, with a `budget_exhausted` log
-  entry, rather than truncated or dropped.** *Why:* re-checked while fixing
-  the token-budget bug above; a misconfigured persona is a one-time,
-  caller-visible mistake to fix at the source, whereas silently truncating
-  it risks a system prompt that reads as a different, unintended set of
-  instructions.
+- **2026-12-22: Core memory still surfaces an overrun by default instead of
+  truncating it (`test_core_larger_than_budget_is_surfaced_not_hidden`
+  still holds the default to this); `NoMem(strict_budget=True)` opts into
+  truncating a fixed `core` prompt that alone exceeds `max_tokens` (cut at
+  the character level with a `[…]` marker, binary-searched to the largest
+  prefix that fits; dropped entirely if even that doesn't fit), so the
+  assembled context never exceeds the cap at all under that flag.**
+  *Why:* a misconfigured persona is usually a one-time, caller-visible
+  mistake better fixed at the source than silently truncated into a system
+  prompt that reads as a different, unintended set of instructions — so
+  that stays the default — but some callers need the cap held
+  unconditionally (e.g. a hard downstream context-window limit), and
+  character-level truncation is the only generic way to shrink arbitrary
+  text (including unspaced scripts) to an exact token cap without a model.
 - **2026-12-11: SQLite stores run in WAL mode with a busy timeout, and every
   store method takes a lock; `add()` is one transaction that rolls back on any
   error** (PR 47). Schema carries `PRAGMA user_version`, with layout changes

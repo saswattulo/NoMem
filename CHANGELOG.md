@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Hard cap:** opt-in `NoMem(strict_budget=True)` holds `max_tokens`
+  unconditionally, including for a fixed `core` prompt that alone exceeds
+  it — truncated (character-level, with a `[…]` marker) instead of included
+  in full. The default is unchanged: core memory still surfaces an overrun
+  via a `budget_exhausted` log entry rather than silently losing the
+  persona, which stays safer for the common "forgot to trim my prompt"
+  case.
+
 - **Fix:** a message's cached token count is now checked against the active
   `TokenCounter`'s signature before `build_context()` trusts it. Reopening a
   store under a different counter (e.g. the `ScriptCounter` fallback
