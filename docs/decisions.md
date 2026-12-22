@@ -143,6 +143,17 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Retrieval and accuracy
 
+- **2026-12-22: Add `NoMem.deep_retrieval()`, an opt-in classmethod preset
+  for the best-measured 4K/retrieval_top_k=200 config.** Equivalent to
+  `NoMem(max_tokens=4000, retrieval_top_k=200,
+  retrieval=RetrievalConfig(pool=200), archival_ratio="auto")`; any field
+  can be overridden by keyword, the rest keep the preset's value. The
+  plain `NoMem(...)` constructor's defaults are unchanged. *Why:* the
+  budget/retrieval-depth sweep below found this the best config of the
+  four tried; giving it a name makes it easy to reach for without every
+  caller re-deriving the same two non-default knobs, while keeping it
+  opt-in since it is one held-out run, not re-validated on LongMemEval.
+
 - **2026-12-21: `retrieval_top_k`/pool at 4K (K200) is the best measured
   LoCoMo QA config so far; 8K is not recommended.** A paid LLM-judged J
   sweep across 4 configs (PR #76 added `--retrieval-top-k`/`--search-pool`

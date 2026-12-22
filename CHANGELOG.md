@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Retrieval:** opt-in `NoMem.deep_retrieval()` classmethod preset (4,000
+  token budget, `retrieval_top_k=200`, `retrieval=RetrievalConfig(pool=200)`,
+  `archival_ratio="auto"`) for the best-measured LoCoMo config from the
+  2026-12-21 budget sweep (J 78.5 vs 74.9 for the 1k default). Any field
+  can be overridden by keyword; the plain `NoMem(...)` constructor's
+  defaults are unchanged.
+
 - **Benchmarks:** `benchmarks/qa_bench.py` gained `--retrieval-top-k` and
   `--search-pool` CLI flags (PR #76), letting the LoCoMo J/F1 harness sweep
   `NoMem(retrieval_top_k=..., retrieval=RetrievalConfig(pool=...))` instead
