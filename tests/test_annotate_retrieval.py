@@ -130,6 +130,21 @@ def test_multi_value_slots_accumulate_and_negation_closes_one():
     assert {f["value"] for f in mem.facts() if f["attribute"] == "likes"} == {"tea"}
 
 
+def test_stating_the_opposite_closes_the_earlier_slot():
+    # "likes"/"dislikes" are opposites (NoMem._apply_slots' `opposite` map):
+    # saying you hate something you'd said you loved must close the old
+    # "likes" slot, not just add a competing "dislikes" one and leave both
+    # open as if they were unrelated multi-value facts.
+    mem = mk()
+    mem.add_user("I love coffee.", timestamp=REF)
+    mem.add_user("I hate coffee.", timestamp=REF + 86400)
+    current = {(f["attribute"], f["value"]) for f in mem.facts()}
+    assert current == {("dislikes", "coffee")}
+    hist = mem.fact_history()
+    liked = next(f for f in hist if f["attribute"] == "likes" and f["value"] == "coffee")
+    assert liked["valid_to"] == REF + 86400 and liked["closed_by"] is not None
+
+
 def test_assistant_turns_do_not_write_user_facts():
     mem = mk()
     mem.add_assistant("I love helping with travel plans.")
