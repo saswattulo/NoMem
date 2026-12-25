@@ -12,6 +12,14 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-22: 0.9.0 is a minor release**, not a patch. PRs 66-80 since
+  0.8.0 add several opt-in features (`deep_retrieval()`, budget-aware
+  top-k, adaptive archival allocation, cost-aware packing,
+  `strict_budget`), two correctness fixes (stale token-counter cache,
+  bitemporal slot ordering), and the `content/docs/` agent-facing set —
+  nothing changes default behavior. *Why:* semver; a minor bump reflects
+  the new features without implying a break.
+
 - **2026-12-20: Add `research/`, a repo folder for raw research dumps, with
   a naming and frontmatter convention aimed at agents, not just humans.**
   Any agent or person investigating an area (retrieval, conflicts, temporal

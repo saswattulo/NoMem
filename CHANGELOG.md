@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-22)
 
 - **Hard cap:** opt-in `NoMem(strict_budget=True)` holds `max_tokens`
   unconditionally, including for a fixed `core` prompt that alone exceeds
