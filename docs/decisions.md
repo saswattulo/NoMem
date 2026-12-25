@@ -12,6 +12,29 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-25: `deep_retrieval()`'s own J score is unverified; its
+  docstring no longer implies it was measured.** The 2026-12-21 sweep that
+  produced 78.5 J ran `qa_bench.py` with `retrieval_top_k=200`/`pool=200`
+  only — it never passed `archival_ratio`, so it ran at the constructor's
+  0.3 default, not `"auto"`. `archival_ratio="auto"` was added to the
+  `deep_retrieval()` preset afterward, on PR #71's separate (lower-budget)
+  measurements, so the preset as shipped combines two things that were
+  never jointly measured. *Why not fixed by re-running the sweep:* a
+  correct fix is a fresh paid run of the exact shipped preset, which needs
+  Saswat's cost confirmation first (standing rule); the docstring is
+  corrected now because an inaccurate performance claim is worse than an
+  honest "unverified," and this costs nothing. A free, no-LLM evidence
+  audit of the same shipped config across all 1,533 answerable LoCoMo
+  questions found 87.6% have every gold evidence turn retrieved and
+  packed (9.7% partial, 2.7% none), with open-domain (68.8% fully packed)
+  and multi-hop (81.1%) still the weak categories — almost entirely
+  retrieval misses (evidence never reaching the top-200 pool), not
+  packing/budget misses (2.7% of evidence turns). This doesn't say what
+  the preset's J actually is, only that its retrieval/packing stage looks
+  solid; the gap between 87.6% evidence coverage and the unrelated 78.5 J
+  figure may be mostly reader/judge error on already-present evidence, but
+  that can't be confirmed without the paid run above.
+
 - **2026-12-22: 0.9.0 is a minor release**, not a patch. PRs 66-80 since
   0.8.0 add several opt-in features (`deep_retrieval()`, budget-aware
   top-k, adaptive archival allocation, cost-aware packing,
