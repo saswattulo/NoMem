@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- **Docs fix:** `NoMem.deep_retrieval()`'s docstring implied its
+  `archival_ratio="auto"` was part of the 78.5 J/56.3 F1 result measured in
+  the 2026-12-21 budget/retrieval-depth sweep. It wasn't — that sweep's
+  `qa_bench.py` invocation never set `archival_ratio`, so it ran at the
+  constructor's 0.3 default; `archival_ratio="auto"` was added to the
+  preset afterward on separate (PR #71) grounds. The preset's own J score,
+  with both combined, has never actually been measured. Docstring
+  corrected to say so plainly instead of implying otherwise.
+- **Free (no-LLM) evidence audit of `deep_retrieval()` as it actually
+  ships** (4k budget, `retrieval_top_k=200`, `pool=200`,
+  `archival_ratio="auto"`): across all 1,533 answerable LoCoMo questions,
+  87.6% have every gold evidence turn retrieved *and* packed into the
+  built context; 9.7% are missing some evidence, 2.7% all of it. By
+  category, single-hop (97.0% fully packed) and temporal (95.8%) are
+  solid; open-domain (68.8%) and multi-hop (81.1%) still have real
+  retrieval gaps (26.2% and 13.9% of their evidence turns never even
+  reach the top-200 candidate pool). Packing itself is a minor factor
+  (2.7% of evidence turns retrieved but dropped by the budget) — the
+  bigger remaining gap is evidence that's never retrieved at all. See
+  `docs/decisions.md`.
 - **Dev/CI:** added `ruff` in pyflakes-only mode (`[tool.ruff.lint] select =
   ["F"]` in `pyproject.toml`, new `lint` CI job) to catch unused
   imports/variables and undefined names; no style rules, and `research/`

@@ -121,3 +121,8 @@ next.
 - [`2026-12-21-post-merge-sweep/`](2026-12-21-post-merge-sweep/)
   — combined free benchmark sweep confirming PR #71 and PR #72 together
   introduce no regression to default behavior.
+- [`2026-12-25-deep-retrieval-evidence-audit/`](2026-12-25-deep-retrieval-evidence-audit/)
+  — free (no-LLM) evidence-recall + packing audit of `NoMem.deep_retrieval()`
+  as actually shipped; 87.6% of LoCoMo questions fully covered, open-domain
+  and multi-hop retrieval (not packing) are the remaining gap; flags that
+  the preset's own J score has never been measured.
