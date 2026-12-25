@@ -12,6 +12,20 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-25: Warn, don't silently no-op, when `conflicts` is enabled but
+  `annotate=False`.** Slot-fact extraction and contradiction detection both
+  run inside the annotation step (`NoMem.add()`'s `if self.annotate:`
+  block), so `annotate=False` always disables both, even though
+  `ConflictConfig(enabled=True)` is the default and most callers never
+  touch `conflicts=` at all. A caller who only meant to turn off
+  annotation (e.g. for a bare, model-free retrieval-only mode) got no
+  signal that facts and conflicts quietly stopped working too. *Why not an
+  error:* the combination is sometimes genuinely intended (disabling
+  everything at once), so a warning that names the conflict and how to
+  silence it is enough; this was found during an engineering-quality pass
+  looking specifically for silently-ignored or conflicting constructor
+  options.
+
 - **2026-12-22: 0.9.0 is a minor release**, not a patch. PRs 66-80 since
   0.8.0 add several opt-in features (`deep_retrieval()`, budget-aware
   top-k, adaptive archival allocation, cost-aware packing,

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Fix:** `NoMem(annotate=False)` silently disabled slot facts *and*
+  contradiction detection with no feedback, even when `conflicts=` was left
+  at its default (`ConflictConfig(enabled=True)`) — both live inside the
+  annotation step, so neither ever ran. Now warns at construction time
+  naming the conflict and how to silence it (`annotate=True`, or
+  `conflicts=ConflictConfig(enabled=False)` if disabling both really is
+  intended). No behavior change, just a warning where there was silence.
+
 ## 0.9.0 (2026-12-22)
 
 - **Hard cap:** opt-in `NoMem(strict_budget=True)` holds `max_tokens`
