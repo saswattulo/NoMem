@@ -134,10 +134,12 @@ aware slots, contradiction rules, thread safety/WAL, server tenancy, fuzz/
 stress fixes), `mem0ai` 2.2.1; NoMem rows measured 2026-12-12, Mem0
 `infer=True` 2026-11-30.
 
-**Opt-in, larger budget:** `NoMem.deep_retrieval()` (4,000-token budget,
-deeper retrieval) measures 78.5 J on LoCoMo, the best config found in a
-2026-12-21 sweep — plain `NoMem()` keeps the 1,000-token default above.
-Details in [Benchmarks](https://saswattulo.github.io/NoMem/benchmarks/#opt-in-larger-budget-deeper-retrieval).
+**Opt-in, larger budget:** a 2026-12-21 sweep found 4,000-token budget /
+200-deep retrieval the best config on LoCoMo (78.5 J) — plain `NoMem()`
+keeps the 1,000-token default above. `NoMem.deep_retrieval()` ships that
+config plus `archival_ratio="auto"`, which wasn't part of the sweep; the
+preset's own J score hasn't been measured. Details in
+[Benchmarks](https://saswattulo.github.io/NoMem/benchmarks/#opt-in-larger-budget-deeper-retrieval).
 
 | Scaling, one user with 100,000 messages | Before the scaling fixes | Current |
 | --- | --- | --- |

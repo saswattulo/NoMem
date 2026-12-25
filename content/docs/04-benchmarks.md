@@ -77,9 +77,12 @@ budgets together with deeper retrieval on LoCoMo, using `qa_bench.py`'s
 J improves with budget and retrieval depth up to 4,000 tokens, peaks at
 `retrieval_top_k=200`, then *drops* at 8,000 tokens — almost entirely a
 temporal-category regression (78.8 to 73.5), a lost-in-the-middle-style
-effect rather than a bug. The best config (4,000 tokens,
-`retrieval_top_k=200`, pool 200) ships as the opt-in `NoMem.deep_retrieval()`
-preset; plain `NoMem()` still defaults to the 1,000-token config above.
+effect rather than a bug. This sweep didn't set `archival_ratio`, so it
+ran at the constructor's 0.3 default throughout. The opt-in
+`NoMem.deep_retrieval()` preset ships the best config above (4,000 tokens,
+`retrieval_top_k=200`, pool 200) plus `archival_ratio="auto"`, which
+wasn't part of this sweep — the preset's own J score hasn't itself been
+measured. Plain `NoMem()` still defaults to the 1,000-token config above.
 Full methodology:
 [research/2026-12-21-locomo-budget-qa-sweep.md](https://github.com/saswattulo/NoMem/blob/main/research/2026-12-21-locomo-budget-qa-sweep.md).
 

@@ -34,6 +34,17 @@ Dates are when the decision was made. "PR" numbers refer to
   solid; the gap between 87.6% evidence coverage and the unrelated 78.5 J
   figure may be mostly reader/judge error on already-present evidence, but
   that can't be confirmed without the paid run above.
+- **2026-12-25: Add `ruff` in CI, pyflakes-only, excluding `research/`.**
+  Catches unused imports/variables and undefined names; deliberately no
+  style/formatting rules, since the codebase's compact, one-liner-heavy
+  style is a choice (see `CONTRIBUTING.md`'s complexity section), not
+  something to fight with a linter. *Why:* a quick engineering-hygiene pass
+  across the whole repo found this was the only real gap (no lint or type
+  checking existed at all); scoped to pyflakes only because a fuller
+  ruleset (pyupgrade, pycodestyle line-length/one-liner rules) would force
+  a disruptive, purely cosmetic rewrite with no correctness benefit.
+  `research/` is excluded because it holds frozen, as-run experiment
+  snapshots — editing them for lint would mean editing history.
 
 - **2026-12-22: 0.9.0 is a minor release**, not a patch. PRs 66-80 since
   0.8.0 add several opt-in features (`deep_retrieval()`, budget-aware
