@@ -16,7 +16,7 @@ are retrieved for the message being answered rather than the previous one::
 from __future__ import annotations
 
 import asyncio
-from typing import Any, Iterable, Optional
+from typing import Iterable, Optional
 
 from ..core import NoMem
 from ._toolkit import Backend, Memory, MemoryToolkit, content_text, latest_user_text, to_text
