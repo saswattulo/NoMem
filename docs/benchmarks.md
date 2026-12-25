@@ -6,6 +6,10 @@ accuracy** puts an LLM in the benchmark (never in NoMem) to answer from the
 context and judge the answer. The step-by-step history is in
 [`benchmarks/TRAJECTORY.md`](https://github.com/saswattulo/NoMem/blob/main/benchmarks/TRAJECTORY.md).
 
+For a controlled comparison of context budgets, adaptive Top-K, archival
+allocation and packing—and how to select settings for your own workload—see
+[Choosing hyperparameters](tuning.md#4-what-the-benchmark-tells-us).
+
 ## Answer accuracy
 
 gpt-4o-mini answers and judges, 1,000-token context, one run at temperature 0.

@@ -203,7 +203,7 @@ Dates are when the decision was made. "PR" numbers refer to
   LoCoMo; compact memories are not necessarily better evidence, so keep the
   default unchanged. When a reranker is configured, preserve its rank order
   because head and tail scores may be on different scales. See
-  [native packing validation](../research/2026-12-21-cost-aware-packing/README.md).
+  [native packing validation](https://github.com/saswattulo/NoMem/blob/1a86d17e7ead1126d4a74ab0815fcd5ca71bc8fc/research/2026-12-21-cost-aware-packing/README.md).
 
 - **2026-12-20: Opt-in query-aware initial archival reservation.**
   `archival_ratio="auto"` starts at min(30%, archival_max_ratio), raises

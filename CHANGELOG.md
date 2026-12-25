@@ -40,6 +40,11 @@
   measured LoCoMo config (J 78.5) and 8K a regression (J 77.4); see
   `research/2026-12-21-locomo-budget-qa-sweep.md`.
 
+- **Docs:** add a developer guide to choosing context budgets, Top-K,
+  archival allocation and packing strategies, with workload-specific
+  starting profiles, measured evidence-recall trade-offs, and a validation
+  workflow. No runtime defaults change.
+
 - **Retrieval:** optional `NoMem(packing_strategy="cost")` selects archival
   hits using relevance discounted by the fourth root of estimated rendered
   token cost. Ranking, display order, recent window and exact rendered-budget
