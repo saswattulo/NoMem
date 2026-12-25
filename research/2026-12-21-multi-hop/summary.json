@@ -1,0 +1,2043 @@
+{
+  "deep-archive-results.json": {
+    "n_builds": 4593,
+    "metrics": {
+      "4000": {
+        "deep": {
+          "all": {
+            "n": 1531,
+            "baseline": 90.0506,
+            "variant": 90.4207,
+            "delta": 0.3701,
+            "ci95": [
+              0.2007,
+              0.5352
+            ],
+            "improved": 21,
+            "worsened": 6,
+            "base_all": 83.4749,
+            "all": 83.8668,
+            "base_candidate": 90.3261,
+            "candidate": 91.8655,
+            "base_ms": 25.9223,
+            "ms": 26.9764
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 72.495,
+            "variant": 74.0282,
+            "delta": 1.5332,
+            "ci95": [
+              0.5647,
+              2.3321
+            ],
+            "improved": 18,
+            "worsened": 4,
+            "base_all": 45.1957,
+            "all": 47.331,
+            "base_candidate": 74.1713,
+            "candidate": 79.9959,
+            "base_ms": 25.2274,
+            "ms": 33.3154
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 96.8292,
+            "variant": 96.9481,
+            "delta": 0.1189,
+            "ci95": [
+              0.0,
+              0.3793
+            ],
+            "improved": 1,
+            "worsened": 0,
+            "base_all": 96.0761,
+            "all": 96.195,
+            "base_candidate": 96.7103,
+            "candidate": 97.1859,
+            "base_ms": 25.8774,
+            "ms": 26.8464
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 94.6094,
+            "variant": 94.6094,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 92.1875,
+            "all": 92.1875,
+            "base_candidate": 94.7135,
+            "candidate": 94.7135,
+            "base_ms": 26.8014,
+            "ms": 26.2158
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 65.0335,
+            "variant": 65.4356,
+            "delta": 0.4021,
+            "ci95": [
+              -1.0055,
+              2.1084
+            ],
+            "improved": 2,
+            "worsened": 2,
+            "base_all": 53.9326,
+            "all": 52.809,
+            "base_candidate": 65.2293,
+            "candidate": 68.8259,
+            "base_ms": 25.2156,
+            "ms": 25.8596
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 85.2468,
+            "variant": 86.734,
+            "delta": 1.4872,
+            "ci95": [
+              0.8332,
+              2.1306
+            ],
+            "improved": 21,
+            "worsened": 6,
+            "base_all": 73.4908,
+            "all": 75.0656,
+            "base_candidate": 86.3892,
+            "candidate": 92.575,
+            "base_ms": 25.4271,
+            "ms": 70.2481
+          }
+        },
+        "deep_all": {
+          "all": {
+            "n": 1531,
+            "baseline": 90.0506,
+            "variant": 90.5296,
+            "delta": 0.479,
+            "ci95": [
+              0.0954,
+              0.8689
+            ],
+            "improved": 50,
+            "worsened": 32,
+            "base_all": 83.4749,
+            "all": 83.9974,
+            "base_candidate": 90.3261,
+            "candidate": 94.8781,
+            "base_ms": 25.9223,
+            "ms": 72.3352
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 72.495,
+            "variant": 75.1286,
+            "delta": 2.6336,
+            "ci95": [
+              0.6685,
+              4.6016
+            ],
+            "improved": 32,
+            "worsened": 14,
+            "base_all": 45.1957,
+            "all": 49.1103,
+            "base_candidate": 74.1713,
+            "candidate": 86.5911,
+            "base_ms": 25.2274,
+            "ms": 70.3689
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 96.8292,
+            "variant": 96.2941,
+            "delta": -0.5351,
+            "ci95": [
+              -1.3472,
+              0.0588
+            ],
+            "improved": 3,
+            "worsened": 7,
+            "base_all": 96.0761,
+            "all": 95.6005,
+            "base_candidate": 96.7103,
+            "candidate": 97.9588,
+            "base_ms": 25.8774,
+            "ms": 72.2489
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 94.6094,
+            "variant": 95.4948,
+            "delta": 0.8854,
+            "ci95": [
+              -0.9605,
+              2.7027
+            ],
+            "improved": 8,
+            "worsened": 5,
+            "base_all": 92.1875,
+            "all": 92.8125,
+            "base_candidate": 94.7135,
+            "candidate": 98.0469,
+            "base_ms": 26.8014,
+            "ms": 75.9135
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 65.0335,
+            "variant": 66.8316,
+            "delta": 1.7981,
+            "ci95": [
+              -2.3059,
+              5.4762
+            ],
+            "improved": 7,
+            "worsened": 6,
+            "base_all": 53.9326,
+            "all": 52.809,
+            "base_candidate": 65.2293,
+            "candidate": 80.5386,
+            "base_ms": 25.2156,
+            "ms": 70.8771
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 85.2468,
+            "variant": 86.734,
+            "delta": 1.4872,
+            "ci95": [
+              0.8332,
+              2.1306
+            ],
+            "improved": 21,
+            "worsened": 6,
+            "base_all": 73.4908,
+            "all": 75.0656,
+            "base_candidate": 86.3892,
+            "candidate": 92.575,
+            "base_ms": 25.4271,
+            "ms": 70.1492
+          }
+        }
+      }
+    }
+  },
+  "deep-hybrid-results.json": {
+    "n_builds": 6124,
+    "metrics": {
+      "1000": {
+        "deep": {
+          "all": {
+            "n": 1531,
+            "baseline": 80.3922,
+            "variant": 80.2798,
+            "delta": -0.1124,
+            "ci95": [
+              -0.433,
+              0.1335
+            ],
+            "improved": 11,
+            "worsened": 15,
+            "base_all": 73.6773,
+            "all": 73.4814,
+            "base_candidate": 83.7027,
+            "candidate": 87.5899,
+            "base_ms": 8.6596,
+            "ms": 8.3695
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 51.2195,
+            "variant": 51.9331,
+            "delta": 0.7136,
+            "ci95": [
+              0.1278,
+              1.3876
+            ],
+            "improved": 10,
+            "worsened": 6,
+            "base_all": 24.1993,
+            "all": 24.5552,
+            "base_candidate": 57.136,
+            "candidate": 70.5645,
+            "base_ms": 8.2483,
+            "ms": 13.7537
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 91.5577,
+            "variant": 91.3793,
+            "delta": -0.1784,
+            "ci95": [
+              -0.7812,
+              0.275
+            ],
+            "improved": 1,
+            "worsened": 3,
+            "base_all": 90.4875,
+            "all": 90.3686,
+            "base_candidate": 93.8565,
+            "candidate": 95.2834,
+            "base_ms": 8.7248,
+            "ms": 8.4411
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 87.0573,
+            "variant": 86.6406,
+            "delta": -0.4167,
+            "ci95": [
+              -0.9009,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 3,
+            "base_all": 83.75,
+            "all": 83.125,
+            "base_candidate": 90.0521,
+            "candidate": 90.9896,
+            "base_ms": 8.9084,
+            "ms": 8.1003
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 43.0271,
+            "variant": 42.0247,
+            "delta": -1.0024,
+            "ci95": [
+              -2.1678,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 3,
+            "base_all": 34.8315,
+            "all": 33.7079,
+            "base_candidate": 48.8048,
+            "candidate": 56.4221,
+            "base_ms": 8.4566,
+            "ms": 8.3383
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 73.1649,
+            "variant": 72.7134,
+            "delta": -0.4515,
+            "ci95": [
+              -1.7702,
+              0.531
+            ],
+            "improved": 11,
+            "worsened": 15,
+            "base_all": 61.9423,
+            "all": 61.1549,
+            "base_candidate": 76.9547,
+            "candidate": 92.575,
+            "base_ms": 8.7069,
+            "ms": 41.4945
+          }
+        }
+      },
+      "4000": {
+        "deep": {
+          "all": {
+            "n": 1531,
+            "baseline": 89.8142,
+            "variant": 90.1773,
+            "delta": 0.3631,
+            "ci95": [
+              0.1253,
+              0.5867
+            ],
+            "improved": 23,
+            "worsened": 8,
+            "base_all": 83.4095,
+            "all": 83.8014,
+            "base_candidate": 90.3261,
+            "candidate": 91.8655,
+            "base_ms": 26.8809,
+            "ms": 29.9713
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 72.4526,
+            "variant": 73.9477,
+            "delta": 1.4951,
+            "ci95": [
+              0.4873,
+              2.381
+            ],
+            "improved": 19,
+            "worsened": 5,
+            "base_all": 45.9075,
+            "all": 48.0427,
+            "base_candidate": 74.1713,
+            "candidate": 79.9959,
+            "base_ms": 25.9826,
+            "ms": 49.039
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 96.4725,
+            "variant": 96.6508,
+            "delta": 0.1784,
+            "ci95": [
+              0.0,
+              0.4667
+            ],
+            "improved": 2,
+            "worsened": 0,
+            "base_all": 95.7194,
+            "all": 95.9572,
+            "base_candidate": 96.7103,
+            "candidate": 97.1859,
+            "base_ms": 27.1294,
+            "ms": 30.1376
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 94.7656,
+            "variant": 94.6094,
+            "delta": -0.1562,
+            "ci95": [
+              -0.519,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 92.5,
+            "all": 92.1875,
+            "base_candidate": 94.7135,
+            "candidate": 94.7135,
+            "base_ms": 27.8021,
+            "ms": 28.1701
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 63.91,
+            "variant": 64.312,
+            "delta": 0.4021,
+            "ci95": [
+              -1.0055,
+              2.1084
+            ],
+            "improved": 2,
+            "worsened": 2,
+            "base_all": 52.809,
+            "all": 51.6854,
+            "base_candidate": 65.2293,
+            "candidate": 68.8259,
+            "base_ms": 26.376,
+            "ms": 28.8999
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 85.2599,
+            "variant": 86.719,
+            "delta": 1.4591,
+            "ci95": [
+              0.4994,
+              2.3391
+            ],
+            "improved": 23,
+            "worsened": 8,
+            "base_all": 73.7533,
+            "all": 75.3281,
+            "base_candidate": 86.3892,
+            "candidate": 92.575,
+            "base_ms": 26.8747,
+            "ms": 75.2058
+          }
+        }
+      }
+    }
+  },
+  "deep-rules-results.json": {
+    "n_builds": 6124,
+    "metrics": {
+      "1000": {
+        "deep": {
+          "all": {
+            "n": 1531,
+            "baseline": 77.335,
+            "variant": 77.5542,
+            "delta": 0.2193,
+            "ci95": [
+              -0.1131,
+              0.5645
+            ],
+            "improved": 8,
+            "worsened": 3,
+            "base_all": 71.2606,
+            "all": 71.4566,
+            "base_candidate": 81.3741,
+            "candidate": 84.6308,
+            "base_ms": 7.5447,
+            "ms": 7.3969
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 47.6294,
+            "variant": 47.9344,
+            "delta": 0.305,
+            "ci95": [
+              0.0,
+              0.6897
+            ],
+            "improved": 3,
+            "worsened": 1,
+            "base_all": 22.7758,
+            "all": 22.7758,
+            "base_candidate": 54.1648,
+            "candidate": 64.7004,
+            "base_ms": 7.3125,
+            "ms": 14.1736
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 90.2893,
+            "variant": 90.5866,
+            "delta": 0.2973,
+            "ci95": [
+              -0.2481,
+              0.8705
+            ],
+            "improved": 4,
+            "worsened": 1,
+            "base_all": 89.4174,
+            "all": 89.7741,
+            "base_candidate": 93.3214,
+            "candidate": 94.57,
+            "base_ms": 7.6249,
+            "ms": 7.5028
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 80.5469,
+            "variant": 80.5469,
+            "delta": 0.0,
+            "ci95": [
+              -0.4601,
+              0.4518
+            ],
+            "improved": 1,
+            "worsened": 1,
+            "base_all": 77.8125,
+            "all": 77.8125,
+            "base_candidate": 85.026,
+            "candidate": 86.3802,
+            "base_ms": 7.5641,
+            "ms": 7.0606
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 37.1643,
+            "variant": 37.1643,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 29.2135,
+            "all": 29.2135,
+            "base_candidate": 41.2566,
+            "candidate": 47.3482,
+            "base_ms": 7.2806,
+            "ms": 7.2631
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 69.8954,
+            "variant": 70.7765,
+            "delta": 0.8811,
+            "ci95": [
+              -0.463,
+              2.1869
+            ],
+            "improved": 8,
+            "worsened": 3,
+            "base_all": 59.5801,
+            "all": 60.3675,
+            "base_candidate": 74.8726,
+            "candidate": 87.9593,
+            "base_ms": 7.603,
+            "ms": 37.6389
+          }
+        }
+      },
+      "4000": {
+        "deep": {
+          "all": {
+            "n": 1531,
+            "baseline": 87.6435,
+            "variant": 87.5435,
+            "delta": -0.1001,
+            "ci95": [
+              -0.4071,
+              0.1113
+            ],
+            "improved": 8,
+            "worsened": 8,
+            "base_all": 82.0379,
+            "all": 81.7766,
+            "base_candidate": 89.2973,
+            "candidate": 90.0018,
+            "base_ms": 24.1653,
+            "ms": 26.2976
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 67.8035,
+            "variant": 67.8811,
+            "delta": 0.0776,
+            "ci95": [
+              -0.8398,
+              0.8564
+            ],
+            "improved": 7,
+            "worsened": 5,
+            "base_all": 43.4164,
+            "all": 42.7046,
+            "base_candidate": 71.04,
+            "candidate": 73.9729,
+            "base_ms": 23.1082,
+            "ms": 42.3181
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 95.9572,
+            "variant": 95.8383,
+            "delta": -0.1189,
+            "ci95": [
+              -0.3968,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 95.4816,
+            "all": 95.3627,
+            "base_candidate": 97.2057,
+            "candidate": 97.3246,
+            "base_ms": 24.1734,
+            "ms": 25.7998
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 92.2396,
+            "variant": 92.0833,
+            "delta": -0.1562,
+            "ci95": [
+              -0.4792,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 90.625,
+            "all": 90.3125,
+            "base_candidate": 92.5,
+            "candidate": 92.6562,
+            "base_ms": 25.2497,
+            "ms": 25.5785
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 55.1999,
+            "variant": 54.919,
+            "delta": -0.2809,
+            "ci95": [
+              -1.4706,
+              0.9036
+            ],
+            "improved": 1,
+            "worsened": 1,
+            "base_all": 46.0674,
+            "all": 46.0674,
+            "base_candidate": 60.6967,
+            "candidate": 61.8699,
+            "base_ms": 24.6233,
+            "ms": 26.067
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 82.8377,
+            "variant": 82.4356,
+            "delta": -0.4021,
+            "ci95": [
+              -1.6397,
+              0.4695
+            ],
+            "improved": 8,
+            "worsened": 8,
+            "base_all": 72.9659,
+            "all": 71.916,
+            "base_candidate": 85.1283,
+            "candidate": 87.9593,
+            "base_ms": 24.1215,
+            "ms": 64.8404
+          }
+        }
+      }
+    }
+  },
+  "expansion-results.json": {
+    "n_builds": 9186,
+    "metrics": {
+      "1000": {
+        "bridge": {
+          "all": {
+            "n": 1531,
+            "baseline": 77.335,
+            "variant": 76.912,
+            "delta": -0.4229,
+            "ci95": [
+              -0.6043,
+              -0.2489
+            ],
+            "improved": 3,
+            "worsened": 14,
+            "base_all": 71.2606,
+            "all": 70.8034,
+            "base_candidate": 81.3741,
+            "candidate": 81.1082,
+            "base_ms": 7.2565,
+            "ms": 7.0934
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 47.6294,
+            "variant": 46.3718,
+            "delta": -1.2576,
+            "ci95": [
+              -2.0465,
+              -0.504
+            ],
+            "improved": 1,
+            "worsened": 10,
+            "base_all": 22.7758,
+            "all": 21.3523,
+            "base_candidate": 54.1648,
+            "candidate": 53.2498,
+            "base_ms": 6.9871,
+            "ms": 8.6594
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 90.2893,
+            "variant": 89.9921,
+            "delta": -0.2973,
+            "ci95": [
+              -0.616,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 3,
+            "base_all": 89.4174,
+            "all": 89.0606,
+            "base_candidate": 93.3214,
+            "candidate": 93.2025,
+            "base_ms": 7.2603,
+            "ms": 7.1802
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 80.5469,
+            "variant": 80.2344,
+            "delta": -0.3125,
+            "ci95": [
+              -0.9646,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 77.8125,
+            "all": 77.5,
+            "base_candidate": 85.026,
+            "candidate": 84.7135,
+            "base_ms": 7.4266,
+            "ms": 6.8951
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 37.1643,
+            "variant": 37.7922,
+            "delta": 0.6279,
+            "ci95": [
+              0.0,
+              1.6304
+            ],
+            "improved": 2,
+            "worsened": 0,
+            "base_all": 29.2135,
+            "all": 30.3371,
+            "base_candidate": 41.2566,
+            "candidate": 41.8184,
+            "base_ms": 7.2973,
+            "ms": 7.0112
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 69.8954,
+            "variant": 68.1959,
+            "delta": -1.6995,
+            "ci95": [
+              -2.4955,
+              -0.9649
+            ],
+            "improved": 3,
+            "worsened": 14,
+            "base_all": 59.5801,
+            "all": 57.7428,
+            "base_candidate": 74.8726,
+            "candidate": 73.8041,
+            "base_ms": 7.2492,
+            "ms": 14.6567
+          }
+        },
+        "neighbors": {
+          "all": {
+            "n": 1531,
+            "baseline": 77.335,
+            "variant": 77.5717,
+            "delta": 0.2367,
+            "ci95": [
+              -0.255,
+              0.6782
+            ],
+            "improved": 19,
+            "worsened": 18,
+            "base_all": 71.2606,
+            "all": 71.4566,
+            "base_candidate": 81.3741,
+            "candidate": 81.5862,
+            "base_ms": 7.2565,
+            "ms": 6.925
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 47.6294,
+            "variant": 46.763,
+            "delta": -0.8664,
+            "ci95": [
+              -1.8957,
+              0.0388
+            ],
+            "improved": 6,
+            "worsened": 13,
+            "base_all": 22.7758,
+            "all": 21.7082,
+            "base_candidate": 54.1648,
+            "candidate": 52.452,
+            "base_ms": 6.9871,
+            "ms": 6.7877
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 90.2893,
+            "variant": 90.9433,
+            "delta": 0.654,
+            "ci95": [
+              -0.1178,
+              1.3438
+            ],
+            "improved": 9,
+            "worsened": 4,
+            "base_all": 89.4174,
+            "all": 90.1308,
+            "base_candidate": 93.3214,
+            "candidate": 94.0349,
+            "base_ms": 7.2603,
+            "ms": 6.966
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 80.5469,
+            "variant": 80.5469,
+            "delta": 0.0,
+            "ci95": [
+              -0.8039,
+              0.6689
+            ],
+            "improved": 2,
+            "worsened": 1,
+            "base_all": 77.8125,
+            "all": 77.8125,
+            "base_candidate": 85.026,
+            "candidate": 85.026,
+            "base_ms": 7.4266,
+            "ms": 6.9397
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 37.1643,
+            "variant": 37.7922,
+            "delta": 0.6279,
+            "ci95": [
+              0.0,
+              1.6304
+            ],
+            "improved": 2,
+            "worsened": 0,
+            "base_all": 29.2135,
+            "all": 29.2135,
+            "base_candidate": 41.2566,
+            "candidate": 43.5699,
+            "base_ms": 7.2973,
+            "ms": 6.9289
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 69.8954,
+            "variant": 70.8466,
+            "delta": 0.9512,
+            "ci95": [
+              -1.0439,
+              2.7066
+            ],
+            "improved": 19,
+            "worsened": 18,
+            "base_all": 59.5801,
+            "all": 60.3675,
+            "base_candidate": 74.8726,
+            "candidate": 75.7246,
+            "base_ms": 7.2492,
+            "ms": 7.2459
+          }
+        }
+      },
+      "4000": {
+        "bridge": {
+          "all": {
+            "n": 1531,
+            "baseline": 87.6435,
+            "variant": 87.6294,
+            "delta": -0.0142,
+            "ci95": [
+              -0.1442,
+              0.1006
+            ],
+            "improved": 4,
+            "worsened": 3,
+            "base_all": 82.0379,
+            "all": 81.9726,
+            "base_candidate": 89.2973,
+            "candidate": 89.158,
+            "base_ms": 23.213,
+            "ms": 24.3584
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 67.8035,
+            "variant": 67.9043,
+            "delta": 0.1008,
+            "ci95": [
+              -0.2768,
+              0.5629
+            ],
+            "improved": 3,
+            "worsened": 2,
+            "base_all": 43.4164,
+            "all": 43.0605,
+            "base_candidate": 71.04,
+            "candidate": 70.8146,
+            "base_ms": 22.4107,
+            "ms": 24.8705
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 95.9572,
+            "variant": 95.8383,
+            "delta": -0.1189,
+            "ci95": [
+              -0.3793,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 95.4816,
+            "all": 95.3627,
+            "base_candidate": 97.2057,
+            "candidate": 97.0273,
+            "base_ms": 23.0516,
+            "ms": 24.2283
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 92.2396,
+            "variant": 92.2396,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 90.625,
+            "all": 90.625,
+            "base_candidate": 92.5,
+            "candidate": 92.5,
+            "base_ms": 24.3058,
+            "ms": 24.3355
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 55.1999,
+            "variant": 55.7617,
+            "delta": 0.5618,
+            "ci95": [
+              0.0,
+              1.5789
+            ],
+            "improved": 1,
+            "worsened": 0,
+            "base_all": 46.0674,
+            "all": 47.191,
+            "base_candidate": 60.6967,
+            "candidate": 60.6967,
+            "base_ms": 23.3453,
+            "ms": 24.1453
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 82.8377,
+            "variant": 82.7808,
+            "delta": -0.0569,
+            "ci95": [
+              -0.5187,
+              0.4388
+            ],
+            "improved": 4,
+            "worsened": 3,
+            "base_all": 72.9659,
+            "all": 72.7034,
+            "base_candidate": 85.1283,
+            "candidate": 84.5684,
+            "base_ms": 23.0842,
+            "ms": 28.2292
+          }
+        },
+        "neighbors": {
+          "all": {
+            "n": 1531,
+            "baseline": 87.6435,
+            "variant": 87.9762,
+            "delta": 0.3326,
+            "ci95": [
+              0.0993,
+              0.5921
+            ],
+            "improved": 18,
+            "worsened": 8,
+            "base_all": 82.0379,
+            "all": 82.1685,
+            "base_candidate": 89.2973,
+            "candidate": 89.7927,
+            "base_ms": 23.213,
+            "ms": 23.2027
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 67.8035,
+            "variant": 67.7056,
+            "delta": -0.0979,
+            "ci95": [
+              -0.6779,
+              0.5102
+            ],
+            "improved": 9,
+            "worsened": 8,
+            "base_all": 43.4164,
+            "all": 41.9929,
+            "base_candidate": 71.04,
+            "candidate": 71.0874,
+            "base_ms": 22.4107,
+            "ms": 22.5102
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 95.9572,
+            "variant": 96.3734,
+            "delta": 0.4162,
+            "ci95": [
+              0.1136,
+              0.7503
+            ],
+            "improved": 5,
+            "worsened": 0,
+            "base_all": 95.4816,
+            "all": 95.9572,
+            "base_candidate": 97.2057,
+            "candidate": 97.8002,
+            "base_ms": 23.0516,
+            "ms": 23.1306
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 92.2396,
+            "variant": 92.2396,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 90.625,
+            "all": 90.625,
+            "base_candidate": 92.5,
+            "candidate": 92.7604,
+            "base_ms": 24.3058,
+            "ms": 24.3426
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 55.1999,
+            "variant": 57.2984,
+            "delta": 2.0985,
+            "ci95": [
+              0.3468,
+              4.4118
+            ],
+            "improved": 4,
+            "worsened": 0,
+            "base_all": 46.0674,
+            "all": 48.3146,
+            "base_candidate": 60.6967,
+            "candidate": 62.5143,
+            "base_ms": 23.3453,
+            "ms": 22.9883
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 82.8377,
+            "variant": 84.1743,
+            "delta": 1.3367,
+            "ci95": [
+              0.4008,
+              2.6039
+            ],
+            "improved": 18,
+            "worsened": 8,
+            "base_all": 72.9659,
+            "all": 73.4908,
+            "base_candidate": 85.1283,
+            "candidate": 87.119,
+            "base_ms": 23.0842,
+            "ms": 22.9248
+          }
+        }
+      }
+    }
+  },
+  "residual-results.json": {
+    "n_builds": 6124,
+    "metrics": {
+      "1000": {
+        "residual": {
+          "all": {
+            "n": 1531,
+            "baseline": 80.3922,
+            "variant": 80.3775,
+            "delta": -0.0147,
+            "ci95": [
+              -0.1806,
+              0.1189
+            ],
+            "improved": 2,
+            "worsened": 2,
+            "base_all": 73.6773,
+            "all": 73.612,
+            "base_candidate": 83.7027,
+            "candidate": 83.7027,
+            "base_ms": 8.3972,
+            "ms": 8.0512
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 51.2195,
+            "variant": 51.3381,
+            "delta": 0.1186,
+            "ci95": [
+              0.0,
+              0.3484
+            ],
+            "improved": 1,
+            "worsened": 0,
+            "base_all": 24.1993,
+            "all": 24.1993,
+            "base_candidate": 57.136,
+            "candidate": 57.136,
+            "base_ms": 8.0652,
+            "ms": 8.1559
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 91.5577,
+            "variant": 91.4388,
+            "delta": -0.1189,
+            "ci95": [
+              -0.3793,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 90.4875,
+            "all": 90.3686,
+            "base_candidate": 93.8565,
+            "candidate": 93.8565,
+            "base_ms": 8.4155,
+            "ms": 8.036
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 87.0573,
+            "variant": 87.2135,
+            "delta": 0.1562,
+            "ci95": [
+              0.0,
+              0.519
+            ],
+            "improved": 1,
+            "worsened": 0,
+            "base_all": 83.75,
+            "all": 83.75,
+            "base_candidate": 90.0521,
+            "candidate": 90.0521,
+            "base_ms": 8.713,
+            "ms": 8.0718
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 43.0271,
+            "variant": 42.961,
+            "delta": -0.0661,
+            "ci95": [
+              -0.2101,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 34.8315,
+            "all": 34.8315,
+            "base_candidate": 48.8048,
+            "candidate": 48.8048,
+            "base_ms": 8.1874,
+            "ms": 8.1031
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 73.1649,
+            "variant": 73.1057,
+            "delta": -0.0592,
+            "ci95": [
+              -0.6637,
+              0.4916
+            ],
+            "improved": 2,
+            "worsened": 2,
+            "base_all": 61.9423,
+            "all": 61.6798,
+            "base_candidate": 76.9547,
+            "candidate": 76.9547,
+            "base_ms": 8.3401,
+            "ms": 8.8969
+          }
+        }
+      },
+      "4000": {
+        "residual": {
+          "all": {
+            "n": 1531,
+            "baseline": 89.8142,
+            "variant": 89.8142,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 83.4095,
+            "all": 83.4095,
+            "base_candidate": 90.3261,
+            "candidate": 90.3261,
+            "base_ms": 25.9972,
+            "ms": 27.1617
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 72.4526,
+            "variant": 72.4526,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 45.9075,
+            "all": 45.9075,
+            "base_candidate": 74.1713,
+            "candidate": 74.1713,
+            "base_ms": 25.4313,
+            "ms": 27.186
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 96.4725,
+            "variant": 96.4725,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 95.7194,
+            "all": 95.7194,
+            "base_candidate": 96.7103,
+            "candidate": 96.7103,
+            "base_ms": 25.8911,
+            "ms": 27.0135
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 94.7656,
+            "variant": 94.7656,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 92.5,
+            "all": 92.5,
+            "base_candidate": 94.7135,
+            "candidate": 94.7135,
+            "base_ms": 27.1227,
+            "ms": 27.5863
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 63.91,
+            "variant": 63.91,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 52.809,
+            "all": 52.809,
+            "base_candidate": 65.2293,
+            "candidate": 65.2293,
+            "base_ms": 25.5504,
+            "ms": 26.9135
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 85.2599,
+            "variant": 85.2599,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 73.7533,
+            "all": 73.7533,
+            "base_candidate": 86.3892,
+            "candidate": 86.3892,
+            "base_ms": 25.5831,
+            "ms": 28.9957
+          }
+        }
+      }
+    }
+  },
+  "residual-search-results.json": {
+    "n_builds": 6124,
+    "metrics": {
+      "1000": {
+        "residual_search": {
+          "all": {
+            "n": 1531,
+            "baseline": 80.3922,
+            "variant": 78.7371,
+            "delta": -1.6551,
+            "ci95": [
+              -2.1284,
+              -1.3098
+            ],
+            "improved": 11,
+            "worsened": 56,
+            "base_all": 73.6773,
+            "all": 71.9791,
+            "base_candidate": 83.7027,
+            "candidate": 81.7921,
+            "base_ms": 8.3927,
+            "ms": 8.1647
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 51.2195,
+            "variant": 48.2376,
+            "delta": -2.9819,
+            "ci95": [
+              -4.3457,
+              -1.6778
+            ],
+            "improved": 8,
+            "worsened": 33,
+            "base_all": 24.1993,
+            "all": 21.3523,
+            "base_candidate": 57.136,
+            "candidate": 51.5163,
+            "base_ms": 8.0376,
+            "ms": 8.2923
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 91.5577,
+            "variant": 89.7741,
+            "delta": -1.7836,
+            "ci95": [
+              -2.8694,
+              -0.9747
+            ],
+            "improved": 1,
+            "worsened": 17,
+            "base_all": 90.4875,
+            "all": 88.7039,
+            "base_candidate": 93.8565,
+            "candidate": 92.5486,
+            "base_ms": 8.4232,
+            "ms": 8.2152
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 87.0573,
+            "variant": 86.901,
+            "delta": -0.1562,
+            "ci95": [
+              -0.5376,
+              0.1086
+            ],
+            "improved": 2,
+            "worsened": 3,
+            "base_all": 83.75,
+            "all": 83.125,
+            "base_candidate": 90.0521,
+            "candidate": 89.7396,
+            "base_ms": 8.7019,
+            "ms": 8.0663
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 43.0271,
+            "variant": 41.3858,
+            "delta": -1.6413,
+            "ci95": [
+              -3.1194,
+              -0.3064
+            ],
+            "improved": 0,
+            "worsened": 3,
+            "base_all": 34.8315,
+            "all": 33.7079,
+            "base_candidate": 48.8048,
+            "candidate": 47.1635,
+            "base_ms": 8.3025,
+            "ms": 7.9248
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 73.1649,
+            "variant": 66.514,
+            "delta": -6.6509,
+            "ci95": [
+              -8.6081,
+              -5.4196
+            ],
+            "improved": 11,
+            "worsened": 56,
+            "base_all": 61.9423,
+            "all": 55.1181,
+            "base_candidate": 76.9547,
+            "candidate": 69.2769,
+            "base_ms": 8.4571,
+            "ms": 9.3979
+          }
+        }
+      },
+      "4000": {
+        "residual_search": {
+          "all": {
+            "n": 1531,
+            "baseline": 89.8142,
+            "variant": 89.6623,
+            "delta": -0.1519,
+            "ci95": [
+              -0.381,
+              0.0449
+            ],
+            "improved": 2,
+            "worsened": 8,
+            "base_all": 83.4095,
+            "all": 83.2789,
+            "base_candidate": 90.3261,
+            "candidate": 90.3097,
+            "base_ms": 26.321,
+            "ms": 26.9278
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 72.4526,
+            "variant": 72.2777,
+            "delta": -0.175,
+            "ci95": [
+              -1.1303,
+              0.4103
+            ],
+            "improved": 2,
+            "worsened": 5,
+            "base_all": 45.9075,
+            "all": 46.2633,
+            "base_candidate": 74.1713,
+            "candidate": 74.2899,
+            "base_ms": 25.5447,
+            "ms": 26.1994
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 96.4725,
+            "variant": 96.3535,
+            "delta": -0.1189,
+            "ci95": [
+              -0.3542,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 95.7194,
+            "all": 95.6005,
+            "base_candidate": 96.7103,
+            "candidate": 96.7103,
+            "base_ms": 26.2082,
+            "ms": 26.9221
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 94.7656,
+            "variant": 94.6094,
+            "delta": -0.1562,
+            "ci95": [
+              -0.5085,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 92.5,
+            "all": 92.1875,
+            "base_candidate": 94.7135,
+            "candidate": 94.6094,
+            "base_ms": 27.4318,
+            "ms": 27.6516
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 63.91,
+            "variant": 63.5354,
+            "delta": -0.3745,
+            "ci95": [
+              -1.0526,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 52.809,
+            "all": 51.6854,
+            "base_candidate": 65.2293,
+            "candidate": 64.9484,
+            "base_ms": 25.7863,
+            "ms": 26.8671
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 85.2599,
+            "variant": 84.6497,
+            "delta": -0.6102,
+            "ci95": [
+              -1.4799,
+              0.1833
+            ],
+            "improved": 2,
+            "worsened": 8,
+            "base_all": 73.7533,
+            "all": 73.2283,
+            "base_candidate": 86.3892,
+            "candidate": 86.3236,
+            "base_ms": 25.6165,
+            "ms": 27.2551
+          }
+        }
+      }
+    }
+  },
+  "results.json": {
+    "n_builds": 9186,
+    "metrics": {
+      "1000": {
+        "spread": {
+          "all": {
+            "n": 1531,
+            "baseline": 77.335,
+            "variant": 76.6484,
+            "delta": -0.6866,
+            "ci95": [
+              -1.0151,
+              -0.3715
+            ],
+            "improved": 11,
+            "worsened": 28,
+            "base_all": 71.2606,
+            "all": 70.5421,
+            "base_candidate": 81.3741,
+            "candidate": 80.7801,
+            "base_ms": 7.2663,
+            "ms": 7.1592
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 47.6294,
+            "variant": 46.1339,
+            "delta": -1.4955,
+            "ci95": [
+              -2.504,
+              -0.6829
+            ],
+            "improved": 10,
+            "worsened": 17,
+            "base_all": 22.7758,
+            "all": 21.3523,
+            "base_candidate": 54.1648,
+            "candidate": 52.8174,
+            "base_ms": 7.1027,
+            "ms": 9.4567
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 90.2893,
+            "variant": 89.6354,
+            "delta": -0.654,
+            "ci95": [
+              -1.3789,
+              0.0
+            ],
+            "improved": 1,
+            "worsened": 8,
+            "base_all": 89.4174,
+            "all": 88.7039,
+            "base_candidate": 93.3214,
+            "candidate": 92.7864,
+            "base_ms": 7.244,
+            "ms": 7.1993
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 80.5469,
+            "variant": 80.3906,
+            "delta": -0.1562,
+            "ci95": [
+              -0.4823,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 1,
+            "base_all": 77.8125,
+            "all": 77.5,
+            "base_candidate": 85.026,
+            "candidate": 84.8698,
+            "base_ms": 7.4865,
+            "ms": 6.9373
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 37.1643,
+            "variant": 36.8173,
+            "delta": -0.347,
+            "ci95": [
+              -0.9038,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 2,
+            "base_all": 29.2135,
+            "all": 29.2135,
+            "base_candidate": 41.2566,
+            "candidate": 40.9096,
+            "base_ms": 7.3362,
+            "ms": 7.0939
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 69.8954,
+            "variant": 67.1366,
+            "delta": -2.7588,
+            "ci95": [
+              -4.013,
+              -1.5085
+            ],
+            "improved": 11,
+            "worsened": 28,
+            "base_all": 59.5801,
+            "all": 56.6929,
+            "base_candidate": 74.8726,
+            "candidate": 72.4855,
+            "base_ms": 7.2735,
+            "ms": 10.5104
+          }
+        },
+        "wide": {
+          "all": {
+            "n": 1531,
+            "baseline": 77.335,
+            "variant": 77.335,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 71.2606,
+            "all": 71.2606,
+            "base_candidate": 81.3741,
+            "candidate": 81.3741,
+            "base_ms": 7.2663,
+            "ms": 7.186
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 47.6294,
+            "variant": 47.6294,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 22.7758,
+            "all": 22.7758,
+            "base_candidate": 54.1648,
+            "candidate": 54.1648,
+            "base_ms": 7.1027,
+            "ms": 8.5095
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 90.2893,
+            "variant": 90.2893,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 89.4174,
+            "all": 89.4174,
+            "base_candidate": 93.3214,
+            "candidate": 93.3214,
+            "base_ms": 7.244,
+            "ms": 7.213
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 80.5469,
+            "variant": 80.5469,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 77.8125,
+            "all": 77.8125,
+            "base_candidate": 85.026,
+            "candidate": 85.026,
+            "base_ms": 7.4865,
+            "ms": 7.0413
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 37.1643,
+            "variant": 37.1643,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 29.2135,
+            "all": 29.2135,
+            "base_candidate": 41.2566,
+            "candidate": 41.2566,
+            "base_ms": 7.3362,
+            "ms": 7.0851
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 69.8954,
+            "variant": 69.8954,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 59.5801,
+            "all": 59.5801,
+            "base_candidate": 74.8726,
+            "candidate": 74.8726,
+            "base_ms": 7.2735,
+            "ms": 9.6546
+          }
+        }
+      },
+      "4000": {
+        "spread": {
+          "all": {
+            "n": 1531,
+            "baseline": 87.6435,
+            "variant": 87.3583,
+            "delta": -0.2852,
+            "ci95": [
+              -0.6185,
+              0.0097
+            ],
+            "improved": 2,
+            "worsened": 7,
+            "base_all": 82.0379,
+            "all": 81.5807,
+            "base_candidate": 89.2973,
+            "candidate": 89.2973,
+            "base_ms": 23.3089,
+            "ms": 23.9583
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 67.8035,
+            "variant": 67.8509,
+            "delta": 0.0474,
+            "ci95": [
+              -0.4299,
+              0.6076
+            ],
+            "improved": 2,
+            "worsened": 2,
+            "base_all": 43.4164,
+            "all": 42.7046,
+            "base_candidate": 71.04,
+            "candidate": 71.04,
+            "base_ms": 22.7227,
+            "ms": 23.8911
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 95.9572,
+            "variant": 95.4221,
+            "delta": -0.5351,
+            "ci95": [
+              -1.1002,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 5,
+            "base_all": 95.4816,
+            "all": 94.887,
+            "base_candidate": 97.2057,
+            "candidate": 97.2057,
+            "base_ms": 23.1332,
+            "ms": 23.7989
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 92.2396,
+            "variant": 92.2396,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 90.625,
+            "all": 90.625,
+            "base_candidate": 92.5,
+            "candidate": 92.5,
+            "base_ms": 24.6352,
+            "ms": 24.6634
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 55.1999,
+            "variant": 55.1999,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 46.0674,
+            "all": 46.0674,
+            "base_candidate": 60.6967,
+            "candidate": 60.6967,
+            "base_ms": 23.7288,
+            "ms": 23.8354
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 82.8377,
+            "variant": 81.6916,
+            "delta": -1.1461,
+            "ci95": [
+              -2.507,
+              0.04
+            ],
+            "improved": 2,
+            "worsened": 7,
+            "base_all": 72.9659,
+            "all": 71.1286,
+            "base_candidate": 85.1283,
+            "candidate": 85.1283,
+            "base_ms": 22.959,
+            "ms": 24.7925
+          }
+        },
+        "wide": {
+          "all": {
+            "n": 1531,
+            "baseline": 87.6435,
+            "variant": 87.6435,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 82.0379,
+            "all": 82.0379,
+            "base_candidate": 89.2973,
+            "candidate": 89.2973,
+            "base_ms": 23.3089,
+            "ms": 23.4015
+          },
+          "multi-hop": {
+            "n": 281,
+            "baseline": 67.8035,
+            "variant": 67.8035,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 43.4164,
+            "all": 43.4164,
+            "base_candidate": 71.04,
+            "candidate": 71.04,
+            "base_ms": 22.7227,
+            "ms": 22.736
+          },
+          "single-hop": {
+            "n": 841,
+            "baseline": 95.9572,
+            "variant": 95.9572,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 95.4816,
+            "all": 95.4816,
+            "base_candidate": 97.2057,
+            "candidate": 97.2057,
+            "base_ms": 23.1332,
+            "ms": 23.2177
+          },
+          "temporal": {
+            "n": 320,
+            "baseline": 92.2396,
+            "variant": 92.2396,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 90.625,
+            "all": 90.625,
+            "base_candidate": 92.5,
+            "candidate": 92.5,
+            "base_ms": 24.6352,
+            "ms": 24.7686
+          },
+          "open-domain": {
+            "n": 89,
+            "baseline": 55.1999,
+            "variant": 55.1999,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 46.0674,
+            "all": 46.0674,
+            "base_candidate": 60.6967,
+            "candidate": 60.6967,
+            "base_ms": 23.7288,
+            "ms": 23.8203
+          },
+          "gated": {
+            "n": 381,
+            "baseline": 82.8377,
+            "variant": 82.8377,
+            "delta": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "improved": 0,
+            "worsened": 0,
+            "base_all": 72.9659,
+            "all": 72.9659,
+            "base_candidate": 85.1283,
+            "candidate": 85.1283,
+            "base_ms": 22.959,
+            "ms": 23.0215
+          }
+        }
+      }
+    }
+  }
+}

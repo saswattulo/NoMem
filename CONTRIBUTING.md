@@ -86,6 +86,19 @@ radon cc nomem -s -n C      # list the functions rated C or worse
 No function in `nomem/` may be rated worse than C (cyclomatic complexity
 above 20). If yours is, split it into named steps: a helper with a docstring
 that says what it decides is easier to read than a comment over a branch.
+
+CI also runs [ruff](https://docs.astral.sh/ruff/) in pyflakes-only mode
+(`[tool.ruff.lint] select = ["F"]` in `pyproject.toml`) over everything
+except `research/` (frozen experiment snapshots — see above). It only
+catches real correctness issues (unused imports/variables, undefined
+names), not style; the codebase's compact, one-liner-heavy style is a
+deliberate choice, not something to fight with a linter. Run it locally
+before you push:
+
+```bash
+ruff check .
+```
+
 Other conventions:
 
 - Public functions and classes get a docstring that says what they return

@@ -9,6 +9,18 @@
   naming the conflict and how to silence it (`annotate=True`, or
   `conflicts=ConflictConfig(enabled=False)` if disabling both really is
   intended). No behavior change, just a warning where there was silence.
+- **Dev/CI:** added `ruff` in pyflakes-only mode (`[tool.ruff.lint] select =
+  ["F"]` in `pyproject.toml`, new `lint` CI job) to catch unused
+  imports/variables and undefined names; no style rules, and `research/`
+  (frozen experiment snapshots) is excluded. Fixed the 24 findings it
+  surfaced: mostly unused imports, plus two real issues — `Mem0Runner.fresh()`
+  in `benchmarks/mem0_bench.py` computed a thread-safe session counter under
+  its lock (`n = self.n`) but then read `self.n` again, unlocked, to build
+  the session id, a latent race between concurrent `fresh()` calls; and
+  `benchmarks/lme_qa_bench.py`'s mem0-infer context builder computed
+  evidence spans (`_evidence(item)`) that were never used (the row already
+  hardcodes `evidence_in_context: None` with a comment explaining verbatim
+  matching doesn't apply under infer=True).
 
 ## 0.9.0 (2026-12-22)
 

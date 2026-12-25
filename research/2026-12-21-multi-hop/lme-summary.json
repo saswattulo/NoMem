@@ -1,0 +1,123 @@
+{
+  "local": true,
+  "n_builds": 200,
+  "summary": {
+    "base": {
+      "all": {
+        "n": 100,
+        "recall": 95.71666666666667,
+        "all": 91.0,
+        "candidate": 98.5,
+        "p50_ms": 41.117713500000264
+      },
+      "gated": {
+        "n": 40,
+        "recall": 97.0,
+        "all": 90.0,
+        "candidate": 98.75,
+        "p50_ms": 46.39525100003539
+      },
+      "knowledge-update": {
+        "n": 16,
+        "recall": 100.0,
+        "all": 100,
+        "candidate": 100.0,
+        "p50_ms": 38.94802949997711
+      },
+      "multi-session": {
+        "n": 26,
+        "recall": 91.21794871794872,
+        "all": 73.07692307692307,
+        "candidate": 98.07692307692307,
+        "p50_ms": 36.429073500016784
+      },
+      "single-session-assistant": {
+        "n": 11,
+        "recall": 100.0,
+        "all": 100,
+        "candidate": 100.0,
+        "p50_ms": 49.2889390000073
+      },
+      "single-session-preference": {
+        "n": 6,
+        "recall": 83.33333333333334,
+        "all": 83.33333333333334,
+        "candidate": 83.33333333333334,
+        "p50_ms": 34.24390599997196
+      },
+      "single-session-user": {
+        "n": 14,
+        "recall": 100.0,
+        "all": 100,
+        "candidate": 100.0,
+        "p50_ms": 35.327153499963515
+      },
+      "temporal-reasoning": {
+        "n": 27,
+        "recall": 96.29629629629629,
+        "all": 96.29629629629629,
+        "candidate": 100.0,
+        "p50_ms": 47.62587400000484
+      }
+    },
+    "deep": {
+      "all": {
+        "n": 100,
+        "recall": 95.71666666666667,
+        "all": 91.0,
+        "candidate": 98.5,
+        "p50_ms": 35.702513999979146
+      },
+      "gated": {
+        "n": 40,
+        "recall": 97.0,
+        "all": 90.0,
+        "candidate": 98.75,
+        "p50_ms": 73.28476399999317
+      },
+      "knowledge-update": {
+        "n": 16,
+        "recall": 100.0,
+        "all": 100,
+        "candidate": 100.0,
+        "p50_ms": 49.406574500039824
+      },
+      "multi-session": {
+        "n": 26,
+        "recall": 91.21794871794872,
+        "all": 73.07692307692307,
+        "candidate": 98.07692307692307,
+        "p50_ms": 33.891248499969606
+      },
+      "single-session-assistant": {
+        "n": 11,
+        "recall": 100.0,
+        "all": 100,
+        "candidate": 100.0,
+        "p50_ms": 29.632795999987138
+      },
+      "single-session-preference": {
+        "n": 6,
+        "recall": 83.33333333333334,
+        "all": 83.33333333333334,
+        "candidate": 83.33333333333334,
+        "p50_ms": 32.77856849996397
+      },
+      "single-session-user": {
+        "n": 14,
+        "recall": 100.0,
+        "all": 100,
+        "candidate": 100.0,
+        "p50_ms": 24.79334999998173
+      },
+      "temporal-reasoning": {
+        "n": 27,
+        "recall": 96.29629629629629,
+        "all": 96.29629629629629,
+        "candidate": 100.0,
+        "p50_ms": 51.65792699995109
+      }
+    }
+  },
+  "per_question_recall_equal": true
+}
