@@ -246,7 +246,6 @@ def _build_mem0_infer(items, budget, embedder, path, llm, workers, max_usd):
             text, used = _pack([(born.get(h["id"], now), "memory", h["memory"]) for h in hits],
                                budget, counter)
             secs = time.perf_counter() - t0
-            ev = _evidence(item)
             rec = {
                 "system": "mem0-infer", "budget": budget, "qid": item["question_id"],
                 "type": item["question_type"], "abstention": item["question_id"].endswith("_abs"),
