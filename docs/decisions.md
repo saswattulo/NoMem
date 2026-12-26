@@ -12,6 +12,14 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-26: `qa_bench.py` gained `--archival-ratio`.** `NoMem.deep_retrieval()`
+  sets `archival_ratio="auto"`, but the benchmark harness had no flag for
+  it at all, so no run — including the 2026-12-21 sweep that produced the
+  78.5 J headline number — ever actually exercised that part of the preset;
+  every run left it at the constructor's 0.3 default. Added so the preset
+  could finally be scored exactly as shipped. *Why not change the
+  default:* omitting the flag must keep reproducing every past run/cached
+  context file unchanged.
 - **2026-12-25: Add `ruff` in CI, pyflakes-only, excluding `research/`.**
   Catches unused imports/variables and undefined names; deliberately no
   style/formatting rules, since the codebase's compact, one-liner-heavy

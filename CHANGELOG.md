@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Benchmarks:** `benchmarks/qa_bench.py` gained an `--archival-ratio`
+  flag (float or `"auto"`), threaded into `NoMem(archival_ratio=...)`.
+  Needed to actually score `NoMem.deep_retrieval()` as shipped: the preset
+  sets `archival_ratio="auto"`, but the harness had no way to pass it
+  through, so every run including the 2026-12-21 sweep left it at the
+  constructor's 0.3 default. Omitting the flag reproduces old runs
+  unchanged.
 - **Dev/CI:** added `ruff` in pyflakes-only mode (`[tool.ruff.lint] select =
   ["F"]` in `pyproject.toml`, new `lint` CI job) to catch unused
   imports/variables and undefined names; no style rules, and `research/`
