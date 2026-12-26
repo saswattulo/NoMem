@@ -12,6 +12,27 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-26: `qa_bench.py` gained `--archival-ratio`.** `NoMem.deep_retrieval()`
+  sets `archival_ratio="auto"`, but the benchmark harness had no flag for
+  it at all, so no run — including the 2026-12-21 sweep that produced the
+  78.5 J headline number — ever actually exercised that part of the preset;
+  every run left it at the constructor's 0.3 default. Added so the preset
+  could finally be scored exactly as shipped. *Why not change the
+  default:* omitting the flag must keep reproducing every past run/cached
+  context file unchanged.
+- **2026-12-25: Warn, don't silently no-op, when `conflicts` is enabled but
+  `annotate=False`.** Slot-fact extraction and contradiction detection both
+  run inside the annotation step (`NoMem.add()`'s `if self.annotate:`
+  block), so `annotate=False` always disables both, even though
+  `ConflictConfig(enabled=True)` is the default and most callers never
+  touch `conflicts=` at all. A caller who only meant to turn off
+  annotation (e.g. for a bare, model-free retrieval-only mode) got no
+  signal that facts and conflicts quietly stopped working too. *Why not an
+  error:* the combination is sometimes genuinely intended (disabling
+  everything at once), so a warning that names the conflict and how to
+  silence it is enough; this was found during an engineering-quality pass
+  looking specifically for silently-ignored or conflicting constructor
+  options.
 - **2026-12-25: `deep_retrieval()`'s own J score is unverified; its
   docstring no longer implies it was measured.** The 2026-12-21 sweep that
   produced 78.5 J ran `qa_bench.py` with `retrieval_top_k=200`/`pool=200`
@@ -184,6 +205,26 @@ Dates are when the decision was made. "PR" numbers refer to
   should be reviewable and read as his.
 
 ## Retrieval and accuracy
+
+- **2026-12-26: `NoMem.deep_retrieval()`'s own LoCoMo J, measured for the
+  first time (77.92 J, 56.22 F1), is essentially flat vs. the 78.5 J
+  config it's based on.** The 2026-12-21 sweep never actually set
+  `archival_ratio`, so its 78.5 J config ran at the constructor's 0.3
+  default, not the `"auto"` the shipped preset uses (see 2026-12-25 below).
+  Scoring the preset exactly as shipped (PR #90 added the missing
+  `--archival-ratio` CLI flag to make this possible) gives 77.92 J / 56.22
+  F1 — within a point of 78.5/56.3, so `archival_ratio="auto"` makes
+  essentially no difference to LoCoMo at this budget/depth, consistent
+  with the existing finding that adaptive archival/cost-packing mainly
+  help LongMemEval. Single run, no bootstrap CI, ~$1.12 (gpt-4o-mini,
+  1,540 questions) — about double the ~$0.55 pre-run estimate, since that
+  estimate came from the 2026-12-21 sweep's *average* across 4 configs at
+  mixed budgets and this run is the most expensive one (4K) on its own.
+  Per-question rows saved to this project's shared files this time (not
+  the repo, per the no-raw-text convention), unlike the 2026-12-21 sweep's
+  rows, which were never saved anywhere and blocked a wrong-answer
+  breakdown (PR #83). See
+  [research/2026-12-26-deep-retrieval-qa-run](../research/2026-12-26-deep-retrieval-qa-run/README.md).
 
 - **2026-12-22: Add `NoMem.deep_retrieval()`, an opt-in classmethod preset
   for the best-measured 4K/retrieval_top_k=200 config.** Equivalent to
