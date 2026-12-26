@@ -81,10 +81,12 @@ effect rather than a bug. This sweep didn't set `archival_ratio`, so it
 ran at the constructor's 0.3 default throughout. The opt-in
 `NoMem.deep_retrieval()` preset ships the best config above (4,000 tokens,
 `retrieval_top_k=200`, pool 200) plus `archival_ratio="auto"`, which
-wasn't part of this sweep — the preset's own J score hasn't itself been
-measured. Plain `NoMem()` still defaults to the 1,000-token config above.
+wasn't part of this sweep. Scored on its own on 2026-12-26: **77.92 J,
+56.22 F1** — essentially flat vs. the 78.5/56.3 above. Plain `NoMem()`
+still defaults to the 1,000-token config above.
 Full methodology:
-[research/2026-12-21-locomo-budget-qa-sweep.md](https://github.com/saswattulo/NoMem/blob/main/research/2026-12-21-locomo-budget-qa-sweep.md).
+[research/2026-12-21-locomo-budget-qa-sweep.md](https://github.com/saswattulo/NoMem/blob/main/research/2026-12-21-locomo-budget-qa-sweep.md),
+[research/2026-12-26-deep-retrieval-qa-run/](https://github.com/saswattulo/NoMem/blob/main/research/2026-12-26-deep-retrieval-qa-run/README.md).
 
 ## Retrieval-only metrics (no LLM on either side)
 
