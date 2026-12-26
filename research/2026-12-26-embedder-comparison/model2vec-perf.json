@@ -1,0 +1,10 @@
+{
+  "embedder": "model2vec",
+  "add_ms_p50": 2.01,
+  "add_ms_p95": 4.21,
+  "search_ms_p50": 27.24,
+  "search_ms_p95": 42.6,
+  "rss_start_mb": 117.8,
+  "rss_end_mb": 141.8,
+  "peak_rss_mb": 160.5
+}

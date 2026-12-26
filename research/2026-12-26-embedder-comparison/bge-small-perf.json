@@ -1,0 +1,10 @@
+{
+  "embedder": "bge-small",
+  "add_ms_p50": 56.72,
+  "add_ms_p95": 98.22,
+  "search_ms_p50": 43.47,
+  "search_ms_p95": 66.79,
+  "rss_start_mb": 804.7,
+  "rss_end_mb": 997.7,
+  "peak_rss_mb": 1007.3
+}
