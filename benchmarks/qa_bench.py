@@ -204,7 +204,7 @@ def _nomem_embedder(name: str | None):
 
 def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, limit_q=None,
                    llm="openai:gpt-4o-mini", ingest_workers=10, turns_per_add=1, max_usd=None,
-                   retrieval_top_k=30, search_pool=SEARCH_POOL):
+                   retrieval_top_k=30, search_pool=SEARCH_POOL, archival_ratio=None):
     """Return context records for every (system, question). Retrieval only; the
     one exception is ``mem0-infer``, whose ``add`` calls an LLM (Mem0's own).
 
@@ -213,7 +213,11 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
     (``NoMem(retrieval_top_k=...)``); ``search_pool`` is both the ranker
     candidate pool (``RetrievalConfig(pool=...)``) and the ``k`` passed to
     ``mem.search()`` for ``nomem-search``'s packing. Mem0's own search pool is
-    unaffected and stays at the module default ``SEARCH_POOL``."""
+    unaffected and stays at the module default ``SEARCH_POOL``. ``archival_ratio``
+    (float or ``"auto"``) configures ``nomem``'s own ``NoMem(archival_ratio=...)``;
+    ``None`` (the default) leaves the constructor's own default (0.3) in place
+    — the 2026-12-21 budget sweep never set this, so its runs are reproduced
+    by leaving it at ``None``."""
     from nomem import NoMem
 
     data = json.loads(LOCOMO.read_text())[:limit_convs]
@@ -243,9 +247,10 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
             qs = list(_questions(sample))[:limit_q]
             t_conv = time.perf_counter()
             if "nomem" in systems or "nomem-search" in systems:
+                ar_kw = {} if archival_ratio is None else {"archival_ratio": archival_ratio}
                 mem = NoMem(max_tokens=budget, counter=ApproxCounter(),
                             session_id=f"conv{ci}", retrieval_top_k=retrieval_top_k,
-                            retrieval=RetrievalConfig(pool=search_pool), **emb_kw)
+                            retrieval=RetrievalConfig(pool=search_pool), **ar_kw, **emb_kw)
                 for _, base, i, turn in _turns(conv):
                     mem.add("user", f"{turn['speaker']}: {turn['text']}", timestamp=base + i * 30,
                             caption=turn_caption(turn))
@@ -689,6 +694,9 @@ def main() -> None:
     ap.add_argument("--search-pool", type=int, default=SEARCH_POOL,
                     help="nomem/nomem-search: RetrievalConfig(pool=...) and nomem-search's "
                          "mem.search() k; Mem0's own search pool is unaffected")
+    ap.add_argument("--archival-ratio", default=None,
+                    help="nomem: NoMem(archival_ratio=...), float or 'auto'; omit to leave the "
+                         "constructor's own 0.3 default in place (the 2026-12-21 sweep never set this)")
     ap.add_argument("--embedder", default="potion", choices=["potion", "none"])
     ap.add_argument("--provider", default="openai", choices=["openai", "anthropic", "mock"])
     ap.add_argument("--answer-model")
@@ -713,6 +721,9 @@ def main() -> None:
     args = ap.parse_args()
     locomo_text.CAPTIONS = not args.no_captions
     retrieval_top_k = args.retrieval_top_k if args.retrieval_top_k == "auto" else int(args.retrieval_top_k)
+    archival_ratio = args.archival_ratio
+    if archival_ratio is not None and archival_ratio != "auto":
+        archival_ratio = float(archival_ratio)
 
     systems = [s for s in args.systems.split(",") if s]
     bad = set(systems) - set(SYSTEMS)
@@ -727,7 +738,8 @@ def main() -> None:
     tag = f"b{args.budget}-{args.embedder}" + (f"-c{args.convs}" if args.convs else "") \
         + (f"-l{args.limit}" if args.limit else "") + ("" if args.no_captions else "-cap") \
         + (f"-k{retrieval_top_k}" if retrieval_top_k != 30 else "") \
-        + (f"-pool{args.search_pool}" if args.search_pool != SEARCH_POOL else "")
+        + (f"-pool{args.search_pool}" if args.search_pool != SEARCH_POOL else "") \
+        + (f"-ar{archival_ratio}" if archival_ratio is not None else "")
     records = []
     for s in systems:
         fs = s + (f"-p{args.turns_per_add}" if s == "mem0-infer" and args.turns_per_add > 1 else "")
@@ -737,7 +749,7 @@ def main() -> None:
             continue
         recs = build_contexts([s], args.budget, args.embedder, args.convs, args.limit,
                               args.llm, args.ingest_workers, args.turns_per_add, args.max_usd,
-                              retrieval_top_k, args.search_pool)
+                              retrieval_top_k, args.search_pool, archival_ratio)
         path.write_text("".join(json.dumps(r) + "\n" for r in recs))
         if s in INGEST_USAGE:
             (RESULTS / f"qa_ingest_{fs}_{tag}.json").write_text(json.dumps(INGEST_USAGE[s], indent=2))
