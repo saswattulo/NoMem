@@ -12,6 +12,14 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-26: `qa_bench.py` gained `--archival-ratio`.** `NoMem.deep_retrieval()`
+  sets `archival_ratio="auto"`, but the benchmark harness had no flag for
+  it at all, so no run — including the 2026-12-21 sweep that produced the
+  78.5 J headline number — ever actually exercised that part of the preset;
+  every run left it at the constructor's 0.3 default. Added so the preset
+  could finally be scored exactly as shipped. *Why not change the
+  default:* omitting the flag must keep reproducing every past run/cached
+  context file unchanged.
 - **2026-12-26: `bge-small-en-v1.5` doesn't replace the default Model2Vec
   embedder, or ship as an accuracy-motivated opt-in.** A free, no-LLM
   evidence-recall audit (`research/2026-12-26-embedder-comparison/`) found

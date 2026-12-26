@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Benchmarks:** `benchmarks/qa_bench.py` gained an `--archival-ratio`
+  flag (float or `"auto"`), threaded into `NoMem(archival_ratio=...)`.
+  Needed to actually score `NoMem.deep_retrieval()` as shipped: the preset
+  sets `archival_ratio="auto"`, but the harness had no way to pass it
+  through, so every run including the 2026-12-21 sweep left it at the
+  constructor's 0.3 default. Omitting the flag reproduces old runs
+  unchanged.
 - **Benchmarks:** `NoMem.deep_retrieval()` scored with `bge-small-en-v1.5`
   (via `benchmarks/qa_bench.py --embedder bge-small`): 77.99 J, 56.61 F1
   on LoCoMo — essentially flat vs. the 77.92 J/56.22 F1 baseline with the
