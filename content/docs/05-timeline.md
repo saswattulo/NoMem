@@ -228,7 +228,9 @@ A one-off paid sweep on 21 December tried larger context budgets together
 with deeper retrieval on LoCoMo (not a new default): J peaked at 78.5
 (4,000-token budget, `retrieval_top_k=200`), regressing past that point —
 see [04-benchmarks.md](04-benchmarks.md#opt-in-larger-budget-deeper-retrieval).
-The best config now ships as the opt-in `NoMem.deep_retrieval()` preset.
+The best config now ships as the opt-in `NoMem.deep_retrieval()` preset
+plus `archival_ratio="auto"` (not part of this sweep). Scored on its own
+on 26 December: 77.92 J, 56.22 F1 — essentially flat vs. the 78.5 above.
 
 For the complete, dated, unabridged decision history — including every
 reversal and every "why" — see `docs/decisions.md`. For what was tried and

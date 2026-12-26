@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- **Free (no-LLM) evidence audit of `deep_retrieval()` as it actually
+  ships** (4k budget, `retrieval_top_k=200`, `pool=200`,
+  `archival_ratio="auto"`): across all 1,533 answerable LoCoMo questions,
+  87.6% have every gold evidence turn retrieved *and* packed into the
+  built context; 9.7% are missing some evidence, 2.7% all of it. By
+  category, single-hop (97.0% fully packed) and temporal (95.8%) are
+  solid; open-domain (68.8%) and multi-hop (81.1%) still have real
+  retrieval gaps (26.2% and 13.9% of their evidence turns never even
+  reach the top-200 candidate pool). Packing itself is a minor factor
+  (2.7% of evidence turns retrieved but dropped by the budget) — the
+  bigger remaining gap is evidence that's never retrieved at all. See
+  `docs/decisions.md`.
+- **Free comparison of Model2Vec `potion-base-8M` vs `bge-small-en-v1.5`
+  for `deep_retrieval()`** (all 1,533 answerable LoCoMo questions):
+  bge-small packs more evidence in every category (net +83 of 2,390
+  evidence turns; question-level full coverage 87.6% -> 91.9%) at a real
+  cost (~28x slower `add()`, ~6x peak RSS). See
+  `research/2026-12-26-embedder-comparison/`.
 - **Benchmarks:** `benchmarks/qa_bench.py` gained an `--archival-ratio`
   flag (float or `"auto"`), threaded into `NoMem(archival_ratio=...)`.
   Needed to actually score `NoMem.deep_retrieval()` as shipped: the preset
