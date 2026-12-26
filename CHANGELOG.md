@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Benchmarks:** `NoMem.deep_retrieval()` scored with `bge-small-en-v1.5`
+  (via `benchmarks/qa_bench.py --embedder bge-small`): 77.99 J, 56.61 F1
+  on LoCoMo — essentially flat vs. the 77.92 J/56.22 F1 baseline with the
+  default Model2Vec `potion-base-8M` embedder, despite bge-small packing
+  more gold evidence into context (found in
+  `research/2026-12-26-embedder-comparison/`). Given bge-small's real
+  latency/memory cost, this doesn't support switching the default
+  embedder or offering bge-small as an accuracy-motivated opt-in. See
+  `research/2026-12-26-deep-retrieval-bge-small-qa-run/`.
 - **Fix:** `NoMem(annotate=False)` silently disabled slot facts *and*
   contradiction detection with no feedback, even when `conflicts=` was left
   at its default (`ConflictConfig(enabled=True)`) — both live inside the
