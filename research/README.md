@@ -121,6 +121,11 @@ next.
 - [`2026-12-21-post-merge-sweep/`](2026-12-21-post-merge-sweep/)
   — combined free benchmark sweep confirming PR #71 and PR #72 together
   introduce no regression to default behavior.
+- [`2026-12-26-embedder-comparison/`](2026-12-26-embedder-comparison/)
+  — free comparison of Model2Vec `potion-base-8M` vs `bge-small-en-v1.5`
+  for `deep_retrieval()`: bge-small packs more evidence in every category
+  (net +83 of 2,390 evidence turns) at a real latency/memory cost (~28x
+  slower `add()`, ~6x peak RSS).
 - [`2026-12-26-deep-retrieval-qa-run/`](2026-12-26-deep-retrieval-qa-run/)
   — first paid LLM-judged LoCoMo score for `NoMem.deep_retrieval()` with
   `archival_ratio="auto"` actually set (J 77.92, F1 56.22), essentially
