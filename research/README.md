@@ -121,3 +121,7 @@ next.
 - [`2026-12-21-post-merge-sweep/`](2026-12-21-post-merge-sweep/)
   — combined free benchmark sweep confirming PR #71 and PR #72 together
   introduce no regression to default behavior.
+- [`2026-12-26-deep-retrieval-qa-run/`](2026-12-26-deep-retrieval-qa-run/)
+  — first paid LLM-judged LoCoMo score for `NoMem.deep_retrieval()` with
+  `archival_ratio="auto"` actually set (J 77.92, F1 56.22), essentially
+  flat vs the 2026-12-21 sweep's 78.5 (which never set it).

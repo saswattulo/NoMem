@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Benchmarks:** `NoMem.deep_retrieval()` scored exactly as shipped for
+  the first time (77.92 J, 56.22 F1 on LoCoMo, gpt-4o-mini, 1,540
+  questions) — essentially flat vs. the 78.5 J config it's based on,
+  which never actually set `archival_ratio`. See
+  `research/2026-12-26-deep-retrieval-qa-run/`.
 - **Dev/CI:** added `ruff` in pyflakes-only mode (`[tool.ruff.lint] select =
   ["F"]` in `pyproject.toml`, new `lint` CI job) to catch unused
   imports/variables and undefined names; no style rules, and `research/`
