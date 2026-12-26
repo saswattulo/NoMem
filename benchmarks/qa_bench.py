@@ -199,6 +199,9 @@ def _nomem_embedder(name: str | None):
     if name == "potion":
         from nomem.embed import Model2VecEmbedder
         return {"embedder": Model2VecEmbedder()}
+    if name == "bge-small":
+        from nomem.embed import SentenceTransformerEmbedder
+        return {"embedder": SentenceTransformerEmbedder()}
     raise SystemExit(f"unknown --embedder {name}")
 
 
@@ -697,7 +700,7 @@ def main() -> None:
     ap.add_argument("--archival-ratio", default=None,
                     help="nomem: NoMem(archival_ratio=...), float or 'auto'; omit to leave the "
                          "constructor's own 0.3 default in place (the 2026-12-21 sweep never set this)")
-    ap.add_argument("--embedder", default="potion", choices=["potion", "none"])
+    ap.add_argument("--embedder", default="potion", choices=["potion", "bge-small", "none"])
     ap.add_argument("--provider", default="openai", choices=["openai", "anthropic", "mock"])
     ap.add_argument("--answer-model")
     ap.add_argument("--judge-model")
