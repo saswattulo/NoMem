@@ -2,11 +2,25 @@
 
 ## Unreleased
 
+- **Benchmarks:** `benchmarks/qa_bench.py` gained an `--archival-ratio`
+  flag (float or `"auto"`), threaded into `NoMem(archival_ratio=...)`.
+  Needed to actually score `NoMem.deep_retrieval()` as shipped: the preset
+  sets `archival_ratio="auto"`, but the harness had no way to pass it
+  through, so every run including the 2026-12-21 sweep left it at the
+  constructor's 0.3 default. Omitting the flag reproduces old runs
+  unchanged.
 - **Benchmarks:** `NoMem.deep_retrieval()` scored exactly as shipped for
   the first time (77.92 J, 56.22 F1 on LoCoMo, gpt-4o-mini, 1,540
   questions) — essentially flat vs. the 78.5 J config it's based on,
   which never actually set `archival_ratio`. See
   `research/2026-12-26-deep-retrieval-qa-run/`.
+- **Fix:** `NoMem(annotate=False)` silently disabled slot facts *and*
+  contradiction detection with no feedback, even when `conflicts=` was left
+  at its default (`ConflictConfig(enabled=True)`) — both live inside the
+  annotation step, so neither ever ran. Now warns at construction time
+  naming the conflict and how to silence it (`annotate=True`, or
+  `conflicts=ConflictConfig(enabled=False)` if disabling both really is
+  intended). No behavior change, just a warning where there was silence.
 - **Dev/CI:** added `ruff` in pyflakes-only mode (`[tool.ruff.lint] select =
   ["F"]` in `pyproject.toml`, new `lint` CI job) to catch unused
   imports/variables and undefined names; no style rules, and `research/`

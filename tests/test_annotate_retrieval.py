@@ -143,6 +143,20 @@ def test_annotation_can_be_turned_off():
     assert mem.store.annotations([1]) == {}
 
 
+def test_annotate_off_with_conflicts_on_warns_instead_of_silently_doing_nothing():
+    # conflicts' default is enabled=True; with annotate=False neither slot
+    # facts nor contradiction detection can run (both live in the
+    # annotation step), so this combination must say so, not go quiet.
+    with pytest.warns(UserWarning, match="conflicts is enabled but annotate=False"):
+        mk(annotate=False)
+    # Explicitly disabling conflicts alongside annotate=False is fine, no warning.
+    import warnings as _w
+    from nomem.conflicts import ConflictConfig
+    with _w.catch_warnings():
+        _w.simplefilter("error")
+        mk(annotate=False, conflicts=ConflictConfig(enabled=False))
+
+
 # -- retrieval ----------------------------------------------------------------
 
 def test_search_reports_which_rankers_found_each_hit():

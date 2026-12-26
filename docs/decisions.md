@@ -12,6 +12,27 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-26: `qa_bench.py` gained `--archival-ratio`.** `NoMem.deep_retrieval()`
+  sets `archival_ratio="auto"`, but the benchmark harness had no flag for
+  it at all, so no run — including the 2026-12-21 sweep that produced the
+  78.5 J headline number — ever actually exercised that part of the preset;
+  every run left it at the constructor's 0.3 default. Added so the preset
+  could finally be scored exactly as shipped. *Why not change the
+  default:* omitting the flag must keep reproducing every past run/cached
+  context file unchanged.
+- **2026-12-25: Warn, don't silently no-op, when `conflicts` is enabled but
+  `annotate=False`.** Slot-fact extraction and contradiction detection both
+  run inside the annotation step (`NoMem.add()`'s `if self.annotate:`
+  block), so `annotate=False` always disables both, even though
+  `ConflictConfig(enabled=True)` is the default and most callers never
+  touch `conflicts=` at all. A caller who only meant to turn off
+  annotation (e.g. for a bare, model-free retrieval-only mode) got no
+  signal that facts and conflicts quietly stopped working too. *Why not an
+  error:* the combination is sometimes genuinely intended (disabling
+  everything at once), so a warning that names the conflict and how to
+  silence it is enough; this was found during an engineering-quality pass
+  looking specifically for silently-ignored or conflicting constructor
+  options.
 - **2026-12-25: Add `ruff` in CI, pyflakes-only, excluding `research/`.**
   Catches unused imports/variables and undefined names; deliberately no
   style/formatting rules, since the codebase's compact, one-liner-heavy

@@ -229,6 +229,14 @@ class NoMem:
         self.compactor = compactor if compactor is not None else ExtractiveCompactor()
         self.embedder = embedder
         self.conflict_config = conflicts or ConflictConfig()
+        if not annotate and self.conflict_config.enabled:
+            warnings.warn(
+                "conflicts is enabled but annotate=False: slot facts and contradiction "
+                "detection both run inside the annotation step, so neither will happen. "
+                "Pass annotate=True, or conflicts=ConflictConfig(enabled=False) if "
+                "disabling both is intended.",
+                UserWarning, stacklevel=2,
+            )
         self.resolve_dates = resolve_dates
         self.update_labels = update_labels
         self.guard_memories = guard_memories
