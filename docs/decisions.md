@@ -198,6 +198,26 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Retrieval and accuracy
 
+- **2026-12-26: `NoMem.deep_retrieval()`'s own LoCoMo J, measured for the
+  first time (77.92 J, 56.22 F1), is essentially flat vs. the 78.5 J
+  config it's based on.** The 2026-12-21 sweep never actually set
+  `archival_ratio`, so its 78.5 J config ran at the constructor's 0.3
+  default, not the `"auto"` the shipped preset uses (see 2026-12-25 below).
+  Scoring the preset exactly as shipped (PR #90 added the missing
+  `--archival-ratio` CLI flag to make this possible) gives 77.92 J / 56.22
+  F1 — within a point of 78.5/56.3, so `archival_ratio="auto"` makes
+  essentially no difference to LoCoMo at this budget/depth, consistent
+  with the existing finding that adaptive archival/cost-packing mainly
+  help LongMemEval. Single run, no bootstrap CI, ~$1.12 (gpt-4o-mini,
+  1,540 questions) — about double the ~$0.55 pre-run estimate, since that
+  estimate came from the 2026-12-21 sweep's *average* across 4 configs at
+  mixed budgets and this run is the most expensive one (4K) on its own.
+  Per-question rows saved to this project's shared files this time (not
+  the repo, per the no-raw-text convention), unlike the 2026-12-21 sweep's
+  rows, which were never saved anywhere and blocked a wrong-answer
+  breakdown (PR #83). See
+  [research/2026-12-26-deep-retrieval-qa-run](../research/2026-12-26-deep-retrieval-qa-run/README.md).
+
 - **2026-12-22: Add `NoMem.deep_retrieval()`, an opt-in classmethod preset
   for the best-measured 4K/retrieval_top_k=200 config.** Equivalent to
   `NoMem(max_tokens=4000, retrieval_top_k=200,

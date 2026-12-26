@@ -9,6 +9,11 @@
   through, so every run including the 2026-12-21 sweep left it at the
   constructor's 0.3 default. Omitting the flag reproduces old runs
   unchanged.
+- **Benchmarks:** `NoMem.deep_retrieval()` scored exactly as shipped for
+  the first time (77.92 J, 56.22 F1 on LoCoMo, gpt-4o-mini, 1,540
+  questions) — essentially flat vs. the 78.5 J config it's based on,
+  which never actually set `archival_ratio`. See
+  `research/2026-12-26-deep-retrieval-qa-run/`.
 - **Benchmarks:** `NoMem.deep_retrieval()` scored with `bge-small-en-v1.5`
   (via `benchmarks/qa_bench.py --embedder bge-small`): 77.99 J, 56.61 F1
   on LoCoMo — essentially flat vs. the 77.92 J/56.22 F1 baseline with the
