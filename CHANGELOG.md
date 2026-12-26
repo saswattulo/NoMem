@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Benchmarks:** `benchmarks/qa_bench.py` gained an `--archival-ratio`
+  flag (float or `"auto"`), threaded into `NoMem(archival_ratio=...)`.
+  Needed to actually score `NoMem.deep_retrieval()` as shipped: the preset
+  sets `archival_ratio="auto"`, but the harness had no way to pass it
+  through, so every run including the 2026-12-21 sweep left it at the
+  constructor's 0.3 default. Omitting the flag reproduces old runs
+  unchanged.
 - **Fix:** `NoMem(annotate=False)` silently disabled slot facts *and*
   contradiction detection with no feedback, even when `conflicts=` was left
   at its default (`ConflictConfig(enabled=True)`) — both live inside the
