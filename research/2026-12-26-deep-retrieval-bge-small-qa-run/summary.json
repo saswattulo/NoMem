@@ -1,0 +1,32 @@
+{
+  "provider": "openai",
+  "answer_model": "gpt-4o-mini",
+  "judge_model": "gpt-4o-mini",
+  "budget": 4000,
+  "embedder": "bge-small",
+  "systems": {
+    "nomem": {
+      "questions": 1540,
+      "J": 77.99,
+      "F1": 56.61,
+      "by_category_J": {
+        "multi-hop": 63.83,
+        "temporal": 77.88,
+        "open-domain": 52.08,
+        "single-hop": 85.73
+      },
+      "gold_in_context": 71.6,
+      "avg_context_tokens": 3972,
+      "retrieval_ms_p50": 125.03
+    }
+  },
+  "llm_usage": {
+    "answer": {
+      "calls": 1958,
+      "input_tokens": 6885416,
+      "output_tokens": 11362,
+      "cached": 1122
+    }
+  },
+  "seconds": 211.5
+}

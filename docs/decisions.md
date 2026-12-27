@@ -20,6 +20,20 @@ Dates are when the decision was made. "PR" numbers refer to
   could finally be scored exactly as shipped. *Why not change the
   default:* omitting the flag must keep reproducing every past run/cached
   context file unchanged.
+- **2026-12-26: `bge-small-en-v1.5` doesn't replace the default Model2Vec
+  embedder, or ship as an accuracy-motivated opt-in.** A free, no-LLM
+  evidence-recall audit (`research/2026-12-26-embedder-comparison/`) found
+  bge-small packs more gold evidence into `deep_retrieval()`'s context in
+  every LoCoMo category (question-level full coverage 87.6% -> 91.9%), at
+  a real cost (~28x slower `add()`, ~6x peak RSS). A paid LoCoMo J run
+  with that evidence gain actually scored (77.99 J, 56.61 F1) came back
+  essentially flat vs. the potion-base-8M baseline (77.92 J, 56.22 F1) —
+  more evidence reaching context didn't reliably turn into more correct
+  answers here. *Why not offered as an opt-in anyway:* the whole case for
+  it was the accuracy gain, which didn't materialize; `SentenceTransformerEmbedder`
+  already exists as a general-purpose opt-in for other reasons (e.g. users
+  who want sentence-transformers models specifically), so nothing new is
+  added. See `research/2026-12-26-deep-retrieval-bge-small-qa-run/`.
 - **2026-12-25: Warn, don't silently no-op, when `conflicts` is enabled but
   `annotate=False`.** Slot-fact extraction and contradiction detection both
   run inside the annotation step (`NoMem.add()`'s `if self.annotate:`
