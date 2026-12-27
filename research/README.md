@@ -137,3 +137,8 @@ next.
   — first paid LLM-judged LoCoMo score for `NoMem.deep_retrieval()` with
   `archival_ratio="auto"` actually set (J 77.92, F1 56.22), essentially
   flat vs the 2026-12-21 sweep's 78.5 (which never set it).
+- [`2026-12-26-deep-retrieval-bge-small-qa-run/`](2026-12-26-deep-retrieval-bge-small-qa-run/)
+  — paid LoCoMo J score for `deep_retrieval()` with `bge-small-en-v1.5`
+  (77.99 J, 56.61 F1) — essentially flat vs the potion-embedder baseline
+  (77.92 J), despite bge-small packing more evidence; doesn't support
+  switching the default embedder for accuracy.
