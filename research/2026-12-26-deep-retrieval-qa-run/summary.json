@@ -1,0 +1,32 @@
+{
+  "provider": "openai",
+  "answer_model": "gpt-4o-mini",
+  "judge_model": "gpt-4o-mini",
+  "budget": 4000,
+  "embedder": "potion",
+  "systems": {
+    "nomem": {
+      "questions": 1540,
+      "J": 77.92,
+      "F1": 56.22,
+      "by_category_J": {
+        "multi-hop": 61.35,
+        "temporal": 77.57,
+        "open-domain": 52.08,
+        "single-hop": 86.56
+      },
+      "gold_in_context": 69.7,
+      "avg_context_tokens": 3970,
+      "retrieval_ms_p50": 152.94
+    }
+  },
+  "llm_usage": {
+    "answer": {
+      "calls": 3058,
+      "input_tokens": 7421367,
+      "output_tokens": 17931,
+      "cached": 22
+    }
+  },
+  "seconds": 335.1
+}
