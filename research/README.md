@@ -114,5 +114,17 @@ next.
 - [`2026-12-21-cost-aware-packing/`](2026-12-21-cost-aware-packing/)
   — opt-in token-aware native archival packing, paired budget sweeps and
   a disjoint LongMemEval-S sample to check generalization.
+- [`2026-12-21-locomo-budget-qa-sweep.md`](2026-12-21-locomo-budget-qa-sweep.md)
+  — paid LLM-judged LoCoMo sweep across context budgets and retrieval
+  depth; found the best measured config (4K, `retrieval_top_k=200`) and
+  that 8K regresses, later shipped as `NoMem.deep_retrieval()`.
+- [`2026-12-21-post-merge-sweep/`](2026-12-21-post-merge-sweep/)
+  — combined free benchmark sweep confirming PR #71 and PR #72 together
+  introduce no regression to default behavior.
 - [`2026-12-21-combined-policies/`](2026-12-21-combined-policies/)
   — full native benchmark of original fixed Top-K, each adaptive policy and all three combined.
+- [`2026-12-26-embedder-comparison/`](2026-12-26-embedder-comparison/)
+  — free comparison of Model2Vec `potion-base-8M` vs `bge-small-en-v1.5`
+  for `deep_retrieval()`: bge-small packs more evidence in every category
+  (net +83 of 2,390 evidence turns) at a real latency/memory cost (~28x
+  slower `add()`, ~6x peak RSS).

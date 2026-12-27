@@ -417,3 +417,106 @@ def test_no_stretch_for_a_turn_found_only_as_a_neighbour():
     res = mem.build_context(query="where am I staying and what's my budget?")
     assert not any("slice stretched" in e.detail for e in res.log)
     assert "What neighborhoods should I stay in?" in res.text
+
+
+# -- token-budget contract: cached counts must not go stale --------------
+
+class DoubleCounter(TokenCounter):
+    """Counts twice as many tokens per character as :class:`CharCounter`.
+
+    Stands in for "a different, stricter counter" (e.g. swapping from an
+    estimate to an exact one, or between models) without needing a real
+    tokenizer.
+    """
+
+    per_message_overhead = 1
+
+    def count(self, text: str) -> int:
+        return len(text) * 2
+
+
+def test_counter_swap_on_existing_store_warns_and_recomputes_live():
+    mem = make(max_tokens=50, db=":memory:")
+    for i in range(20):
+        mem.add_user(f"padding-{i}" * 3)
+
+    with pytest.warns(UserWarning, match="recount_tokens"):
+        mem.counter = DoubleCounter()
+
+    result = mem.build_context()
+    # Every included message's *real* cost under the new counter, not the
+    # stale cache from CharCounter, must fit the budget.
+    real = sum(mem.counter.count_message(m["role"], m["content"]) for m in result.messages)
+    assert real <= mem.max_tokens
+    assert real == result.tokens_used
+
+
+def test_recount_tokens_clears_staleness_and_restores_the_cache():
+    mem = make(max_tokens=1000, db=":memory:")
+    mem.add_user("hello")
+    with pytest.warns(UserWarning):
+        mem.counter = DoubleCounter()
+    assert mem._stale_tokens
+
+    n = mem.recount_tokens()
+    assert n == 1
+    assert not mem._stale_tokens
+
+    # No warning this time: the store now agrees with the active counter.
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        mem.counter = DoubleCounter()
+
+
+def test_same_counter_config_on_reopen_does_not_warn(tmp_path):
+    import warnings
+
+    db = str(tmp_path / "mem.db")
+    mem = make(max_tokens=1000, db=db)
+    mem.add_user("hello")
+    mem.close()
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        make(max_tokens=1000, db=db)
+
+
+# -- strict_budget: truncate core instead of surfacing the overrun -------
+
+def test_strict_budget_default_unchanged():
+    # Unchanged from test_core_larger_than_budget_is_surfaced_not_hidden:
+    # strict_budget defaults to False, so core is still shown whole.
+    big_core = "x" * 500
+    mem = make(max_tokens=50, core=big_core)
+    mem.add_user("hello")
+    result = mem.build_context()
+    assert big_core in result.text
+    assert any(e.action == "budget_exhausted" and e.tier == "core" for e in result.log)
+
+
+def test_strict_budget_truncates_oversized_core():
+    big_core = "word " * 200
+    mem = make(max_tokens=50, core=big_core, strict_budget=True)
+    mem.add_user("hello")
+    result = mem.build_context()
+
+    assert result.tokens_used <= 50
+    assert len(result.text) <= 50  # CharCounter: 1 char == 1 token
+    core_message = result.messages[0]["content"]
+    assert core_message != big_core
+    assert core_message.startswith("word")
+    assert core_message.endswith("[…]")
+    assert any(e.action == "budget_exhausted" and e.tier == "core" for e in result.log)
+
+
+def test_strict_budget_drops_core_when_nothing_fits():
+    mem = make(max_tokens=2, core="x" * 500, strict_budget=True)
+    mem.add_user("hi")
+    result = mem.build_context()
+
+    assert result.messages == [] or result.messages[0]["role"] != "system"
+    assert result.tokens_used <= 2
+    assert any(e.action == "budget_exhausted" and e.tier == "core" and "dropped entirely" in e.detail
+               for e in result.log)

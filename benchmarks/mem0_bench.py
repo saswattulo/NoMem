@@ -274,7 +274,7 @@ class NoMemRunner:
         with self._lock:
             self.n += 1
             n = self.n
-        return self._NoMem(counter=ApproxCounter(), session_id=f"s{self.n}", **self.kw)
+        return self._NoMem(counter=ApproxCounter(), session_id=f"s{n}", **self.kw)
 
     def add(self, m, role, text, ts, uid):
         return [m.add(role, text, timestamp=ts).id]

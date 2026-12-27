@@ -148,7 +148,7 @@ def test_anthropic_context_and_tool_round_trip():
 
 
 def test_anthropic_sdk_objects_and_runner_tools():
-    anthropic = pytest.importorskip("anthropic")
+    pytest.importorskip("anthropic")
     from anthropic.types import Message, ToolUseBlock
 
     from nomem.integrations.anthropic import AnthropicMemory

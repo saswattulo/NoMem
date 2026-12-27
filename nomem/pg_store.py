@@ -191,6 +191,11 @@ CREATE TABLE IF NOT EXISTS fts_stats (
     n_terms BIGINT NOT NULL
 );
 INSERT INTO fts_stats VALUES (0, 0, 0), (1, 0, 0) ON CONFLICT DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS nomem_meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT
+);
 """
 
 # The original Porter stemmer (Postgres ships it as Snowball's "porter"),
@@ -525,6 +530,37 @@ class PostgresStore:
     def get_messages(self, ids: list[int]) -> dict[int, Message]:
         rows = self._all("SELECT * FROM messages WHERE id = ANY(%s)", ([int(i) for i in ids],))
         return {int(r["id"]): self._row_to_message(r) for r in rows}
+
+    # -- store-wide metadata ----------------------------------------------
+
+    def get_meta(self, key: str) -> Optional[str]:
+        """A value previously set with :meth:`set_meta`, or ``None``."""
+        row = self._one("SELECT value FROM nomem_meta WHERE key = %s", (key,))
+        return row["value"] if row else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        """Remember one store-wide string under ``key``, across processes and restarts."""
+        with self._lock:
+            self.conn.execute(
+                "INSERT INTO nomem_meta (key, value) VALUES (%s, %s)"
+                " ON CONFLICT (key) DO UPDATE SET value = excluded.value", (key, value))
+            self.conn.commit()
+
+    def recount_tokens(self, counter) -> int:
+        """Recompute every message's cached ``tokens`` with ``counter``.
+
+        Needed after the store is read with a counter whose counts aren't
+        comparable to whatever counted it when written (see
+        :meth:`nomem.core.NoMem.recount_tokens`). Returns how many rows were
+        updated.
+        """
+        rows = self._all("SELECT id, role, content FROM messages")
+        with self._lock:
+            for row in rows:
+                tokens = counter.count_message(row["role"], row["content"])
+                self.conn.execute("UPDATE messages SET tokens = %s WHERE id = %s", (tokens, row["id"]))
+            self.conn.commit()
+        return len(rows)
 
     # -- annotations ------------------------------------------------------
 

@@ -65,6 +65,18 @@ jobs:
       - name: Enforce the complexity ceiling
         run: xenon nomem --max-absolute C --max-modules B --max-average A
 
+  lint:
+    # Pyflakes only (see pyproject.toml [tool.ruff.lint]): unused imports,
+    # unused variables, undefined names. No style rules.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "ruff>=0.8"
+      - run: ruff check .
+
   js-sdk:
     # packages/nomem-sdk's tests spawn a real `nomem serve` over the Python
     # package built from this checkout.

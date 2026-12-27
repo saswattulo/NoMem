@@ -1,5 +1,8 @@
 # Configuration
 
+For workload-specific starting profiles, benchmark trade-offs, and a
+step-by-step evaluation plan, see [Choosing hyperparameters](tuning.md).
+
 ## `NoMem(...)`
 
 ```python
@@ -31,7 +34,7 @@ NoMem(
 
 | Argument | Default | What it does |
 | --- | --- | --- |
-| `max_tokens` | `3000` | Hard cap on the assembled context. Never exceeded. |
+| `max_tokens` | `3000` | Counter-based cap on the assembled context, except when fixed `core` alone exceeds it. |
 | `core` | `""` | Fixed persona or rules, always included first. |
 | `user_id` | `"default"` | Scope for facts and conflicts (shared across sessions). |
 | `session_id` | `"default"` | Scope for messages and the recent window. |
@@ -134,12 +137,37 @@ window deduplication, and budget enforcement are unchanged. When both
 `archival_ratio="auto"` and `packing_strategy="cost"` are enabled, allocation
 is decided from the original ranked hits before cost-based selection. The
 individual benchmark results do not establish a combined accuracy gain.
+See [Choosing hyperparameters](tuning.md#4-what-the-benchmark-tells-us) for
+the measured evidence-recall trade-offs when these policies are combined.
 
 Cost-aware packing can favor concise evidence over lengthy detail; it is
 experimental, not a universal quality improvement. A configured reranker
 uses rank order instead, since its scores may not share one scale. The
 context log explains which strategy is in use. Python's
 `MemoryService(packing_strategy="cost")` accepts the same option.
+
+### 4k deep-retrieval preset (opt-in)
+
+```python
+from nomem import NoMem
+
+mem = NoMem.deep_retrieval()                 # max_tokens=4000, retrieval_top_k=200,
+                                              # retrieval=RetrievalConfig(pool=200),
+                                              # archival_ratio="auto"
+mem = NoMem.deep_retrieval(max_tokens=8000)  # override max_tokens; the rest stays
+mem = NoMem.deep_retrieval(retrieval_top_k=50)  # override any preset field the same way
+```
+
+A convenience constructor for the best-measured LoCoMo configuration found
+in a 2026-12-21 budget/retrieval-depth sweep (J 78.5, F1 56.3, vs 74.9 J /
+54.4 F1 for the 1k default); see
+[`research/2026-12-21-locomo-budget-qa-sweep.md`](../research/2026-12-21-locomo-budget-qa-sweep.md)
+for the full comparison across configs, including why 8k budgets measured
+*worse*. Any keyword argument `NoMem(...)` accepts can be passed to
+override a preset field; everything not named stays at the preset's value,
+and the plain `NoMem(...)` constructor's own defaults are unchanged. This is
+one held-out run, not a new default — validate on your own data before
+relying on it in production.
 
 ## `RetrievalConfig`
 

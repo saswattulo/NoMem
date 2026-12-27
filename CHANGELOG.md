@@ -2,6 +2,78 @@
 
 ## Unreleased
 
+- **Benchmarks:** `benchmarks/qa_bench.py` gained an `--archival-ratio`
+  flag (float or `"auto"`), threaded into `NoMem(archival_ratio=...)`.
+  Needed to actually score `NoMem.deep_retrieval()` as shipped: the preset
+  sets `archival_ratio="auto"`, but the harness had no way to pass it
+  through, so every run including the 2026-12-21 sweep left it at the
+  constructor's 0.3 default. Omitting the flag reproduces old runs
+  unchanged.
+- **Fix:** `NoMem(annotate=False)` silently disabled slot facts *and*
+  contradiction detection with no feedback, even when `conflicts=` was left
+  at its default (`ConflictConfig(enabled=True)`) — both live inside the
+  annotation step, so neither ever ran. Now warns at construction time
+  naming the conflict and how to silence it (`annotate=True`, or
+  `conflicts=ConflictConfig(enabled=False)` if disabling both really is
+  intended). No behavior change, just a warning where there was silence.
+- **Dev/CI:** added `ruff` in pyflakes-only mode (`[tool.ruff.lint] select =
+  ["F"]` in `pyproject.toml`, new `lint` CI job) to catch unused
+  imports/variables and undefined names; no style rules, and `research/`
+  (frozen experiment snapshots) is excluded. Fixed the 24 findings it
+  surfaced: mostly unused imports, plus two real issues — `Mem0Runner.fresh()`
+  in `benchmarks/mem0_bench.py` computed a thread-safe session counter under
+  its lock (`n = self.n`) but then read `self.n` again, unlocked, to build
+  the session id, a latent race between concurrent `fresh()` calls; and
+  `benchmarks/lme_qa_bench.py`'s mem0-infer context builder computed
+  evidence spans (`_evidence(item)`) that were never used (the row already
+  hardcodes `evidence_in_context: None` with a comment explaining verbatim
+  matching doesn't apply under infer=True).
+
+## 0.9.0 (2026-12-22)
+
+- **Hard cap:** opt-in `NoMem(strict_budget=True)` holds `max_tokens`
+  unconditionally, including for a fixed `core` prompt that alone exceeds
+  it — truncated (character-level, with a `[…]` marker) instead of included
+  in full. The default is unchanged: core memory still surfaces an overrun
+  via a `budget_exhausted` log entry rather than silently losing the
+  persona, which stays safer for the common "forgot to trim my prompt"
+  case.
+
+- **Fix:** a message's cached token count is now checked against the active
+  `TokenCounter`'s signature before `build_context()` trusts it. Reopening a
+  store under a different counter (e.g. the `ScriptCounter` fallback
+  upgrading to an exact `OpenAICounter` once `tiktoken` becomes available)
+  used to silently admit messages using the old counter's stale per-message
+  counts, which could push the assembled context past `max_tokens` with no
+  warning. Every `TokenCounter` now has a `signature()`; a mismatch against
+  the signature recorded for the store falls back to recounting every
+  candidate message live (correct, just slower) and raises a `UserWarning`.
+  New `NoMem.recount_tokens()` rewrites the cache to restore the fast path.
+  Stores gain a small `nomem_meta` table for this (Postgres did not have
+  one before; SQLite already did, reused as-is) — no action needed unless
+  you see the new warning.
+
+- **Retrieval:** opt-in `NoMem.deep_retrieval()` classmethod preset (4,000
+  token budget, `retrieval_top_k=200`, `retrieval=RetrievalConfig(pool=200)`,
+  `archival_ratio="auto"`) for the best-measured LoCoMo config from the
+  2026-12-21 budget sweep (J 78.5 vs 74.9 for the 1k default). Any field
+  can be overridden by keyword; the plain `NoMem(...)` constructor's
+  defaults are unchanged.
+
+- **Benchmarks:** `benchmarks/qa_bench.py` gained `--retrieval-top-k` and
+  `--search-pool` CLI flags (PR #76), letting the LoCoMo J/F1 harness sweep
+  `NoMem(retrieval_top_k=..., retrieval=RetrievalConfig(pool=...))` instead
+  of always using the library defaults. Defaults (30, 100) are unchanged,
+  so the canonical 1K run and its cache files are unaffected. A follow-up
+  paid sweep using these flags found 4K/retrieval_top_k=200 the best
+  measured LoCoMo config (J 78.5) and 8K a regression (J 77.4); see
+  `research/2026-12-21-locomo-budget-qa-sweep.md`.
+
+- **Docs:** add a developer guide to choosing context budgets, Top-K,
+  archival allocation and packing strategies, with workload-specific
+  starting profiles, measured evidence-recall trade-offs, and a validation
+  workflow. No runtime defaults change.
+
 - **Retrieval:** optional `NoMem(packing_strategy="cost")` selects archival
   hits using relevance discounted by the fourth root of estimated rendered
   token cost. Ranking, display order, recent window and exact rendered-budget

@@ -389,8 +389,8 @@ def _r_on_the_nth(m, now):
     return None
 
 
-@_rule(rf"\b(?:for|after)\s+(?:about\s+|almost\s+|nearly\s+|around\s+|over\s+|roughly\s+)?"
-       rf"(\d+|an|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(week|month|year)s?\b"
+@_rule(r"\b(?:for|after)\s+(?:about\s+|almost\s+|nearly\s+|around\s+|over\s+|roughly\s+)?"
+       r"(\d+|an|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(week|month|year)s?\b"
        r"(?!\s+(?:in|at|ago|later|before|after|from)\b)")
 def _r_for_n(m, now):
     """"I've had them for 3 years now" said in 2023: since about 2020.

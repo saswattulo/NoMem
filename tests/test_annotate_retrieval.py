@@ -130,6 +130,21 @@ def test_multi_value_slots_accumulate_and_negation_closes_one():
     assert {f["value"] for f in mem.facts() if f["attribute"] == "likes"} == {"tea"}
 
 
+def test_stating_the_opposite_closes_the_earlier_slot():
+    # "likes"/"dislikes" are opposites (NoMem._apply_slots' `opposite` map):
+    # saying you hate something you'd said you loved must close the old
+    # "likes" slot, not just add a competing "dislikes" one and leave both
+    # open as if they were unrelated multi-value facts.
+    mem = mk()
+    mem.add_user("I love coffee.", timestamp=REF)
+    mem.add_user("I hate coffee.", timestamp=REF + 86400)
+    current = {(f["attribute"], f["value"]) for f in mem.facts()}
+    assert current == {("dislikes", "coffee")}
+    hist = mem.fact_history()
+    liked = next(f for f in hist if f["attribute"] == "likes" and f["value"] == "coffee")
+    assert liked["valid_to"] == REF + 86400 and liked["closed_by"] is not None
+
+
 def test_assistant_turns_do_not_write_user_facts():
     mem = mk()
     mem.add_assistant("I love helping with travel plans.")
@@ -141,6 +156,20 @@ def test_annotation_can_be_turned_off():
     mem.add_user("I live in Paris.")
     assert mem.facts() == []
     assert mem.store.annotations([1]) == {}
+
+
+def test_annotate_off_with_conflicts_on_warns_instead_of_silently_doing_nothing():
+    # conflicts' default is enabled=True; with annotate=False neither slot
+    # facts nor contradiction detection can run (both live in the
+    # annotation step), so this combination must say so, not go quiet.
+    with pytest.warns(UserWarning, match="conflicts is enabled but annotate=False"):
+        mk(annotate=False)
+    # Explicitly disabling conflicts alongside annotate=False is fine, no warning.
+    import warnings as _w
+    from nomem.conflicts import ConflictConfig
+    with _w.catch_warnings():
+        _w.simplefilter("error")
+        mk(annotate=False, conflicts=ConflictConfig(enabled=False))
 
 
 # -- retrieval ----------------------------------------------------------------

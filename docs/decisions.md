@@ -12,6 +12,47 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Direction and rules
 
+- **2026-12-26: `qa_bench.py` gained `--archival-ratio`.** `NoMem.deep_retrieval()`
+  sets `archival_ratio="auto"`, but the benchmark harness had no flag for
+  it at all, so no run — including the 2026-12-21 sweep that produced the
+  78.5 J headline number — ever actually exercised that part of the preset;
+  every run left it at the constructor's 0.3 default. Added so the preset
+  could finally be scored exactly as shipped. *Why not change the
+  default:* omitting the flag must keep reproducing every past run/cached
+  context file unchanged.
+- **2026-12-25: Warn, don't silently no-op, when `conflicts` is enabled but
+  `annotate=False`.** Slot-fact extraction and contradiction detection both
+  run inside the annotation step (`NoMem.add()`'s `if self.annotate:`
+  block), so `annotate=False` always disables both, even though
+  `ConflictConfig(enabled=True)` is the default and most callers never
+  touch `conflicts=` at all. A caller who only meant to turn off
+  annotation (e.g. for a bare, model-free retrieval-only mode) got no
+  signal that facts and conflicts quietly stopped working too. *Why not an
+  error:* the combination is sometimes genuinely intended (disabling
+  everything at once), so a warning that names the conflict and how to
+  silence it is enough; this was found during an engineering-quality pass
+  looking specifically for silently-ignored or conflicting constructor
+  options.
+- **2026-12-25: Add `ruff` in CI, pyflakes-only, excluding `research/`.**
+  Catches unused imports/variables and undefined names; deliberately no
+  style/formatting rules, since the codebase's compact, one-liner-heavy
+  style is a choice (see `CONTRIBUTING.md`'s complexity section), not
+  something to fight with a linter. *Why:* a quick engineering-hygiene pass
+  across the whole repo found this was the only real gap (no lint or type
+  checking existed at all); scoped to pyflakes only because a fuller
+  ruleset (pyupgrade, pycodestyle line-length/one-liner rules) would force
+  a disruptive, purely cosmetic rewrite with no correctness benefit.
+  `research/` is excluded because it holds frozen, as-run experiment
+  snapshots — editing them for lint would mean editing history.
+
+- **2026-12-22: 0.9.0 is a minor release**, not a patch. PRs 66-80 since
+  0.8.0 add several opt-in features (`deep_retrieval()`, budget-aware
+  top-k, adaptive archival allocation, cost-aware packing,
+  `strict_budget`), two correctness fixes (stale token-counter cache,
+  bitemporal slot ordering), and the `content/docs/` agent-facing set —
+  nothing changes default behavior. *Why:* semver; a minor bump reflects
+  the new features without implying a break.
+
 - **2026-12-20: Add `research/`, a repo folder for raw research dumps, with
   a naming and frontmatter convention aimed at agents, not just humans.**
   Any agent or person investigating an area (retrieval, conflicts, temporal
@@ -143,6 +184,48 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Retrieval and accuracy
 
+- **2026-12-22: Add `NoMem.deep_retrieval()`, an opt-in classmethod preset
+  for the best-measured 4K/retrieval_top_k=200 config.** Equivalent to
+  `NoMem(max_tokens=4000, retrieval_top_k=200,
+  retrieval=RetrievalConfig(pool=200), archival_ratio="auto")`; any field
+  can be overridden by keyword, the rest keep the preset's value. The
+  plain `NoMem(...)` constructor's defaults are unchanged. *Why:* the
+  budget/retrieval-depth sweep below found this the best config of the
+  four tried; giving it a name makes it easy to reach for without every
+  caller re-deriving the same two non-default knobs, while keeping it
+  opt-in since it is one held-out run, not re-validated on LongMemEval.
+
+- **2026-12-21: `retrieval_top_k`/pool at 4K (K200) is the best measured
+  LoCoMo QA config so far; 8K is not recommended.** A paid LLM-judged J
+  sweep across 4 configs (PR #76 added `--retrieval-top-k`/`--search-pool`
+  to `benchmarks/qa_bench.py` to make this possible) found J improving from
+  the 1K baseline (74.9) through 2K/K50 (77.4) and 4K/K100 (78.0) to a peak
+  at 4K/K200 (78.5, also the best F1 at 56.3), then *regressing* at 8K/K200
+  (77.4) — almost entirely a temporal-category drop (78.8 to 73.5). *Why:*
+  more budget and deeper retrieval help up to a point, but doubling the
+  budget again without changing retrieval depth let the model search a much
+  longer prompt for the same evidence, which hurt rather than helped — a
+  lost-in-the-middle-style effect consistent with the 2026-12-05 failure
+  analysis. No production defaults changed (`retrieval_top_k` default stays
+  30); this only used the new opt-in CLI flags for an experiment. See
+  [research/2026-12-21-locomo-budget-qa-sweep.md](../research/2026-12-21-locomo-budget-qa-sweep.md).
+
+- **2026-12-21: Confirmed PR #71 (query-aware archival allocation) and PR
+  #72 (cost-aware packing) together change nothing for default callers.**
+  Both land as opt-in (`archival_ratio="auto"`, `packing_strategy="cost"`),
+  off by default, so a combined free benchmark sweep on `main` with both
+  merged and every option left at its default
+  (`benchmarks/kit/run.sh --full`) was run as a no-op regression check, per
+  the standing rule to sweep after every release. LoCoMo context recall
+  77.3% (1,531 q, 1,000 tokens), LongMemEval context recall 77.3% (470 q),
+  scale (100k messages, 8/8 planted facts, 0/500 budget-invariant
+  violations) and contradiction/negation detection all consistent with
+  prior individual PR numbers. *Why:* two PRs that both touch retrieval
+  config landed close together; confirming the combination introduces no
+  regression is cheap (no LLM, no cost) and catches an interaction a
+  single-PR review could miss. See
+  [research/2026-12-21-post-merge-sweep](../research/2026-12-21-post-merge-sweep/README.md).
+
 - **2026-12-21: Keep cost-aware archival packing opt-in.**
   `packing_strategy="cost"` discounts raw hit relevance by the fourth root
   of the estimated rendered line token cost (floor 10). Both greedy passes
@@ -153,7 +236,7 @@ Dates are when the decision was made. "PR" numbers refer to
   LoCoMo; compact memories are not necessarily better evidence, so keep the
   default unchanged. When a reranker is configured, preserve its rank order
   because head and tail scores may be on different scales. See
-  [native packing validation](../research/2026-12-21-cost-aware-packing/README.md).
+  [native packing validation](https://github.com/saswattulo/NoMem/blob/1a86d17e7ead1126d4a74ab0815fcd5ca71bc8fc/research/2026-12-21-cost-aware-packing/README.md).
 
 - **2026-12-20: Opt-in query-aware initial archival reservation.**
   `archival_ratio="auto"` starts at min(30%, archival_max_ratio), raises
@@ -312,6 +395,41 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Storage, scale and privacy
 
+- **2026-12-22: A message's cached token count is checked against the active
+  `TokenCounter`'s signature before it is trusted; a mismatch falls back to
+  recomputing live instead of silently exceeding `max_tokens`.** Each
+  `TokenCounter` now has a `signature()` (class + public config, e.g.
+  `ScriptCounter(margin=1.1)`), recorded in a new store-wide `nomem_meta`
+  key (SQLite and Postgres) the first time a `NoMem` with a given counter
+  touches the store. If a later `NoMem` opens the same store under a
+  counter with a different signature, `build_context()` stops trusting that
+  store's cached `tokens` column (which was written by the old counter) and
+  recounts every candidate message live; a `UserWarning` fires once, and
+  `NoMem.recount_tokens()` rewrites the cache so the fast path returns.
+  *Why:* confirmed (research item 6) that `default_counter()` silently
+  picks a different counter depending on whether `tiktoken` is installed —
+  so the same code against the same persisted store, run once in a
+  tiktoken-less dev environment and later in a production one with it
+  installed, left old messages' cached counts from the lenient fallback
+  counter uncorrected under the stricter one. Reproduced directly: a 50-token
+  budget assembled a context that was really 168 tokens once admission used
+  the stale cache. No schema migration needed (reuses `nomem_meta`, already
+  used for the FTS rowid/tokenizer upgrades); Postgres gained the same
+  `nomem_meta` table it previously lacked.
+- **2026-12-22: Core memory still surfaces an overrun by default instead of
+  truncating it (`test_core_larger_than_budget_is_surfaced_not_hidden`
+  still holds the default to this); `NoMem(strict_budget=True)` opts into
+  truncating a fixed `core` prompt that alone exceeds `max_tokens` (cut at
+  the character level with a `[…]` marker, binary-searched to the largest
+  prefix that fits; dropped entirely if even that doesn't fit), so the
+  assembled context never exceeds the cap at all under that flag.**
+  *Why:* a misconfigured persona is usually a one-time, caller-visible
+  mistake better fixed at the source than silently truncated into a system
+  prompt that reads as a different, unintended set of instructions — so
+  that stays the default — but some callers need the cap held
+  unconditionally (e.g. a hard downstream context-window limit), and
+  character-level truncation is the only generic way to shrink arbitrary
+  text (including unspaced scripts) to an exact token cap without a model.
 - **2026-12-11: SQLite stores run in WAL mode with a busy timeout, and every
   store method takes a lock; `add()` is one transaction that rolls back on any
   error** (PR 47). Schema carries `PRAGMA user_version`, with layout changes
