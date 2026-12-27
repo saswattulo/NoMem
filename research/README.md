@@ -123,6 +123,11 @@ next.
   introduce no regression to default behavior.
 - [`2026-12-21-combined-policies/`](2026-12-21-combined-policies/)
   — full native benchmark of original fixed Top-K, each adaptive policy and all three combined.
+- [`2026-12-25-deep-retrieval-evidence-audit/`](2026-12-25-deep-retrieval-evidence-audit/)
+  — free (no-LLM) evidence-recall + packing audit of `NoMem.deep_retrieval()`
+  as actually shipped; 87.6% of LoCoMo questions fully covered, open-domain
+  and multi-hop retrieval (not packing) are the remaining gap; flags that
+  the preset's own J score has never been measured.
 - [`2026-12-26-embedder-comparison/`](2026-12-26-embedder-comparison/)
   — free comparison of Model2Vec `potion-base-8M` vs `bge-small-en-v1.5`
   for `deep_retrieval()`: bge-small packs more evidence in every category

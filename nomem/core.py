@@ -310,10 +310,17 @@ class NoMem:
         to override. Everything else, including every other constructor
         default, is unchanged.
 
-        Measured the best LoCoMo J/F1 of four budget/depth configs tried on
-        2026-12-21 (78.5 J / 56.3 F1, vs 74.9 J / 54.4 F1 for the 1k
-        default); see ``research/2026-12-21-locomo-budget-qa-sweep.md``. A
-        held-out, single run — not a new default, and not re-validated on
+        ``retrieval_top_k=200``/``pool=200`` at a 4k budget measured the best
+        LoCoMo J/F1 of four budget/depth configs tried on 2026-12-21 (78.5 J
+        / 56.3 F1, vs 74.9 J / 54.4 F1 for the 1k default); see
+        ``research/2026-12-21-locomo-budget-qa-sweep.md``. That sweep never
+        actually set ``archival_ratio`` (it ran at the constructor's 0.3
+        default) — ``archival_ratio="auto"`` was added to this preset
+        afterward, on PR #71's separate measurements. Scored with
+        ``archival_ratio="auto"`` actually set for the first time on
+        2026-12-26: 77.92 J / 56.22 F1 — essentially flat vs. the 78.5/56.3
+        above; see ``research/2026-12-26-deep-retrieval-qa-run/``. Both are
+        single, held-out runs — not a new default, and not re-validated on
         LongMemEval.
         """
         kwargs.setdefault("retrieval_top_k", 200)
