@@ -2,7 +2,7 @@
 date: 2026-12-31
 author: Saswat Tulo
 area: benchmarks
-status: proposed
+status: tried
 related:
   - PR #100
   - PR #101
@@ -65,4 +65,4 @@ The journal persists response text privately, hashes canonical request identity,
 
 ## Current validation
 
-Two invented-fixture tests passed: native paired context construction, canonical mock reader/judge pipeline, budget and metric-only exports; malformed/empty pair rejection. Actual LoCoMo source/model, real judged results, and API execution remain pending. No calls or cost incurred in preparation.
+The paired evaluation is complete. See [results](RESULTS.md), [verified preflight](PREFLIGHT.md) and [aggregate metrics](summary.json).
