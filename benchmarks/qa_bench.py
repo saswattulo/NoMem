@@ -251,7 +251,7 @@ def build_contexts(systems, budget=1000, embedder="potion", limit_convs=None, li
             t_conv = time.perf_counter()
             if "nomem" in systems or "nomem-search" in systems:
                 ar_kw = {} if archival_ratio is None else {"archival_ratio": archival_ratio}
-                mem = NoMem(max_tokens=budget, counter=ApproxCounter(),
+                mem = NoMem(max_tokens=budget, counter=ApproxCounter(), guard_memories=False,
                             session_id=f"conv{ci}", retrieval_top_k=retrieval_top_k,
                             retrieval=RetrievalConfig(pool=search_pool), **ar_kw, **emb_kw)
                 for _, base, i, turn in _turns(conv):

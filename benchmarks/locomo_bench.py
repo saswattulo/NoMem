@@ -75,7 +75,7 @@ def ingest(mem: NoMem, conv: dict) -> tuple[dict, list[float]]:
 
 def run(data_path: Path = DEFAULT_DATA, budget: int = 1000, ks=(5, 10), mem_kwargs=None) -> dict:
     data = json.loads(Path(data_path).read_text())
-    mem_kwargs = mem_kwargs or {}
+    mem_kwargs = {"guard_memories": False, **(mem_kwargs or {})}
     per_cat: dict = {c: {f"r@{k}": [] for k in ks} | {"ctx": []} for c in CATEGORIES}
     add_lat, search_lat, build_lat = [], [], []
     ctx_tokens = []

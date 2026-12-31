@@ -451,19 +451,58 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Storage, scale and privacy
 
+- **2026-12-31: `guard_memories` defaults to `True` in `NoMem` (it already
+  defaulted to `True` in `MemoryService`); the Known-facts card, pinned
+  facts and the working window are now flagged the same way retrieved
+  memories were.** A stored-prompt-injection audit (pasted by Saswat, see
+  the "Check NoMem security and score audit" thread) found the guard
+  genuinely off by default for any application using `NoMem` directly
+  (PR #46 had turned it off there deliberately, to keep benchmark contexts
+  unchanged) and found only the retrieved-memories `<memories>` block
+  actually guarded — `_state_card()` (pinned + slot facts) and the working
+  window were rendered with no flagging or fencing at all, confirmed by
+  reading the code directly. Fixed by: flipping the library default;
+  appending the existing `flag_note()` to an instruction-like pinned/slot
+  fact line on the state card; and giving the working window the same
+  treatment via a new `_window_item()` (a plain turn's content plus its
+  flag, if any, with the real token cost of *that* — not the unflagged
+  cost — accounted against the budget, so the strict-budget guarantee
+  still holds for a flagged turn). The working window is flagged, not
+  fenced in a `<memories>`-style tag: each turn is already its own
+  `{"role", "content"}` chat message, not a block that needs a closing tag
+  defused, so there's nothing to wrap. Every benchmark harness (`qa_bench`,
+  `locomo_bench`, `longmemeval_bench`, `lme_qa_bench`, `cross_session_bench`,
+  `scale_bench`, `stress`, `mem0_bench`, `perf_bench`, `updates_bench`) now
+  passes `guard_memories=False` explicitly, verified by constructing
+  `NoMem` with the same merged kwargs each harness uses and confirming no
+  `<memories>`/`[FLAG` text appears; scored contexts and headline numbers
+  are unaffected. *Performance:* the working window's flag check is only
+  run on a turn that already fits the plain token budget — a turn far over
+  budget (the common case for something dropped outright) is rejected on
+  its cheap cached token count first, so a single huge message doesn't pay
+  for a regex scan it was never going to need.
+  *Deliberately left open, from the same audit:* a pinned fact's overwrite
+  is still last-write-wins with no provenance or `updated_by` history —
+  only the new value's own content is flagged on its own merits (T9 in the
+  audit's test matrix, partly covered: `test_pinned_fact_overwrite_flags_
+  the_new_value_but_keeps_no_provenance`); split-payload/encoded-payload
+  and non-English instruction detection (the regex guard is still English
+  text only); and the network-bind/per-user-cap hardening items (tracked
+  as a separate PR). The audit's claim that NoMem has no cross-encoder
+  reranker was already out of date (`nomem/rerank.py`, shipped in 0.6.0).
 - **2026-12-31: Servers refuse to bind a non-loopback host with no key, and a
   write key can no longer grow one user's pinned facts or conflict table
-  without limit.** Same audit as the guard-default change (see the "Check
-  NoMem security and score audit" thread). Two findings, confirmed directly
-  against the code: `nomem serve --host 0.0.0.0` with no `--api-key`/`--keys`
-  only printed a warning and still started (so every caller became admin on
-  an open network); and `remember()`/`POST /v1/facts` and contradiction
-  detection had no cap at all, so a compromised or careless write key could
-  grow a user's `facts` or `conflicts` table without limit. Fixed by:
-  `serve()`, `mcp_server.run()` (`sse`/`streamable-http`) and
-  `inspector.serve()` raising `nomem.auth.InsecureBind` instead of warning,
-  unless an `api_key`/`KeyRing` is configured or `allow_insecure=True` is
-  passed explicitly (CLI: `--allow-insecure`); and `upsert_fact()`/
+  without limit.** Same audit as the guard-default change above. Two
+  findings, confirmed directly against the code: `nomem serve --host
+  0.0.0.0` with no `--api-key`/`--keys` only printed a warning and still
+  started (so every caller became admin on an open network); and
+  `remember()`/`POST /v1/facts` and contradiction detection had no cap at
+  all, so a compromised or careless write key could grow a user's `facts`
+  or `conflicts` table without limit. Fixed by: `serve()`,
+  `mcp_server.run()` (`sse`/`streamable-http`) and `inspector.serve()`
+  raising `nomem.auth.InsecureBind` instead of warning, unless an
+  `api_key`/`KeyRing` is configured or `allow_insecure=True` is passed
+  explicitly (CLI: `--allow-insecure`); and `upsert_fact()`/
   `add_conflict()` in both `SQLiteStore` and `PostgresStore` evicting the
   least-recently-updated fact or lowest-confidence conflict once a user is
   at `MAX_PINNED_FACTS_PER_USER` (500) / `MAX_CONFLICTS_PER_USER` (2,000).

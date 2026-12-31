@@ -155,7 +155,7 @@ def build_contexts(system, items, budget, embedder, path: Path, llm="openai:gpt-
                 if system == "none":
                     text, used = "(no memories)", 0
                 elif system.startswith("nomem"):
-                    mem = NoMem(max_tokens=budget, counter=ApproxCounter(),
+                    mem = NoMem(max_tokens=budget, counter=ApproxCounter(), guard_memories=False,
                                 session_id=item["question_id"], **emb_kw)
                     for _, ts, turn in _turns(item):
                         mem.add(turn["role"], turn["content"], timestamp=ts)

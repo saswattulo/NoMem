@@ -107,7 +107,8 @@ def build(n: int, db: Path, meta: Path) -> dict:
             if sid in seen:
                 continue
             seen.add(sid)
-            mem = NoMem(db=store, embedder=emb, user_id="u", session_id=sid, counter=counter, scope="user")
+            mem = NoMem(db=store, embedder=emb, user_id="u", session_id=sid, counter=counter, scope="user",
+                        guard_memories=False)
             base = _ts(date)
             ids = []
             for j, t in enumerate(turns):
@@ -162,7 +163,7 @@ def query(db: Path, meta: Path, mode: str, limit: int) -> dict:
     emb = _embedder(mode)
     store = SQLiteStore(str(db))
     mem = NoMem(db=store, embedder=emb, user_id="u", session_id="bench", counter=ApproxCounter(),
-                scope="user", max_tokens=1000)
+                scope="user", max_tokens=1000, guard_memories=False)
     rss_model = _rss_mb()
 
     t = time.perf_counter()

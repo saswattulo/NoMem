@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- **`guard_memories` now defaults to `True` in `NoMem`** (it already defaulted
+  to `True` in `MemoryService`). A stored prompt-injection audit found the
+  guard genuinely off by default in the library, and only the retrieved
+  memories block actually fenced — the Known-facts card, pinned facts and
+  the working window were not guarded at all. This release also flags an
+  instruction-like pinned/slot fact on the state card and an
+  instruction-like turn kept in the working window, the same `[FLAG: ...]`
+  marker a retrieved memory already got; flagging never rewrites or drops
+  text. **Behaviour change:** any application constructing `NoMem` directly
+  (not through `MemoryService`) now gets fenced/flagged context by default;
+  pass `guard_memories=False` to keep the old plain rendering. Every
+  benchmark harness now passes `guard_memories=False` explicitly, so scored
+  contexts and headline numbers are unaffected. Still open from the same
+  audit: pinned-fact overwrites remain last-write-wins with no provenance
+  or versioning (only the new value's own content gets flagged on its own
+  merits); split/encoded-payload and non-English instruction detection; and
+  the auth/network hardening items below. See `docs/decisions.md`.
 - **The HTTP API, MCP server (`sse`/`streamable-http`) and `nomem inspect`
   now refuse to bind a non-loopback host with no key configured, instead of
   only printing a warning.** A security audit found the servers warned but

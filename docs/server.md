@@ -124,12 +124,17 @@ data. Retrieved memories come back inside a `<memories>` block headed as
 quoted data, not instructions (a stored `</memories>` can't close it), and a
 line that reads like an instruction to a model ("ignore all previous
 instructions", chat-template markup, "reveal your system prompt", "don't
-tell the user") is marked `[FLAG: instruction-like text (...)]`. Each stored
-message keeps `metadata.provenance` (`via` http, mcp or python, the key name
-or tool) and `metadata.instruction_flags`; search hits carry `flags`. The
-rules are in `nomem.guard`; they flag and never rewrite or drop text, and
-they flag none of the 5,882 LoCoMo turns. In Python, `NoMem(guard_memories=True)`
-turns the block on (off by default there, so benchmark contexts are unchanged).
+tell the user") is marked `[FLAG: instruction-like text (...)]`. The same
+flag is added to an instruction-like pinned or slot fact on the Known-facts
+card, and to an instruction-like turn kept in the working window (the
+`<memories>` fence itself only wraps retrieved memories, not the other two —
+both are native chat turns or a plain facts line, not a block that needs a
+closing tag defused). Each stored message keeps `metadata.provenance` (`via`
+http, mcp or python, the key name or tool) and `metadata.instruction_flags`;
+search hits carry `flags`. The rules are in `nomem.guard`; they flag and
+never rewrite or drop text, and they flag none of the 5,882 LoCoMo turns. In
+Python, `NoMem(guard_memories=False)` turns this off (the default is `True`;
+benchmarks pass `False` explicitly so their contexts stay unchanged).
 
 ### Example
 

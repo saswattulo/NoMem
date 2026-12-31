@@ -10,6 +10,7 @@ def _ts(m, d):
 
 
 def _mem(**kw):
+    kw.setdefault("guard_memories", False)  # this file tests label order, not the guard
     mem = NoMem(max_tokens=400, counter=ApproxCounter(), **kw)
     mem.add_user("I usually go to the gym at 7:00 pm on weekdays.", timestamp=_ts(5, 1))
     for i in range(12):
