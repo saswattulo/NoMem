@@ -1,0 +1,42 @@
+{
+  "train": {
+    "source": "dbceb356cd6203b35b27be94a5fa85e499a81c34c42c89ad53060b39f0257ba5",
+    "groups": 423,
+    "spans": 32895,
+    "blank": 536,
+    "excluded": 0
+  },
+  "dev": {
+    "source": "310af7d661d2ab50ee3700169cef524c75f39fb296bbf5a515c229eb0f42e68e",
+    "groups": 61,
+    "spans": 5102,
+    "blank": 63,
+    "excluded": 1,
+    "selected": [
+      "7",
+      "398",
+      "381"
+    ],
+    "sha256": "a1439a0234f748772a81a4971e24219e0b883d7805be4fef22c1c375e9f27819"
+  },
+  "test": {
+    "source": "460267b56052a2dc5aead98eb35eadef9e6734d5723d37b4a9790e410f812387",
+    "groups": 123,
+    "spans": 10061,
+    "blank": 138,
+    "excluded": 0,
+    "selected": [
+      "117",
+      "55",
+      "80",
+      "43",
+      "389",
+      "395",
+      "600",
+      "565",
+      "42",
+      "218"
+    ],
+    "sha256": "530b576606813c563b1116713c3421e718f50bad5cd3f038fc3e45e8518a84f9"
+  }
+}

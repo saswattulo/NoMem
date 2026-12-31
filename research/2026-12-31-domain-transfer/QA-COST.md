@@ -1,0 +1,7 @@
+# Conditional reader estimate · no authorization
+
+No paid QA has been started or scheduled. The earlier LoCoMo allowance does not apply. This is a planning bound only. The evidence gate precedes any paid manifest or request for approval.
+
+For a future qualified ContractNLI comparison, sample 24 paired hypotheses before analyzing any pair-specific outcome (8 NotMentioned, 8 single-span and 8 multi-span, balanced across documents and positive labels as available). Use identical reader instructions, original hypotheses and the two native contexts, P and the frozen winner. Require cited source IDs, allow insufficient evidence and retain unsupported outputs separately. Score three-way classification locally using exact labels and macro F1. No LLM judge, retries, oracle or finance/medical calls.
+
+[OpenAI GPT-4o mini pricing](https://developers.openai.com/api/docs/models/gpt-4o-mini), checked 2026-12-31 UTC, model gpt-4o-mini-2024-07-18, standard uncached USD 0.15 per million input and 0.60 per million output tokens. For 48 calls at 4,500 input and 100 output tokens each, estimate USD 0.03528. At hard ceilings of 5,000 total input tokens and 192 output tokens per request, worst case USD 0.04153. Allow USD 0.05 maximum only after separate explicit approval, terms review, prompt freeze and price recheck. Include framing, stop before overflow, count failed requests at ceiling, never retry automatically. No complimentary credits assumed. A small pilot could validate the scoring procedure, not establish transfer.

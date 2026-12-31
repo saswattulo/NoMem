@@ -1,0 +1,12 @@
+{"domains":{"finance":{
+"revenue":["revenue","sales","turnover"],
+"profit":["net income","net earnings","net profit"],
+"capital":["capital expenditures","capex","capital spending"],
+"stock":["inventory","inventories"],
+"lawsuits":["legal battles","litigation","legal proceedings"],
+"customer":["customers","customer","clients"],
+"operations":["operating margin","operating income","operating profit"],
+"tax":["effective tax rate","effective income tax rate"],
+"debt":["debt","borrowings","indebtedness"],
+"cash":["cash flow","cash flows"]
+}}}

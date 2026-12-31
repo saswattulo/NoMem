@@ -1,0 +1,16 @@
+{"domains":{"legal":{
+"reverse":["reverse engineer","decompile","disassemble"],
+"survival":["survive","survival","remain in effect"],
+"speech":["verbally","oral","orally"],
+"copies":["copy","copies","reproduce","reproduction"],
+"solicit":["solicit","solicitation","recruit"],
+"notice":["notify","notice","notification"],
+"ownership":["grant","license","title","ownership"],
+"marking":["identified","marked","designated"],
+"development":["independently","independent development"],
+"retention":["retain","retention","archival"],
+"staff":["employees","personnel","staff"],
+"consultants":["consultants","advisors","advisers"],
+"destruction":["destroy","destruction","return"],
+"purpose":["purposes","purpose","permitted use"]
+}}}
