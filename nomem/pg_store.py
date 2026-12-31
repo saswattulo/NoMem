@@ -53,7 +53,7 @@ except ImportError as e:  # pragma: no cover - exercised only without the extra
 
 from . import textnorm as T
 from .models import Message
-from .store import NEAR_CHARS, query_terms
+from .store import MAX_CONFLICTS_PER_USER, MAX_PINNED_FACTS_PER_USER, NEAR_CHARS, query_terms
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS messages (
@@ -755,13 +755,24 @@ class PostgresStore:
 
     def add_conflict(self, user_id: str, older_id: int, newer_id: int, kind: str, detail: str,
                      confidence: float, attribute: Optional[str] = None) -> None:
-        """Link two contradicting memories. The stronger evidence wins a repeat."""
+        """Link two contradicting memories. The stronger evidence wins a repeat.
+
+        Bounded per user at :data:`~nomem.store.MAX_CONFLICTS_PER_USER`, same
+        as :class:`~nomem.store.SQLiteStore`.
+        """
         self._x(
             "INSERT INTO conflicts (user_id, older_id, newer_id, kind, attribute, detail, confidence)"
             " VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (older_id, newer_id) DO UPDATE SET"
             " kind = excluded.kind, attribute = excluded.attribute, detail = excluded.detail,"
             " confidence = excluded.confidence WHERE excluded.confidence > conflicts.confidence",
             (user_id, older_id, newer_id, kind, attribute, detail, confidence))
+        n = self._one("SELECT count(*) AS n FROM conflicts WHERE user_id = %s", (user_id,))["n"]
+        if n > MAX_CONFLICTS_PER_USER:
+            self._x(
+                "DELETE FROM conflicts WHERE user_id = %s AND id NOT IN ("
+                " SELECT id FROM conflicts WHERE user_id = %s"
+                " ORDER BY confidence DESC, id DESC LIMIT %s)",
+                (user_id, user_id, MAX_CONFLICTS_PER_USER))
 
     def conflicts(self, user_id: str, ids: Optional[list[int]] = None) -> list[dict]:
         """Conflicts touching any of ``ids`` (all of the user's when ``None``)."""
@@ -788,11 +799,22 @@ class PostgresStore:
     # -- facts (core) ----------------------------------------------------
 
     def upsert_fact(self, user_id: str, key: str, value: str) -> None:
+        """Pin a fact. Bounded per user at
+        :data:`~nomem.store.MAX_PINNED_FACTS_PER_USER`, same as
+        :class:`~nomem.store.SQLiteStore`."""
         with self._lock:
             self.conn.execute(
                 "INSERT INTO facts (user_id, key, value, updated_at) VALUES (%s, %s, %s, %s) "
                 "ON CONFLICT (user_id, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
                 (user_id, key, value, time.time()))
+            n = self.conn.execute(
+                "SELECT count(*) AS n FROM facts WHERE user_id = %s", (user_id,)).fetchone()["n"]
+            if n > MAX_PINNED_FACTS_PER_USER:
+                self.conn.execute(
+                    "DELETE FROM facts WHERE user_id = %s AND key NOT IN ("
+                    " SELECT key FROM facts WHERE user_id = %s"
+                    " ORDER BY updated_at DESC, key DESC LIMIT %s)",
+                    (user_id, user_id, MAX_PINNED_FACTS_PER_USER))
             self.conn.commit()
 
     def get_facts(self, user_id: str) -> dict[str, str]:
