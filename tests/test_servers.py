@@ -285,6 +285,99 @@ def test_mcp_http_transports_require_the_key():
             t.join(5)
 
 
+def test_http_serve_refuses_insecure_bind_without_key():
+    """T12: a non-loopback --host with no key is refused, not just warned about."""
+    from nomem.auth import InsecureBind
+    from nomem.http_api import serve
+
+    with pytest.raises(InsecureBind):
+        serve(MemoryService(":memory:"), host="0.0.0.0", port=0)
+
+
+def test_http_serve_allows_insecure_bind_with_key_or_flag(monkeypatch):
+    import nomem.http_api as http_mod
+
+    calls = []
+
+    class FakeHTTPD:
+        def __init__(self, addr, handler):
+            calls.append(addr)
+
+        def serve_forever(self):
+            pass
+
+        def server_close(self):
+            pass
+
+    monkeypatch.setattr(http_mod, "ThreadingHTTPServer", FakeHTTPD)
+    http_mod.serve(MemoryService(":memory:"), host="0.0.0.0", port=1, api_key="k")
+    http_mod.serve(MemoryService(":memory:"), host="0.0.0.0", port=2, allow_insecure=True)
+    assert calls == [("0.0.0.0", 1), ("0.0.0.0", 2)]
+
+
+def test_inspector_refuses_insecure_bind():
+    from nomem.auth import InsecureBind
+    from nomem.inspector import serve as inspect_serve
+
+    with pytest.raises(InsecureBind):
+        inspect_serve(MemoryService(":memory:"), host="0.0.0.0", port=0)
+
+
+def test_inspector_allows_insecure_bind_with_flag(monkeypatch):
+    import nomem.inspector as inspector_mod
+
+    calls = []
+
+    class FakeHTTPD:
+        def __init__(self, addr, handler):
+            calls.append(addr)
+
+        def serve_forever(self):
+            pass
+
+        def server_close(self):
+            pass
+
+    monkeypatch.setattr(inspector_mod, "ThreadingHTTPServer", FakeHTTPD)
+    inspector_mod.serve(MemoryService(":memory:"), host="0.0.0.0", port=0, allow_insecure=True)
+    assert calls == [("0.0.0.0", 0)]
+
+
+def test_mcp_run_refuses_insecure_bind_without_key():
+    pytest.importorskip("mcp")
+    from nomem.auth import InsecureBind
+    from nomem.mcp_server import run
+
+    with pytest.raises(InsecureBind):
+        run(MemoryService(":memory:"), transport="sse", host="0.0.0.0", port=0)
+
+
+def test_mcp_run_allows_insecure_bind_with_key_or_flag(monkeypatch):
+    pytest.importorskip("mcp")
+    import nomem.mcp_server as mcp_mod
+
+    calls = []
+    monkeypatch.setattr(mcp_mod, "_run_http", lambda *a, **kw: calls.append("http"))
+    mcp_mod.run(MemoryService(":memory:"), transport="sse", host="0.0.0.0", port=0, api_key="k")
+    assert calls == ["http"]
+
+    class FakeServer:
+        def run(self, **kw):
+            calls.append(("run", kw))
+
+    monkeypatch.setattr(mcp_mod, "build_server", lambda *a, **kw: FakeServer())
+    mcp_mod.run(MemoryService(":memory:"), transport="sse", host="0.0.0.0", port=0, allow_insecure=True)
+    assert calls[-1][0] == "run"
+
+
+def test_cli_serve_reports_insecure_bind_as_a_clean_error(capsys):
+    from nomem.cli import main
+
+    with pytest.raises(SystemExit) as e:
+        main(["serve", "--db", ":memory:", "--host", "0.0.0.0", "--quiet"])
+    assert "refusing to listen" in str(e.value)
+
+
 def test_cli_keygen_writes_a_hashed_entry(tmp_path, capsys):
     from nomem.auth import KeyRing
     from nomem.cli import main

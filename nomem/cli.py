@@ -86,6 +86,9 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
     s.add_argument("--request-timeout", type=float, default=30.0,
                    help="seconds a client may take to send a request")
     s.add_argument("--verbose", action="store_true", help="log every request")
+    s.add_argument("--allow-insecure", action="store_true",
+                   help="serve a non-loopback --host with no --keys/--api-key anyway "
+                        "(every caller is then admin)")
 
     m = sub.add_parser("mcp", help="run the MCP server (stdio by default)")
     _common(m, mcp_default_db)
@@ -101,11 +104,16 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
     m.add_argument("--api-key", default=os.environ.get("NOMEM_API_KEY"),
                    help="with sse/streamable-http, require 'Authorization: Bearer <key>' "
                         "(or set $NOMEM_API_KEY)")
+    m.add_argument("--allow-insecure", action="store_true",
+                   help="serve sse/streamable-http on a non-loopback --host with no "
+                        "--api-key anyway (every caller gets full access)")
 
     i = sub.add_parser("inspect", help="browser UI to browse messages, facts and conflicts (read-only)")
     _common(i)
     i.add_argument("--host", default="127.0.0.1")
     i.add_argument("--port", type=int, default=8421)
+    i.add_argument("--allow-insecure", action="store_true",
+                   help="serve a non-loopback --host anyway (the inspector has no auth at all)")
 
     k = sub.add_parser("keygen", help="make an API key for nomem serve --keys")
     k.add_argument("--name", required=True, help="a label for the key, shown in provenance")
@@ -148,30 +156,29 @@ def main(argv=None, mcp_default_db: str = "nomem.db") -> int:
         else:
             where = f"MCP over {args.transport} · user {args.user_id}"
         print_banner([where, f"{_shown(args.db)} · {args.max_tokens}-token budget"])
-    if args.cmd == "serve":
-        from .auth import KeyRing
-        from .http_api import serve
+    from .auth import InsecureBind
 
-        ring = KeyRing.build(args.api_key, args.keys)
-        _warn_open(args.host, bool(ring), "--keys or --api-key")
-        serve(service, args.host, args.port, ring, args.verbose, args.max_body, args.request_timeout)
-    elif args.cmd == "inspect":
-        from .inspector import serve as inspect_serve
+    try:
+        if args.cmd == "serve":
+            from .auth import KeyRing
+            from .http_api import serve
 
-        inspect_serve(service, args.host, args.port)
-    else:
-        from .mcp_server import run
+            ring = KeyRing.build(args.api_key, args.keys)
+            serve(service, args.host, args.port, ring, args.verbose, args.max_body,
+                  args.request_timeout, allow_insecure=args.allow_insecure)
+        elif args.cmd == "inspect":
+            from .inspector import serve as inspect_serve
 
-        if args.transport != "stdio":
-            _warn_open(args.host or "127.0.0.1", bool(args.api_key), "--api-key")
-        run(service, args.user_id, args.session_id, args.transport, args.host, args.port,
-            args.allow_erase, api_key=args.api_key, allow_forget=args.allow_forget)
+            inspect_serve(service, args.host, args.port, allow_insecure=args.allow_insecure)
+        else:
+            from .mcp_server import run
+
+            run(service, args.user_id, args.session_id, args.transport, args.host, args.port,
+                args.allow_erase, api_key=args.api_key, allow_forget=args.allow_forget,
+                allow_insecure=args.allow_insecure)
+    except InsecureBind as e:
+        sys.exit(f"error: {e}")
     return 0
-
-
-def _warn_open(host: str, has_key: bool, flag: str) -> None:
-    if host not in ("127.0.0.1", "localhost", "::1") and not has_key:
-        print(f"warning: listening beyond localhost with no {flag}", file=sys.stderr)
 
 
 def _keygen(args) -> int:
