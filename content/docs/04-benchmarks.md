@@ -9,12 +9,14 @@ alongside every release (see the release checklist in `docs/releasing.md`)
 — if you are reading this after a new release, check those source files
 for anything newer before using a number from here.
 
-As of this writing: NoMem 0.9.0, which ships the `deep_retrieval()`
-opt-in preset and the stale-token-counter-cache fix. Default-config J scores
-were measured after the robustness PRs through #50 (Unicode normalization,
-negation-aware slots, contradiction rules round three, thread safety/WAL,
-server tenancy, fuzz/stress fixes). Mem0 rows are `mem0ai` 2.2.1 (open
-source).
+As of this writing: NoMem 0.10.0, which ships `guard_memories=True` by
+default, a refusal to bind an insecure host with no key, and per-user
+fact/conflict caps — none of which change the numbers below (every
+benchmark harness passes `guard_memories=False` explicitly, and the caps
+are far above benchmark scale). Default-config J scores were measured
+after the robustness PRs through #50 (Unicode normalization, negation-aware
+slots, contradiction rules round three, thread safety/WAL, server tenancy,
+fuzz/stress fixes). Mem0 rows are `mem0ai` 2.2.1 (open source).
 
 ## Answer accuracy (LLM-judged "J" score)
 

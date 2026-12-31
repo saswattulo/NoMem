@@ -223,6 +223,7 @@ project's claims easy to verify and reuse.
 | 0.7.0 | 13 Dec 2026 | Negation-aware updates and safety slots, Unicode-correct text handling, opt-in server tenancy and injection guard, thread/WAL safety, schema migrations |
 | 0.8.0 | 17 Dec 2026 | Memory inspector (`nomem inspect`), Docker image, reproducible benchmark kit, JS/TS SDK (`nomem-sdk`) |
 | 0.9.0 | 22 Dec 2026 | Opt-in `deep_retrieval()` preset, budget-aware top-k, adaptive archival allocation, cost-aware packing, `strict_budget`; fixes for stale token-counter caching and bitemporal slot ordering; `content/docs/` agent-facing content set |
+| 0.10.0 | 31 Dec 2026 | `guard_memories` defaults to `True` in `NoMem`, with the Known-facts card and working window now flagged, not just retrieved memories; the HTTP API, MCP server and `nomem inspect` refuse to bind a non-loopback host with no key instead of only warning; pinned facts and conflicts are capped per user (500 / 2,000); `deep_retrieval()` scored as actually shipped (77.92 J) and against `bge-small-en-v1.5` |
 
 A one-off paid sweep on 21 December tried larger context budgets together
 with deeper retrieval on LoCoMo (not a new default): J peaked at 78.5
@@ -231,6 +232,18 @@ see [04-benchmarks.md](04-benchmarks.md#opt-in-larger-budget-deeper-retrieval).
 The best config now ships as the opt-in `NoMem.deep_retrieval()` preset
 plus `archival_ratio="auto"` (not part of this sweep). Scored on its own
 on 26 December: 77.92 J, 56.22 F1 — essentially flat vs. the 78.5 above.
+
+A pasted external security/score audit, verified against the code line by
+line before acting on it, drove 0.10.0's two behaviour changes: the library
+had shipped with `guard_memories=False` by default (only `MemoryService`
+turned it on), and the Known-facts card and working window were never
+fenced or flagged at all, even when the guard was on — only the retrieved-
+memories block was. Both default to on now, and the state card and working
+window are flagged the same way. Separately, the servers only warned, never
+refused, a non-loopback bind with no key — now a clean refusal, with
+`--allow-insecure` as the explicit opt-out — and a write key could grow one
+user's pinned facts or contradiction table without bound, now capped per
+user with low-priority eviction, same as NoMem's existing budget philosophy.
 
 For the complete, dated, unabridged decision history — including every
 reversal and every "why" — see `docs/decisions.md`. For what was tried and
