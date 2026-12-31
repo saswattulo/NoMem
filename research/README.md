@@ -142,3 +142,10 @@ next.
   (77.99 J, 56.61 F1) — essentially flat vs the potion-embedder baseline
   (77.92 J), despite bge-small packing more evidence; doesn't support
   switching the default embedder for accuracy.
+
+- [`2026-12-31-retrieval-matrix/`](2026-12-31-retrieval-matrix/)
+  — 28 retrieval/packing configurations, corrected 1,533-question LoCoMo evidence audit,
+  disjoint LongMemEval-S sample, point-in-time and render memoization probes. No new default.
+- [`2026-12-31-portable-memory/`](2026-12-31-portable-memory/)
+  — synthetic language/domain profiles, typed bitemporal events, bounded graph traversal,
+  locale date parsing and gated budget analysis; no production changes.

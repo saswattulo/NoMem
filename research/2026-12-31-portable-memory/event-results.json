@@ -1,0 +1,1120 @@
+{
+  "rows": [
+    {
+      "domain": "general",
+      "case": "before first",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "general",
+      "case": "late backfill as-of",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "late backfill not yet known",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "general",
+      "case": "historical after arrival",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "current",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "late negative closes previous interval",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "general",
+      "case": "negative does not erase replacement",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "as known before retraction",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "same-value reaffirm",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "same timestamp conflict",
+      "pass_": true,
+      "values": [
+        "B",
+        "C"
+      ],
+      "ambiguous": true,
+      "source_count": 2
+    },
+    {
+      "domain": "general",
+      "case": "later explicit overwrite",
+      "pass_": true,
+      "values": [
+        "D"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "tenant isolation",
+      "pass_": true,
+      "values": [
+        "D"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "separate record",
+      "pass_": true,
+      "values": [
+        "Y"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "other tenant",
+      "pass_": true,
+      "values": [
+        "X"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "forget recomputes",
+      "pass_": true,
+      "values": [
+        "B",
+        "C"
+      ],
+      "ambiguous": true,
+      "source_count": 2
+    },
+    {
+      "domain": "general",
+      "case": "forget tenant scoped",
+      "pass_": true,
+      "values": [
+        "X"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "set additive",
+      "pass_": true,
+      "values": [
+        "M",
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 2
+    },
+    {
+      "domain": "general",
+      "case": "set removal",
+      "pass_": true,
+      "values": [
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "idempotency",
+      "pass_": true,
+      "values": [
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "general",
+      "case": "equal-time disagreement",
+      "pass_": true,
+      "values": [
+        "N",
+        "Q"
+      ],
+      "ambiguous": true,
+      "source_count": 3
+    },
+    {
+      "domain": "general",
+      "case": "ambiguity survives unrelated event",
+      "pass_": true,
+      "values": [
+        "N",
+        "Q",
+        "Z"
+      ],
+      "ambiguous": true,
+      "source_count": 4
+    },
+    {
+      "domain": "general",
+      "case": "explicit later removal resolves",
+      "pass_": true,
+      "values": [
+        "N",
+        "Z"
+      ],
+      "ambiguous": false,
+      "source_count": 2
+    },
+    {
+      "domain": "medical",
+      "case": "before first",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "medical",
+      "case": "late backfill as-of",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "late backfill not yet known",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "medical",
+      "case": "historical after arrival",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "current",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "late negative closes previous interval",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "medical",
+      "case": "negative does not erase replacement",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "as known before retraction",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "same-value reaffirm",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "same timestamp conflict",
+      "pass_": true,
+      "values": [
+        "B",
+        "C"
+      ],
+      "ambiguous": true,
+      "source_count": 2
+    },
+    {
+      "domain": "medical",
+      "case": "later explicit overwrite",
+      "pass_": true,
+      "values": [
+        "D"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "tenant isolation",
+      "pass_": true,
+      "values": [
+        "D"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "separate record",
+      "pass_": true,
+      "values": [
+        "Y"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "other tenant",
+      "pass_": true,
+      "values": [
+        "X"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "forget recomputes",
+      "pass_": true,
+      "values": [
+        "B",
+        "C"
+      ],
+      "ambiguous": true,
+      "source_count": 2
+    },
+    {
+      "domain": "medical",
+      "case": "forget tenant scoped",
+      "pass_": true,
+      "values": [
+        "X"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "set additive",
+      "pass_": true,
+      "values": [
+        "M",
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 2
+    },
+    {
+      "domain": "medical",
+      "case": "set removal",
+      "pass_": true,
+      "values": [
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "idempotency",
+      "pass_": true,
+      "values": [
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "medical",
+      "case": "equal-time disagreement",
+      "pass_": true,
+      "values": [
+        "N",
+        "Q"
+      ],
+      "ambiguous": true,
+      "source_count": 3
+    },
+    {
+      "domain": "medical",
+      "case": "ambiguity survives unrelated event",
+      "pass_": true,
+      "values": [
+        "N",
+        "Q",
+        "Z"
+      ],
+      "ambiguous": true,
+      "source_count": 4
+    },
+    {
+      "domain": "medical",
+      "case": "explicit later removal resolves",
+      "pass_": true,
+      "values": [
+        "N",
+        "Z"
+      ],
+      "ambiguous": false,
+      "source_count": 2
+    },
+    {
+      "domain": "legal",
+      "case": "before first",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "legal",
+      "case": "late backfill as-of",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "late backfill not yet known",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "legal",
+      "case": "historical after arrival",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "current",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "late negative closes previous interval",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "legal",
+      "case": "negative does not erase replacement",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "as known before retraction",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "same-value reaffirm",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "same timestamp conflict",
+      "pass_": true,
+      "values": [
+        "B",
+        "C"
+      ],
+      "ambiguous": true,
+      "source_count": 2
+    },
+    {
+      "domain": "legal",
+      "case": "later explicit overwrite",
+      "pass_": true,
+      "values": [
+        "D"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "tenant isolation",
+      "pass_": true,
+      "values": [
+        "D"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "separate record",
+      "pass_": true,
+      "values": [
+        "Y"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "other tenant",
+      "pass_": true,
+      "values": [
+        "X"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "forget recomputes",
+      "pass_": true,
+      "values": [
+        "B",
+        "C"
+      ],
+      "ambiguous": true,
+      "source_count": 2
+    },
+    {
+      "domain": "legal",
+      "case": "forget tenant scoped",
+      "pass_": true,
+      "values": [
+        "X"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "set additive",
+      "pass_": true,
+      "values": [
+        "M",
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 2
+    },
+    {
+      "domain": "legal",
+      "case": "set removal",
+      "pass_": true,
+      "values": [
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "idempotency",
+      "pass_": true,
+      "values": [
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "legal",
+      "case": "equal-time disagreement",
+      "pass_": true,
+      "values": [
+        "N",
+        "Q"
+      ],
+      "ambiguous": true,
+      "source_count": 3
+    },
+    {
+      "domain": "legal",
+      "case": "ambiguity survives unrelated event",
+      "pass_": true,
+      "values": [
+        "N",
+        "Q",
+        "Z"
+      ],
+      "ambiguous": true,
+      "source_count": 4
+    },
+    {
+      "domain": "legal",
+      "case": "explicit later removal resolves",
+      "pass_": true,
+      "values": [
+        "N",
+        "Z"
+      ],
+      "ambiguous": false,
+      "source_count": 2
+    },
+    {
+      "domain": "finance",
+      "case": "before first",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "finance",
+      "case": "late backfill as-of",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "late backfill not yet known",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "finance",
+      "case": "historical after arrival",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "current",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "late negative closes previous interval",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "finance",
+      "case": "negative does not erase replacement",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "as known before retraction",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "same-value reaffirm",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "same timestamp conflict",
+      "pass_": true,
+      "values": [
+        "B",
+        "C"
+      ],
+      "ambiguous": true,
+      "source_count": 2
+    },
+    {
+      "domain": "finance",
+      "case": "later explicit overwrite",
+      "pass_": true,
+      "values": [
+        "D"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "tenant isolation",
+      "pass_": true,
+      "values": [
+        "D"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "separate record",
+      "pass_": true,
+      "values": [
+        "Y"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "other tenant",
+      "pass_": true,
+      "values": [
+        "X"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "forget recomputes",
+      "pass_": true,
+      "values": [
+        "B",
+        "C"
+      ],
+      "ambiguous": true,
+      "source_count": 2
+    },
+    {
+      "domain": "finance",
+      "case": "forget tenant scoped",
+      "pass_": true,
+      "values": [
+        "X"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "set additive",
+      "pass_": true,
+      "values": [
+        "M",
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 2
+    },
+    {
+      "domain": "finance",
+      "case": "set removal",
+      "pass_": true,
+      "values": [
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "idempotency",
+      "pass_": true,
+      "values": [
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "finance",
+      "case": "equal-time disagreement",
+      "pass_": true,
+      "values": [
+        "N",
+        "Q"
+      ],
+      "ambiguous": true,
+      "source_count": 3
+    },
+    {
+      "domain": "finance",
+      "case": "ambiguity survives unrelated event",
+      "pass_": true,
+      "values": [
+        "N",
+        "Q",
+        "Z"
+      ],
+      "ambiguous": true,
+      "source_count": 4
+    },
+    {
+      "domain": "finance",
+      "case": "explicit later removal resolves",
+      "pass_": true,
+      "values": [
+        "N",
+        "Z"
+      ],
+      "ambiguous": false,
+      "source_count": 2
+    },
+    {
+      "domain": "engineering",
+      "case": "before first",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "engineering",
+      "case": "late backfill as-of",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "late backfill not yet known",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "engineering",
+      "case": "historical after arrival",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "current",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "late negative closes previous interval",
+      "pass_": true,
+      "values": [],
+      "ambiguous": false,
+      "source_count": 0
+    },
+    {
+      "domain": "engineering",
+      "case": "negative does not erase replacement",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "as known before retraction",
+      "pass_": true,
+      "values": [
+        "A"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "same-value reaffirm",
+      "pass_": true,
+      "values": [
+        "B"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "same timestamp conflict",
+      "pass_": true,
+      "values": [
+        "B",
+        "C"
+      ],
+      "ambiguous": true,
+      "source_count": 2
+    },
+    {
+      "domain": "engineering",
+      "case": "later explicit overwrite",
+      "pass_": true,
+      "values": [
+        "D"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "tenant isolation",
+      "pass_": true,
+      "values": [
+        "D"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "separate record",
+      "pass_": true,
+      "values": [
+        "Y"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "other tenant",
+      "pass_": true,
+      "values": [
+        "X"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "forget recomputes",
+      "pass_": true,
+      "values": [
+        "B",
+        "C"
+      ],
+      "ambiguous": true,
+      "source_count": 2
+    },
+    {
+      "domain": "engineering",
+      "case": "forget tenant scoped",
+      "pass_": true,
+      "values": [
+        "X"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "set additive",
+      "pass_": true,
+      "values": [
+        "M",
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 2
+    },
+    {
+      "domain": "engineering",
+      "case": "set removal",
+      "pass_": true,
+      "values": [
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "idempotency",
+      "pass_": true,
+      "values": [
+        "N"
+      ],
+      "ambiguous": false,
+      "source_count": 1
+    },
+    {
+      "domain": "engineering",
+      "case": "equal-time disagreement",
+      "pass_": true,
+      "values": [
+        "N",
+        "Q"
+      ],
+      "ambiguous": true,
+      "source_count": 3
+    },
+    {
+      "domain": "engineering",
+      "case": "ambiguity survives unrelated event",
+      "pass_": true,
+      "values": [
+        "N",
+        "Q",
+        "Z"
+      ],
+      "ambiguous": true,
+      "source_count": 4
+    },
+    {
+      "domain": "engineering",
+      "case": "explicit later removal resolves",
+      "pass_": true,
+      "values": [
+        "N",
+        "Z"
+      ],
+      "ambiguous": false,
+      "source_count": 2
+    }
+  ],
+  "scale": {
+    "observations": 30000,
+    "keys": 500,
+    "write_ms": 505.7546350000166,
+    "projection_ms": 119.58885499996086,
+    "queries": 10000,
+    "correct": 10000,
+    "p50_ms": 0.0011320000226078264,
+    "p95_ms": 0.001843000006829243,
+    "scope": "in-memory, single-thread, pre-materialized valid-time projection; not full NoMem latency"
+  }
+}

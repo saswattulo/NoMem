@@ -1,0 +1,434 @@
+[
+  {
+    "qid": "0-47",
+    "category": "multi-hop",
+    "mode": "adaptive2_4k",
+    "context_ms": 1901.998,
+    "tokens": 3979,
+    "gold_n": 2,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-47",
+    "category": "multi-hop",
+    "mode": "baseline",
+    "context_ms": 1941.16,
+    "tokens": 3979,
+    "gold_n": 2,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-47",
+    "category": "multi-hop",
+    "mode": "deep_pool400",
+    "context_ms": 2956.91,
+    "tokens": 3973,
+    "gold_n": 2,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-47",
+    "category": "multi-hop",
+    "mode": "temporal_pack",
+    "context_ms": 2141.671,
+    "tokens": 3979,
+    "gold_n": 2,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-3",
+    "category": "multi-hop",
+    "mode": "adaptive2_4k",
+    "context_ms": 1637.685,
+    "tokens": 3979,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-3",
+    "category": "multi-hop",
+    "mode": "baseline",
+    "context_ms": 962.782,
+    "tokens": 3979,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-3",
+    "category": "multi-hop",
+    "mode": "deep_pool400",
+    "context_ms": 1528.461,
+    "tokens": 3979,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-3",
+    "category": "multi-hop",
+    "mode": "temporal_pack",
+    "context_ms": 1086.138,
+    "tokens": 3979,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-62",
+    "category": "temporal",
+    "mode": "temporal_pack",
+    "context_ms": 2616.71,
+    "tokens": 3977,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-62",
+    "category": "temporal",
+    "mode": "adaptive2_4k",
+    "context_ms": 3687.866,
+    "tokens": 3977,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-62",
+    "category": "temporal",
+    "mode": "baseline",
+    "context_ms": 2092.291,
+    "tokens": 3977,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-62",
+    "category": "temporal",
+    "mode": "deep_pool400",
+    "context_ms": 2198.36,
+    "tokens": 3973,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-31",
+    "category": "temporal",
+    "mode": "adaptive2_4k",
+    "context_ms": 1221.587,
+    "tokens": 3979,
+    "gold_n": 1,
+    "pack_n": 0
+  },
+  {
+    "qid": "0-31",
+    "category": "temporal",
+    "mode": "baseline",
+    "context_ms": 1562.637,
+    "tokens": 3979,
+    "gold_n": 1,
+    "pack_n": 0
+  },
+  {
+    "qid": "0-31",
+    "category": "temporal",
+    "mode": "deep_pool400",
+    "context_ms": 1821.832,
+    "tokens": 3971,
+    "gold_n": 1,
+    "pack_n": 0
+  },
+  {
+    "qid": "0-31",
+    "category": "temporal",
+    "mode": "temporal_pack",
+    "context_ms": 1367.096,
+    "tokens": 3979,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-89",
+    "category": "single-hop",
+    "mode": "deep_pool400",
+    "context_ms": 1815.906,
+    "tokens": 3977,
+    "gold_n": 1,
+    "pack_n": 0
+  },
+  {
+    "qid": "0-89",
+    "category": "single-hop",
+    "mode": "temporal_pack",
+    "context_ms": 1673.753,
+    "tokens": 3979,
+    "gold_n": 1,
+    "pack_n": 0
+  },
+  {
+    "qid": "0-89",
+    "category": "single-hop",
+    "mode": "adaptive2_4k",
+    "context_ms": 2378.425,
+    "tokens": 3979,
+    "gold_n": 1,
+    "pack_n": 0
+  },
+  {
+    "qid": "0-89",
+    "category": "single-hop",
+    "mode": "baseline",
+    "context_ms": 1889.954,
+    "tokens": 3979,
+    "gold_n": 1,
+    "pack_n": 0
+  },
+  {
+    "qid": "0-77",
+    "category": "open-domain",
+    "mode": "deep_pool400",
+    "context_ms": 3290.864,
+    "tokens": 3978,
+    "gold_n": 4,
+    "pack_n": 3
+  },
+  {
+    "qid": "0-77",
+    "category": "open-domain",
+    "mode": "temporal_pack",
+    "context_ms": 1915.442,
+    "tokens": 3979,
+    "gold_n": 4,
+    "pack_n": 3
+  },
+  {
+    "qid": "0-77",
+    "category": "open-domain",
+    "mode": "adaptive2_4k",
+    "context_ms": 1144.133,
+    "tokens": 1995,
+    "gold_n": 4,
+    "pack_n": 1
+  },
+  {
+    "qid": "0-77",
+    "category": "open-domain",
+    "mode": "baseline",
+    "context_ms": 1173.079,
+    "tokens": 3979,
+    "gold_n": 4,
+    "pack_n": 3
+  },
+  {
+    "qid": "7-77",
+    "category": "multi-hop",
+    "mode": "deep_pool400",
+    "context_ms": 2000.451,
+    "tokens": 3954,
+    "gold_n": 2,
+    "pack_n": 2
+  },
+  {
+    "qid": "7-77",
+    "category": "multi-hop",
+    "mode": "temporal_pack",
+    "context_ms": 1010.054,
+    "tokens": 3960,
+    "gold_n": 2,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-77",
+    "category": "multi-hop",
+    "mode": "adaptive2_4k",
+    "context_ms": 1188.68,
+    "tokens": 3960,
+    "gold_n": 2,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-77",
+    "category": "multi-hop",
+    "mode": "baseline",
+    "context_ms": 1274.196,
+    "tokens": 3960,
+    "gold_n": 2,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-83",
+    "category": "multi-hop",
+    "mode": "adaptive2_4k",
+    "context_ms": 1890.618,
+    "tokens": 3950,
+    "gold_n": 2,
+    "pack_n": 2
+  },
+  {
+    "qid": "7-83",
+    "category": "multi-hop",
+    "mode": "baseline",
+    "context_ms": 1622.135,
+    "tokens": 3950,
+    "gold_n": 2,
+    "pack_n": 2
+  },
+  {
+    "qid": "7-83",
+    "category": "multi-hop",
+    "mode": "deep_pool400",
+    "context_ms": 1317.14,
+    "tokens": 3960,
+    "gold_n": 2,
+    "pack_n": 2
+  },
+  {
+    "qid": "7-83",
+    "category": "multi-hop",
+    "mode": "temporal_pack",
+    "context_ms": 2204.137,
+    "tokens": 3950,
+    "gold_n": 2,
+    "pack_n": 2
+  },
+  {
+    "qid": "7-46",
+    "category": "temporal",
+    "mode": "temporal_pack",
+    "context_ms": 1830.601,
+    "tokens": 3959,
+    "gold_n": 3,
+    "pack_n": 2
+  },
+  {
+    "qid": "7-46",
+    "category": "temporal",
+    "mode": "adaptive2_4k",
+    "context_ms": 2026.987,
+    "tokens": 3959,
+    "gold_n": 3,
+    "pack_n": 2
+  },
+  {
+    "qid": "7-46",
+    "category": "temporal",
+    "mode": "baseline",
+    "context_ms": 1549.364,
+    "tokens": 3959,
+    "gold_n": 3,
+    "pack_n": 2
+  },
+  {
+    "qid": "7-46",
+    "category": "temporal",
+    "mode": "deep_pool400",
+    "context_ms": 2005.736,
+    "tokens": 3958,
+    "gold_n": 3,
+    "pack_n": 3
+  },
+  {
+    "qid": "7-35",
+    "category": "temporal",
+    "mode": "adaptive2_4k",
+    "context_ms": 2022.825,
+    "tokens": 3959,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-35",
+    "category": "temporal",
+    "mode": "baseline",
+    "context_ms": 1820.887,
+    "tokens": 3959,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-35",
+    "category": "temporal",
+    "mode": "deep_pool400",
+    "context_ms": 1992.33,
+    "tokens": 3959,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-35",
+    "category": "temporal",
+    "mode": "temporal_pack",
+    "context_ms": 2492.771,
+    "tokens": 3959,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-182",
+    "category": "single-hop",
+    "mode": "temporal_pack",
+    "context_ms": 1727.201,
+    "tokens": 3963,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-182",
+    "category": "single-hop",
+    "mode": "adaptive2_4k",
+    "context_ms": 1124.584,
+    "tokens": 3963,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-182",
+    "category": "single-hop",
+    "mode": "baseline",
+    "context_ms": 1417.501,
+    "tokens": 3963,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-182",
+    "category": "single-hop",
+    "mode": "deep_pool400",
+    "context_ms": 1590.469,
+    "tokens": 3957,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-28",
+    "category": "open-domain",
+    "mode": "baseline",
+    "context_ms": 1224.267,
+    "tokens": 3954,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-28",
+    "category": "open-domain",
+    "mode": "deep_pool400",
+    "context_ms": 1107.328,
+    "tokens": 3959,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-28",
+    "category": "open-domain",
+    "mode": "temporal_pack",
+    "context_ms": 1031.053,
+    "tokens": 3954,
+    "gold_n": 1,
+    "pack_n": 1
+  },
+  {
+    "qid": "7-28",
+    "category": "open-domain",
+    "mode": "adaptive2_4k",
+    "context_ms": 1498.087,
+    "tokens": 3954,
+    "gold_n": 1,
+    "pack_n": 1
+  }
+]

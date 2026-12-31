@@ -1,0 +1,605 @@
+[
+  {
+    "locale": "en",
+    "kind": "iso",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "en",
+    "kind": "localized_absolute",
+    "expected": "2024-05-06",
+    "baseline": "2024-05-06",
+    "candidate": "2024-05-06",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "en",
+    "kind": "relative_past",
+    "expected": "2024-05-06",
+    "baseline": "2024-05-06",
+    "candidate": "2024-05-06",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "en",
+    "kind": "relative_future",
+    "expected": "2024-05-08",
+    "baseline": "2024-05-08",
+    "candidate": "2024-05-08",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "en",
+    "kind": "ambiguous_numeric",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "en",
+    "kind": "invalid",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "en",
+    "kind": "multiple",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hi",
+    "kind": "iso",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hi",
+    "kind": "localized_absolute",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hi",
+    "kind": "relative_past",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hi",
+    "kind": "relative_future",
+    "expected": "2024-05-08",
+    "baseline": "None",
+    "candidate": "2024-05-08",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hi",
+    "kind": "ambiguous_numeric",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hi",
+    "kind": "invalid",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hi",
+    "kind": "multiple",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "or",
+    "kind": "iso",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "or",
+    "kind": "localized_absolute",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "or",
+    "kind": "relative_past",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "or",
+    "kind": "relative_future",
+    "expected": "2024-05-08",
+    "baseline": "None",
+    "candidate": "2024-05-08",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "or",
+    "kind": "ambiguous_numeric",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "or",
+    "kind": "invalid",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "or",
+    "kind": "multiple",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "es",
+    "kind": "iso",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "es",
+    "kind": "localized_absolute",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "es",
+    "kind": "relative_past",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "es",
+    "kind": "relative_future",
+    "expected": "2024-05-08",
+    "baseline": "None",
+    "candidate": "2024-05-08",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "es",
+    "kind": "ambiguous_numeric",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "es",
+    "kind": "invalid",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "es",
+    "kind": "multiple",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "de",
+    "kind": "iso",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "de",
+    "kind": "localized_absolute",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "de",
+    "kind": "relative_past",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "de",
+    "kind": "relative_future",
+    "expected": "2024-05-08",
+    "baseline": "None",
+    "candidate": "2024-05-08",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "de",
+    "kind": "ambiguous_numeric",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "de",
+    "kind": "invalid",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "de",
+    "kind": "multiple",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "fr",
+    "kind": "iso",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "fr",
+    "kind": "localized_absolute",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "fr",
+    "kind": "relative_past",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "fr",
+    "kind": "relative_future",
+    "expected": "2024-05-08",
+    "baseline": "None",
+    "candidate": "2024-05-08",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "fr",
+    "kind": "ambiguous_numeric",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "fr",
+    "kind": "invalid",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "fr",
+    "kind": "multiple",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "zh",
+    "kind": "iso",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "zh",
+    "kind": "localized_absolute",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "zh",
+    "kind": "relative_past",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "zh",
+    "kind": "relative_future",
+    "expected": "2024-05-08",
+    "baseline": "None",
+    "candidate": "2024-05-08",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "zh",
+    "kind": "ambiguous_numeric",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "zh",
+    "kind": "invalid",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "zh",
+    "kind": "multiple",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "ar",
+    "kind": "iso",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "ar",
+    "kind": "localized_absolute",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "ar",
+    "kind": "relative_past",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "ar",
+    "kind": "relative_future",
+    "expected": "2024-05-08",
+    "baseline": "None",
+    "candidate": "2024-05-08",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "ar",
+    "kind": "ambiguous_numeric",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "ar",
+    "kind": "invalid",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "ar",
+    "kind": "multiple",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hinglish",
+    "kind": "iso",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hinglish",
+    "kind": "localized_absolute",
+    "expected": "2024-05-06",
+    "baseline": "2024-05-06",
+    "candidate": "2024-05-06",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hinglish",
+    "kind": "relative_past",
+    "expected": "2024-05-06",
+    "baseline": "None",
+    "candidate": "2024-05-06",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hinglish",
+    "kind": "relative_future",
+    "expected": "2024-05-08",
+    "baseline": "None",
+    "candidate": "2024-05-08",
+    "baseline_correct": false,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hinglish",
+    "kind": "ambiguous_numeric",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hinglish",
+    "kind": "invalid",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hinglish",
+    "kind": "multiple",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hi",
+    "kind": "ambiguous_relative",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "or",
+    "kind": "ambiguous_relative",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "hinglish",
+    "kind": "ambiguous_relative",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  },
+  {
+    "locale": "unknown",
+    "kind": "unknown_locale",
+    "expected": "None",
+    "baseline": "None",
+    "candidate": "None",
+    "baseline_correct": true,
+    "candidate_correct": true
+  }
+]

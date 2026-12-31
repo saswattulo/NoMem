@@ -1,0 +1,559 @@
+{
+  "parity": {
+    "passed": 210,
+    "n": 210
+  },
+  "context_builds": 10575,
+  "budget_overruns": 0,
+  "foreign": 0,
+  "by_kind": {
+    "domain": {
+      "baseline_potion4k": {
+        "n": 300,
+        "r1": 0.48,
+        "r5": 0.8066666666666666,
+        "context_recall": 1,
+        "mean_tokens": 1567.6633333333334
+      },
+      "gated_profile512_else_potion4k": {
+        "n": 300,
+        "r1": 0.78,
+        "r5": 0.9033333333333333,
+        "context_recall": 1,
+        "mean_tokens": 582.4666666666667
+      },
+      "gated_n": 200,
+      "fixed_modes": {
+        "rules-512": {
+          "n": 300,
+          "r1": 0.5333333333333333,
+          "r5": 0.96,
+          "context_recall": 1,
+          "mean_tokens": 309.69
+        },
+        "rules-1000": {
+          "n": 300,
+          "r1": 0.5333333333333333,
+          "r5": 0.96,
+          "context_recall": 1,
+          "mean_tokens": 420.03
+        },
+        "rules-4000": {
+          "n": 300,
+          "r1": 0.5333333333333333,
+          "r5": 0.96,
+          "context_recall": 1,
+          "mean_tokens": 775.6266666666667
+        },
+        "hash-512": {
+          "n": 300,
+          "r1": 0.5166666666666667,
+          "r5": 0.9366666666666666,
+          "context_recall": 0.9933333333333333,
+          "mean_tokens": 410.7133333333333
+        },
+        "hash-1000": {
+          "n": 300,
+          "r1": 0.5166666666666667,
+          "r5": 0.9366666666666666,
+          "context_recall": 1,
+          "mean_tokens": 544.29
+        },
+        "hash-4000": {
+          "n": 300,
+          "r1": 0.5166666666666667,
+          "r5": 0.9366666666666666,
+          "context_recall": 1,
+          "mean_tokens": 884.58
+        },
+        "potion-512": {
+          "n": 300,
+          "r1": 0.48,
+          "r5": 0.8066666666666666,
+          "context_recall": 0.9866666666666667,
+          "mean_tokens": 452.06
+        },
+        "potion-1000": {
+          "n": 300,
+          "r1": 0.48,
+          "r5": 0.8066666666666666,
+          "context_recall": 1,
+          "mean_tokens": 888.22
+        },
+        "potion-4000": {
+          "n": 300,
+          "r1": 0.48,
+          "r5": 0.8066666666666666,
+          "context_recall": 1,
+          "mean_tokens": 1567.6633333333334
+        },
+        "profile_fusion-512": {
+          "n": 300,
+          "r1": 0.78,
+          "r5": 0.9033333333333333,
+          "context_recall": 0.9966666666666667,
+          "mean_tokens": 452.0733333333333
+        },
+        "profile_fusion-1000": {
+          "n": 300,
+          "r1": 0.78,
+          "r5": 0.9033333333333333,
+          "context_recall": 1,
+          "mean_tokens": 888.22
+        },
+        "profile_fusion-4000": {
+          "n": 300,
+          "r1": 0.78,
+          "r5": 0.9033333333333333,
+          "context_recall": 1,
+          "mean_tokens": 1567.6633333333334
+        },
+        "profile_strict-512": {
+          "n": 300,
+          "r1": 0.78,
+          "r5": 0.9033333333333333,
+          "context_recall": 0.9966666666666667,
+          "mean_tokens": 210.00333333333333
+        },
+        "profile_strict-1000": {
+          "n": 300,
+          "r1": 0.78,
+          "r5": 0.9033333333333333,
+          "context_recall": 1,
+          "mean_tokens": 354.89666666666665
+        },
+        "profile_strict-4000": {
+          "n": 300,
+          "r1": 0.78,
+          "r5": 0.9033333333333333,
+          "context_recall": 1,
+          "mean_tokens": 582.4666666666667
+        }
+      },
+      "paired_variants": {
+        "literal": {
+          "rules": {
+            "n": 100,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 573.84
+          },
+          "hash": {
+            "n": 100,
+            "r1": 0.91,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 556.89
+          },
+          "potion": {
+            "n": 100,
+            "r1": 0.77,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 888
+          },
+          "profile_fusion": {
+            "n": 100,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 888
+          },
+          "profile_strict": {
+            "n": 100,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 88.5
+          }
+        },
+        "profile_alias": {
+          "rules": {
+            "n": 100,
+            "r1": 0.32,
+            "r5": 0.93,
+            "context_recall": 1,
+            "mean_tokens": 346.73
+          },
+          "hash": {
+            "n": 100,
+            "r1": 0.34,
+            "r5": 0.94,
+            "context_recall": 1,
+            "mean_tokens": 557.52
+          },
+          "potion": {
+            "n": 100,
+            "r1": 0.33,
+            "r5": 0.71,
+            "context_recall": 1,
+            "mean_tokens": 888.97
+          },
+          "profile_fusion": {
+            "n": 100,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 888.97
+          },
+          "profile_strict": {
+            "n": 100,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 88.5
+          }
+        },
+        "unseen": {
+          "rules": {
+            "n": 100,
+            "r1": 0.28,
+            "r5": 0.95,
+            "context_recall": 1,
+            "mean_tokens": 339.52
+          },
+          "hash": {
+            "n": 100,
+            "r1": 0.3,
+            "r5": 0.87,
+            "context_recall": 1,
+            "mean_tokens": 518.46
+          },
+          "potion": {
+            "n": 100,
+            "r1": 0.34,
+            "r5": 0.71,
+            "context_recall": 1,
+            "mean_tokens": 887.69
+          },
+          "profile_fusion": {
+            "n": 100,
+            "r1": 0.34,
+            "r5": 0.71,
+            "context_recall": 1,
+            "mean_tokens": 887.69
+          },
+          "profile_strict": {
+            "n": 100,
+            "r1": 0.34,
+            "r5": 0.71,
+            "context_recall": 1,
+            "mean_tokens": 887.69
+          }
+        }
+      }
+    },
+    "language": {
+      "baseline_potion4k": {
+        "n": 405,
+        "r1": 0.4962962962962963,
+        "r5": 0.9061728395061729,
+        "context_recall": 1,
+        "mean_tokens": 1132.874074074074
+      },
+      "gated_profile512_else_potion4k": {
+        "n": 405,
+        "r1": 0.7432098765432099,
+        "r5": 0.9506172839506173,
+        "context_recall": 1,
+        "mean_tokens": 509.6666666666667
+      },
+      "gated_n": 243,
+      "fixed_modes": {
+        "rules-512": {
+          "n": 405,
+          "r1": 0.4962962962962963,
+          "r5": 1,
+          "context_recall": 1,
+          "mean_tokens": 231.14567901234568
+        },
+        "rules-1000": {
+          "n": 405,
+          "r1": 0.4962962962962963,
+          "r5": 1,
+          "context_recall": 1,
+          "mean_tokens": 359.13827160493827
+        },
+        "rules-4000": {
+          "n": 405,
+          "r1": 0.4962962962962963,
+          "r5": 1,
+          "context_recall": 1,
+          "mean_tokens": 493.7506172839506
+        },
+        "hash-512": {
+          "n": 405,
+          "r1": 0.4740740740740741,
+          "r5": 0.9827160493827161,
+          "context_recall": 1,
+          "mean_tokens": 400.4246913580247
+        },
+        "hash-1000": {
+          "n": 405,
+          "r1": 0.4740740740740741,
+          "r5": 0.9827160493827161,
+          "context_recall": 1,
+          "mean_tokens": 515.2666666666667
+        },
+        "hash-4000": {
+          "n": 405,
+          "r1": 0.4740740740740741,
+          "r5": 0.9827160493827161,
+          "context_recall": 1,
+          "mean_tokens": 650.3728395061728
+        },
+        "potion-512": {
+          "n": 405,
+          "r1": 0.4962962962962963,
+          "r5": 0.9061728395061729,
+          "context_recall": 1,
+          "mean_tokens": 443.29382716049383
+        },
+        "potion-1000": {
+          "n": 405,
+          "r1": 0.4962962962962963,
+          "r5": 0.9061728395061729,
+          "context_recall": 1,
+          "mean_tokens": 881.8938271604939
+        },
+        "potion-4000": {
+          "n": 405,
+          "r1": 0.4962962962962963,
+          "r5": 0.9061728395061729,
+          "context_recall": 1,
+          "mean_tokens": 1132.874074074074
+        },
+        "profile_fusion-512": {
+          "n": 405,
+          "r1": 0.7432098765432099,
+          "r5": 0.9506172839506173,
+          "context_recall": 1,
+          "mean_tokens": 443.29382716049383
+        },
+        "profile_fusion-1000": {
+          "n": 405,
+          "r1": 0.7432098765432099,
+          "r5": 0.9506172839506173,
+          "context_recall": 1,
+          "mean_tokens": 881.8938271604939
+        },
+        "profile_fusion-4000": {
+          "n": 405,
+          "r1": 0.7432098765432099,
+          "r5": 0.9506172839506173,
+          "context_recall": 1,
+          "mean_tokens": 1132.874074074074
+        },
+        "profile_strict-512": {
+          "n": 405,
+          "r1": 0.7432098765432099,
+          "r5": 0.9506172839506173,
+          "context_recall": 1,
+          "mean_tokens": 229.00493827160494
+        },
+        "profile_strict-1000": {
+          "n": 405,
+          "r1": 0.7432098765432099,
+          "r5": 0.9506172839506173,
+          "context_recall": 1,
+          "mean_tokens": 405.78024691358024
+        },
+        "profile_strict-4000": {
+          "n": 405,
+          "r1": 0.7432098765432099,
+          "r5": 0.9506172839506173,
+          "context_recall": 1,
+          "mean_tokens": 509.6666666666667
+        }
+      },
+      "paired_variants": {
+        "cross_known": {
+          "rules": {
+            "n": 81,
+            "r1": 0.4074074074074074,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 303.7283950617284
+          },
+          "hash": {
+            "n": 81,
+            "r1": 0.30864197530864196,
+            "r5": 0.9876543209876543,
+            "context_recall": 1,
+            "mean_tokens": 506.14814814814815
+          },
+          "potion": {
+            "n": 81,
+            "r1": 0.3333333333333333,
+            "r5": 0.9382716049382716,
+            "context_recall": 1,
+            "mean_tokens": 883.925925925926
+          },
+          "profile_fusion": {
+            "n": 81,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 883.925925925926
+          },
+          "profile_strict": {
+            "n": 81,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 86.55555555555556
+          }
+        },
+        "cross_unseen": {
+          "rules": {
+            "n": 81,
+            "r1": 0.3333333333333333,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 282.8888888888889
+          },
+          "hash": {
+            "n": 81,
+            "r1": 0.345679012345679,
+            "r5": 0.9876543209876543,
+            "context_recall": 1,
+            "mean_tokens": 510.82716049382714
+          },
+          "potion": {
+            "n": 81,
+            "r1": 0.35802469135802467,
+            "r5": 0.9012345679012346,
+            "context_recall": 1,
+            "mean_tokens": 884.0617283950618
+          },
+          "profile_fusion": {
+            "n": 81,
+            "r1": 0.35802469135802467,
+            "r5": 0.9012345679012346,
+            "context_recall": 1,
+            "mean_tokens": 884.0617283950618
+          },
+          "profile_strict": {
+            "n": 81,
+            "r1": 0.35802469135802467,
+            "r5": 0.9012345679012346,
+            "context_recall": 1,
+            "mean_tokens": 884.0617283950618
+          }
+        },
+        "literal": {
+          "rules": {
+            "n": 81,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 551.9753086419753
+          },
+          "hash": {
+            "n": 81,
+            "r1": 0.9876543209876543,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 509.04938271604937
+          },
+          "potion": {
+            "n": 81,
+            "r1": 0.9259259259259259,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 873.1851851851852
+          },
+          "profile_fusion": {
+            "n": 81,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 873.1851851851852
+          },
+          "profile_strict": {
+            "n": 81,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 86.55555555555556
+          }
+        },
+        "profile_alias": {
+          "rules": {
+            "n": 81,
+            "r1": 0.43209876543209874,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 357.2345679012346
+          },
+          "hash": {
+            "n": 81,
+            "r1": 0.4567901234567901,
+            "r5": 0.9629629629629629,
+            "context_recall": 1,
+            "mean_tokens": 555.9753086419753
+          },
+          "potion": {
+            "n": 81,
+            "r1": 0.5061728395061729,
+            "r5": 0.8395061728395061,
+            "context_recall": 1,
+            "mean_tokens": 883.1234567901234
+          },
+          "profile_fusion": {
+            "n": 81,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 883.1234567901234
+          },
+          "profile_strict": {
+            "n": 81,
+            "r1": 1,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 86.55555555555556
+          }
+        },
+        "unseen": {
+          "rules": {
+            "n": 81,
+            "r1": 0.30864197530864196,
+            "r5": 1,
+            "context_recall": 1,
+            "mean_tokens": 299.8641975308642
+          },
+          "hash": {
+            "n": 81,
+            "r1": 0.2716049382716049,
+            "r5": 0.9753086419753086,
+            "context_recall": 1,
+            "mean_tokens": 494.3333333333333
+          },
+          "potion": {
+            "n": 81,
+            "r1": 0.35802469135802467,
+            "r5": 0.8518518518518519,
+            "context_recall": 1,
+            "mean_tokens": 885.1728395061729
+          },
+          "profile_fusion": {
+            "n": 81,
+            "r1": 0.35802469135802467,
+            "r5": 0.8518518518518519,
+            "context_recall": 1,
+            "mean_tokens": 885.1728395061729
+          },
+          "profile_strict": {
+            "n": 81,
+            "r1": 0.35802469135802467,
+            "r5": 0.8518518518518519,
+            "context_recall": 1,
+            "mean_tokens": 885.1728395061729
+          }
+        }
+      }
+    }
+  }
+}
