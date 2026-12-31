@@ -238,7 +238,7 @@ Dates are when the decision was made. "PR" numbers refer to
   the repo, per the no-raw-text convention), unlike the 2026-12-21 sweep's
   rows, which were never saved anywhere and blocked a wrong-answer
   breakdown (PR #83). See
-  [research/2026-12-26-deep-retrieval-qa-run](../research/2026-12-26-deep-retrieval-qa-run/README.md).
+  [research/2026-12-26-deep-retrieval-qa-run](https://github.com/saswattulo/NoMem/tree/main/research/2026-12-26-deep-retrieval-qa-run).
 
 - **2026-12-22: Add `NoMem.deep_retrieval()`, an opt-in classmethod preset
   for the best-measured 4K/retrieval_top_k=200 config.** Equivalent to
@@ -264,7 +264,7 @@ Dates are when the decision was made. "PR" numbers refer to
   lost-in-the-middle-style effect consistent with the 2026-12-05 failure
   analysis. No production defaults changed (`retrieval_top_k` default stays
   30); this only used the new opt-in CLI flags for an experiment. See
-  [research/2026-12-21-locomo-budget-qa-sweep.md](../research/2026-12-21-locomo-budget-qa-sweep.md).
+  [research/2026-12-21-locomo-budget-qa-sweep.md](https://github.com/saswattulo/NoMem/blob/main/research/2026-12-21-locomo-budget-qa-sweep.md).
 
 - **2026-12-21: Confirmed PR #71 (query-aware archival allocation) and PR
   #72 (cost-aware packing) together change nothing for default callers.**
@@ -280,7 +280,7 @@ Dates are when the decision was made. "PR" numbers refer to
   config landed close together; confirming the combination introduces no
   regression is cheap (no LLM, no cost) and catches an interaction a
   single-PR review could miss. See
-  [research/2026-12-21-post-merge-sweep](../research/2026-12-21-post-merge-sweep/README.md).
+  [research/2026-12-21-post-merge-sweep](https://github.com/saswattulo/NoMem/tree/main/research/2026-12-21-post-merge-sweep).
 
 - **2026-12-21: Keep cost-aware archival packing opt-in.**
   `packing_strategy="cost"` discounts raw hit relevance by the fourth root
