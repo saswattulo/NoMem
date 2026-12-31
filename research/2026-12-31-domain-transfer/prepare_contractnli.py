@@ -15,9 +15,13 @@ def convert(data, split):
         seen.add(doc_id)
         text = doc["text"]
         messages = []
+        blank = set()
         for i, (start, end) in enumerate(doc["spans"]):
-            if not 0 <= start < end <= len(text) or not text[start:end].strip():
+            if not 0 <= start < end <= len(text):
                 raise ValueError(f"invalid span {doc_id}:{i}")
+            if not text[start:end].strip():
+                blank.add(str(i))
+                continue
             messages.append({"id": str(i), "text": text[start:end]})
         annotations = doc["annotation_sets"]
         if len(annotations) != 1:
@@ -28,10 +32,12 @@ def convert(data, split):
             if label not in {"Entailment", "Contradiction", "NotMentioned"}:
                 raise ValueError(f"unknown choice {label}")
             gold = [str(i) for i in ann["spans"]]
-            if any(not 0 <= i < len(messages) for i in ann["spans"]):
+            if any(not 0 <= i < len(doc["spans"]) for i in ann["spans"]):
                 raise ValueError(f"invalid gold index {doc_id}:{key}")
             if bool(gold) != (label != "NotMentioned"):
                 raise ValueError(f"gold/label mismatch {doc_id}:{key}")
+            if blank.intersection(gold):
+                continue  # exclude the whole unmappable query, never shorten gold
             queries.append({"id": key, "text": labels[key]["hypothesis"],
                             "label": label, "gold": gold})
         yield {"domain": "legal", "split": split, "corpus_id": f"contract-{doc_id}",
@@ -49,7 +55,7 @@ def main():
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("x", encoding="utf-8") as f:
         for row in rows:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            f.write(json.dumps(row, ensure_ascii=True) + "\n")
     print(json.dumps({"source_sha256": hashlib.sha256(raw).hexdigest(),
                       "split": args.split, "documents": len(rows),
                       "queries": sum(len(r["queries"]) for r in rows)}))

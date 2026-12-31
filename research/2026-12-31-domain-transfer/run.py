@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import platform
+import resource
 import random
 import re
 import statistics
@@ -140,7 +141,14 @@ def run_corpus(corpus, mode, budget, counter, embedder, profile):
                              candidates=len(ranked), packed=len(packed),
                              tokens=ctx.tokens_used, budget=budget, mode=mode,
                              profile_expanded=expanded, search_ms=search_ms, context_ms=context_ms,
-                             ingest_ms=ingest_ms))
+                             ingest_ms=ingest_ms, spans=len(id_map), first_query=not rows, hits=len(gold & packed)))
+            if corpus["domain"] in {"finance","biomedical"}:
+                # Independent coarse location metric. Never award span credit for page matches.
+                locations = set(q.get("pages", [])) or {x.split(":")[0] for x in gold}
+                def coarse(ids):
+                    return len(locations & {x.split(":")[0] for x in ids}) / len(locations)
+                rows[-1].update(location_n=len(locations), location_recall=coarse(packed),
+                                location_r200=coarse(ranked), location_complete=coarse(packed)==1)
         return rows
     finally:
         # Store-scoped cached matrices cannot survive closing an experiment corpus.
@@ -212,7 +220,7 @@ def main():
         "input_sha256": hashlib.sha256(args.input.read_bytes()).hexdigest(),
         "profile_sha256": hashlib.sha256(args.profile.read_bytes()).hexdigest() if args.profile else None,
         "python": platform.python_version(), "seed": args.seed, "counter": counter.signature(),
-        "mode": args.mode, "model": args.model, "split": args.split, "budget": args.budget,
+        "mode": args.mode, "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, "model": Path(args.model).name if args.model else None, "split": args.split, "budget": args.budget,
         "scope": "user", "corpora": len(corpora), "api_calls": 0, "api_cost_usd": 0,
         "by_domain": {d: summary([r for r in rows if r["domain"] == d]) for d in sorted({r["domain"] for r in rows})},
         "overall": summary(rows)}
