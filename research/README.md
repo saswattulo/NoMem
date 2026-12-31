@@ -142,3 +142,9 @@ next.
   (77.99 J, 56.61 F1) — essentially flat vs the potion-embedder baseline
   (77.92 J), despite bge-small packing more evidence; doesn't support
   switching the default embedder for accuracy.
+
+- [`2026-12-31-multi-tenant-scale/`](2026-12-31-multi-tenant-scale/)
+  — NoMem 0.10.0 native SQLite scale pilot: 1,000 tenants, 199,900 stored
+  messages (one 100k-message tenant), exact and common-topic retrieval,
+  eight-reader concurrency, and full-run resource estimates. Quantifies the
+  shared-FTS bottleneck; 100M balanced workload was not run.

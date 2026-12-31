@@ -1,0 +1,44 @@
+ingested 5,000 at 229.5 msg/s; db=5.0 MB
+ingested 10,000 at 222.1 msg/s; db=9.8 MB
+STAGE {"name": "balanced_10", "messages": 10000, "active_users": 1000, "min_per_user": 10, "max_per_user": 10, "ingest_wall_through_stage_s": 44.312, "ingest_stage_rate_messages_s": 227.18, "write": {"n": 10000, "p50_ms": 3.294, "p95_ms": 9.888, "p99_ms": 20.993, "mean_ms": 4.402, "max_ms": 219.861}, "db_bytes": 9818112, "bytes_per_msg": 981.81, "average_content_chars": 113.42, "rss_before_queries_mib": {"VmHWM": 33.98, "VmRSS": 33.98}, "read": {"exact_record": {"queries": 60, "search": {"n": 60, "p50_ms": 6.211, "p95_ms": 12.958, "p99_ms": 21.831, "mean_ms": 7.479, "max_ms": 23.066}, "context": {"n": 60, "p50_ms": 6.259, "p95_ms": 12.972, "p99_ms": 14.497, "mean_ms": 7.136, "max_ms": 14.947}, "target_in_top10": 60, "target_in_context": 60, "scope_leak_operations": 0, "budget_overruns": 0}, "broad_topic": {"queries": 40, "search": {"n": 40, "p50_ms": 7.483, "p95_ms": 17.715, "p99_ms": 17.796, "mean_ms": 8.922, "max_ms": 18.562}, "context": {"n": 40, "p50_ms": 8.414, "p95_ms": 16.832, "p99_ms": 25.178, "mean_ms": 10.01, "max_ms": 36.543}, "target_in_top10": 40, "target_in_context": 40, "scope_leak_operations": 0, "budget_overruns": 0}}, "rss_after_queries_mib": {"VmHWM": 34.27, "VmRSS": 34.27}, "row_count_verified": 10000, "user_count_verified": 1000, "integrity": "ok"}
+ingested 15,000 at 195.8 msg/s; db=14.8 MB
+resume=True; initial_messages=15,889; synchronous=1; target=199,900
+ingested 20,889 at 589.5 msg/s; db=21.0 MB
+ingested 25,889 at 601.1 msg/s; db=26.2 MB
+ingested 30,889 at 633.7 msg/s; db=30.7 MB
+ingested 35,889 at 621.5 msg/s; db=35.9 MB
+ingested 40,889 at 650.3 msg/s; db=40.8 MB
+ingested 45,889 at 617.4 msg/s; db=45.8 MB
+ingested 50,889 at 610.9 msg/s; db=52.1 MB
+ingested 55,889 at 770.0 msg/s; db=55.9 MB
+ingested 60,889 at 890.9 msg/s; db=61.0 MB
+ingested 65,889 at 663.0 msg/s; db=66.0 MB
+ingested 70,889 at 599.1 msg/s; db=71.1 MB
+ingested 75,889 at 598.7 msg/s; db=76.1 MB
+ingested 80,889 at 567.4 msg/s; db=81.4 MB
+ingested 85,889 at 636.7 msg/s; db=86.2 MB
+ingested 90,889 at 609.3 msg/s; db=91.3 MB
+ingested 95,889 at 618.0 msg/s; db=96.3 MB
+STAGE {"name": "balanced_100", "messages": 100000, "active_users": 1000, "min_per_user": 100, "max_per_user": 100, "ingest_wall_through_stage_s": 133.609, "ingest_stage_rate_messages_s": 633.29, "sqlite_synchronous": 1, "write": {"n": 84111, "p50_ms": 0.933, "p95_ms": 4.097, "p99_ms": 11.284, "mean_ms": 1.579, "max_ms": 270.925}, "db_bytes": 101740544, "bytes_per_msg": 1017.41, "average_content_chars": 113.42, "rss_before_queries_mib": {"VmHWM": 38.04, "VmRSS": 37.06}, "read": {"exact_record": {"queries": 60, "search": {"n": 60, "p50_ms": 7.808, "p95_ms": 11.61, "p99_ms": 12.828, "mean_ms": 8.189, "max_ms": 14.013}, "context": {"n": 60, "p50_ms": 8.78, "p95_ms": 15.174, "p99_ms": 16.148, "mean_ms": 9.405, "max_ms": 16.26}, "target_in_top10": 60, "target_in_context": 60, "scope_leak_operations": 0, "budget_overruns": 0}, "broad_topic": {"queries": 40, "search": {"n": 40, "p50_ms": 70.891, "p95_ms": 146.011, "p99_ms": 168.584, "mean_ms": 87.743, "max_ms": 215.099}, "context": {"n": 40, "p50_ms": 81.549, "p95_ms": 191.963, "p99_ms": 203.962, "mean_ms": 103.109, "max_ms": 241.104}, "target_in_top10": 40, "target_in_context": 40, "scope_leak_operations": 0, "budget_overruns": 0}, "remaining_tenants_exact": {"queries": 940, "search": {"n": 940, "p50_ms": 8.208, "p95_ms": 17.402, "p99_ms": 30.033, "mean_ms": 9.385, "max_ms": 60.249}, "context": {"n": 940, "p50_ms": 8.654, "p95_ms": 19.758, "p99_ms": 30.52, "mean_ms": 10.206, "max_ms": 242.927}, "target_in_top10": 940, "target_in_context": 940, "scope_leak_operations": 0, "budget_overruns": 0}}, "rss_after_queries_mib": {"VmHWM": 38.04, "VmRSS": 37.45}, "row_count_verified": 100000, "user_count_verified": 1000, "integrity": "ok"}
+ingested 100,889 at 135.2 msg/s; db=101.7 MB
+ingested 105,889 at 529.2 msg/s; db=106.5 MB
+STAGE {"name": "deep_user_10000", "messages": 109900, "active_users": 1000, "min_per_user": 100, "max_per_user": 10000, "ingest_wall_through_stage_s": 179.96, "ingest_stage_rate_messages_s": 543.84, "sqlite_synchronous": 1, "write": {"n": 9900, "p50_ms": 1.019, "p95_ms": 4.868, "p99_ms": 14.289, "mean_ms": 1.839, "max_ms": 84.421}, "db_bytes": 110579712, "bytes_per_msg": 1006.18, "average_content_chars": 113.42, "rss_before_queries_mib": {"VmHWM": 38.04, "VmRSS": 37.09}, "read": {"exact_record": {"queries": 60, "search": {"n": 60, "p50_ms": 8.061, "p95_ms": 11.199, "p99_ms": 12.532, "mean_ms": 8.167, "max_ms": 19.671}, "context": {"n": 60, "p50_ms": 8.307, "p95_ms": 12.657, "p99_ms": 13.231, "mean_ms": 8.625, "max_ms": 16.907}, "target_in_top10": 60, "target_in_context": 60, "scope_leak_operations": 0, "budget_overruns": 0}, "broad_topic": {"queries": 40, "search": {"n": 40, "p50_ms": 75.143, "p95_ms": 127.77, "p99_ms": 163.767, "mean_ms": 86.961, "max_ms": 168.103}, "context": {"n": 40, "p50_ms": 90.504, "p95_ms": 139.683, "p99_ms": 140.699, "mean_ms": 97.08, "max_ms": 150.586}, "target_in_top10": 39, "target_in_context": 39, "scope_leak_operations": 0, "budget_overruns": 0}, "deep_user_exact": {"queries": 20, "search": {"n": 20, "p50_ms": 0.624, "p95_ms": 3.524, "p99_ms": 3.524, "mean_ms": 1.125, "max_ms": 6.906}, "context": {"n": 20, "p50_ms": 0.85, "p95_ms": 3.719, "p99_ms": 3.719, "mean_ms": 1.527, "max_ms": 7.313}, "target_in_top10": 20, "target_in_context": 20, "scope_leak_operations": 0, "budget_overruns": 0}, "deep_user_broad": {"queries": 12, "search": {"n": 12, "p50_ms": 67.352, "p95_ms": 128.693, "p99_ms": 128.693, "mean_ms": 81.188, "max_ms": 137.096}, "context": {"n": 12, "p50_ms": 91.605, "p95_ms": 154.429, "p99_ms": 154.429, "mean_ms": 107.903, "max_ms": 161.336}, "target_in_top10": 0, "target_in_context": 0, "scope_leak_operations": 0, "budget_overruns": 0}}, "rss_after_queries_mib": {"VmHWM": 38.04, "VmRSS": 37.28}, "row_count_verified": 109900, "user_count_verified": 1000, "integrity": "ok"}
+ingested 110,889 at 242.4 msg/s; db=111.6 MB
+ingested 115,889 at 607.5 msg/s; db=116.6 MB
+ingested 120,889 at 597.6 msg/s; db=121.7 MB
+ingested 125,889 at 705.9 msg/s; db=126.9 MB
+ingested 130,889 at 663.7 msg/s; db=132.0 MB
+ingested 135,889 at 689.3 msg/s; db=137.1 MB
+ingested 140,889 at 637.8 msg/s; db=142.1 MB
+ingested 145,889 at 568.6 msg/s; db=147.4 MB
+ingested 150,889 at 572.2 msg/s; db=152.3 MB
+ingested 155,889 at 576.5 msg/s; db=157.4 MB
+ingested 160,889 at 598.3 msg/s; db=162.5 MB
+ingested 165,889 at 604.4 msg/s; db=167.6 MB
+ingested 170,889 at 677.9 msg/s; db=172.7 MB
+ingested 175,889 at 528.4 msg/s; db=177.8 MB
+ingested 180,889 at 502.5 msg/s; db=182.8 MB
+ingested 185,889 at 621.6 msg/s; db=187.9 MB
+ingested 190,889 at 573.5 msg/s; db=193.0 MB
+ingested 195,889 at 633.9 msg/s; db=198.1 MB
+STAGE {"name": "deep_user_100000", "messages": 199900, "active_users": 1000, "min_per_user": 100, "max_per_user": 100000, "ingest_wall_through_stage_s": 339.76, "ingest_stage_rate_messages_s": 610.86, "sqlite_synchronous": 1, "write": {"n": 90000, "p50_ms": 0.954, "p95_ms": 4.231, "p99_ms": 11.534, "mean_ms": 1.637, "max_ms": 184.122}, "db_bytes": 203526144, "bytes_per_msg": 1018.14, "average_content_chars": 113.42, "rss_before_queries_mib": {"VmHWM": 40.2, "VmRSS": 39.45}, "read": {"exact_record": {"queries": 60, "search": {"n": 60, "p50_ms": 9.363, "p95_ms": 15.895, "p99_ms": 19.611, "mean_ms": 10.241, "max_ms": 20.75}, "context": {"n": 60, "p50_ms": 10.484, "p95_ms": 19.066, "p99_ms": 24.553, "mean_ms": 11.369, "max_ms": 24.706}, "target_in_top10": 60, "target_in_context": 60, "scope_leak_operations": 0, "budget_overruns": 0}, "broad_topic": {"queries": 40, "search": {"n": 40, "p50_ms": 118.716, "p95_ms": 262.01, "p99_ms": 353.29, "mean_ms": 156.736, "max_ms": 416.343}, "context": {"n": 40, "p50_ms": 146.447, "p95_ms": 287.631, "p99_ms": 314.836, "mean_ms": 172.29, "max_ms": 336.919}, "target_in_top10": 39, "target_in_context": 39, "scope_leak_operations": 0, "budget_overruns": 0}, "deep_user_exact": {"queries": 20, "search": {"n": 20, "p50_ms": 0.488, "p95_ms": 1.128, "p99_ms": 1.128, "mean_ms": 0.919, "max_ms": 7.951}, "context": {"n": 20, "p50_ms": 0.75, "p95_ms": 1.861, "p99_ms": 1.861, "mean_ms": 1.052, "max_ms": 5.621}, "target_in_top10": 20, "target_in_context": 20, "scope_leak_operations": 0, "budget_overruns": 0}, "deep_user_broad": {"queries": 12, "search": {"n": 12, "p50_ms": 158.345, "p95_ms": 334.878, "p99_ms": 334.878, "mean_ms": 198.558, "max_ms": 361.014}, "context": {"n": 12, "p50_ms": 216.623, "p95_ms": 329.987, "p99_ms": 329.987, "mean_ms": 243.565, "max_ms": 418.53}, "target_in_top10": 0, "target_in_context": 0, "scope_leak_operations": 0, "budget_overruns": 0}}, "rss_after_queries_mib": {"VmHWM": 40.2, "VmRSS": 39.45}, "row_count_verified": 199900, "user_count_verified": 1000, "integrity": "ok"}
