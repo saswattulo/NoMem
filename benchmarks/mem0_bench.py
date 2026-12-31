@@ -243,7 +243,7 @@ class NoMemRunner:
     def __init__(self, embedder: str | None, vector_weight: float | None = None):
         from nomem import NoMem
         self._NoMem = NoMem
-        self.kw = {}
+        self.kw = {"guard_memories": False}
         if vector_weight is not None:
             from nomem.retrieval import RetrievalConfig
             cfg = RetrievalConfig()

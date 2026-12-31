@@ -102,7 +102,7 @@ def run(data_path: Path = DEFAULT_DATA, budget: int = 1000, ks=(5, 10),
         limit: int | None = None, mem_kwargs=None, progress: bool = False) -> dict:
     data = json.loads(Path(data_path).read_text())
     items = select(data, limit)
-    mem_kwargs = mem_kwargs or {}
+    mem_kwargs = {"guard_memories": False, **(mem_kwargs or {})}
     keys = [f"turn r@{k}" for k in ks] + [f"session r@{k}" for k in ks] \
         + [f"session all@{k}" for k in ks] + ["ctx"]
     per_type: dict = {t: {key: [] for key in keys} for t in TYPES}

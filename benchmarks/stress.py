@@ -58,7 +58,8 @@ def _filler(rng: random.Random) -> str:
 
 def scale(n: int, seed: int = 0, mem_kwargs=None) -> dict:
     rng = random.Random(seed)
-    mem = NoMem(max_tokens=800, counter=ApproxCounter(), core="You are helpful.", **(mem_kwargs or {}))
+    mem = NoMem(max_tokens=800, counter=ApproxCounter(), core="You are helpful.",
+                **{"guard_memories": False, **(mem_kwargs or {})})
     positions = sorted(rng.sample(range(n), len(FACTS)))
     plant = dict(zip(positions, FACTS))
     t0 = time.perf_counter()
@@ -104,7 +105,7 @@ def invariants(trials: int, seed: int = 1, mem_kwargs=None) -> dict:
             archival_max_ratio=rng.choice([0.0, 0.3, 0.6, 0.8, 1.0]),
             facts_ratio=rng.choice([0.0, 0.1, 0.3]),
             summary_ratio=rng.choice([0.0, 0.0, 0.1, 0.3]),
-            **(mem_kwargs or {}),
+            **{"guard_memories": False, **(mem_kwargs or {})},
         )
         msgs = []
         for i in range(rng.randint(0, 60)):

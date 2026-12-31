@@ -144,7 +144,7 @@ class NoMemSys:
     def __init__(self, embedder: bool, tmp: Path):
         from nomem import ApproxCounter, NoMem
         self._NoMem, self._Counter = NoMem, ApproxCounter
-        self.kw = {}
+        self.kw = {"guard_memories": False}
         if embedder:
             from nomem.embed import Model2VecEmbedder
             self.kw["embedder"] = Model2VecEmbedder()
