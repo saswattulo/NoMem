@@ -1,0 +1,91 @@
+{
+  "model_files": {
+    "config.json": "2a6ac0e9aaa356a68a5688070db78fc3a464fefe85d2f06a1905ce3718687553",
+    "model.safetensors": "f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2",
+    "modules.json": "a68dcbed0429dcdd5bfdca92b0b03cc30d09122c0a3fcf4758787d4b244e45b2",
+    "tokenizer.json": "e67e803f624fb4d67dea1c730d06e1067e1b14d830e2c2202569e3ef0f70bb50",
+    "tokenizer_config.json": "6725995e3ab3039857ff5bd99178a7cdf42863abb04449e7bb31feb1f55fe567"
+  },
+  "model2vec_version": "0.13.0",
+  "data_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "audit_sha256": "f298ef46263fada20688a1d672be37d4f488c6da3b19343eea55ae5c1b5fe55e",
+  "cohort": 282,
+  "arms": [
+    "baseline",
+    "hybrid3"
+  ],
+  "budget": 4000,
+  "pool": 200,
+  "guard_memories": false,
+  "counter": "ApproxCounter(chars_per_token=4.0)",
+  "answer_prompt_sha256": "55f2da1a41a2c12e5d2f9b6f637c4b26b3df69fcab54d9ecce9c3da3635cc870",
+  "judge_prompt_sha256": "bbe18264b54c98399c1052854adbc564d9c4953d1377a20b095b4c30ee29249b",
+  "contexts_sha256": "477b932be49fd9b24a06ddae50a102de56daba0453149c05eb5db50534f4e910",
+  "pricing": {
+    "model": "gpt-4o-mini",
+    "input_per_million": 0.15,
+    "output_per_million": 0.6,
+    "reader_prompt_tokens": 2486989,
+    "empty_answer_judge_tokens": 227546,
+    "uncached_input_estimate": 2732583,
+    "output_estimate": 13536,
+    "uncached_calls": 1128,
+    "unique_reader_requests": 561,
+    "projected_usd": 0.41800905,
+    "padded_usd": 0.6667270500000001
+  },
+  "evidence": {
+    "baseline": {
+      "eligible": 282,
+      "audit_flags": {
+        "none": 229,
+        "WRONG_CITATION": 25,
+        "HALLUCINATION": 20,
+        "INCOMPLETE": 2,
+        "AMBIGUOUS": 5,
+        "TEMPORAL_ERROR": 1
+      },
+      "calls": {
+        "1": 282
+      },
+      "mean_tokens": 3969.31914893617,
+      "max_tokens": 4000,
+      "median_ms": 114.91192699986641,
+      "p95_ms": 173.6498339996615,
+      "candidate_pct": 86.79648697285876,
+      "packed_pct": 76.30203477207957,
+      "complete": 144
+    },
+    "hybrid3": {
+      "eligible": 282,
+      "audit_flags": {
+        "none": 229,
+        "WRONG_CITATION": 25,
+        "HALLUCINATION": 20,
+        "INCOMPLETE": 2,
+        "AMBIGUOUS": 5,
+        "TEMPORAL_ERROR": 1
+      },
+      "calls": {
+        "5": 279,
+        "3": 3
+      },
+      "mean_tokens": 3970.45390070922,
+      "max_tokens": 4000,
+      "median_ms": 129.79860349969385,
+      "p95_ms": 179.4459190005,
+      "candidate_pct": 87.50317390294994,
+      "packed_pct": 76.26310766708303,
+      "complete": 144
+    }
+  },
+  "python": "3.12.14",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "model2vec": "0.13.0",
+    "model2vec-rs": "0.6.1",
+    "tiktoken": "0.14.0",
+    "openai": "3.77.0",
+    "tokenizers": "0.22.2"
+  }
+}
