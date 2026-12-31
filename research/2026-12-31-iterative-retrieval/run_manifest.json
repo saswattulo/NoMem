@@ -1,0 +1,49 @@
+{
+  "release": "0.10.0",
+  "source_commit": "e084817b0b43c5903451e8b5cf1ad8fd97deef57",
+  "python": "3.12.16",
+  "model2vec": "0.13.0",
+  "tokenizers": "0.23.3",
+  "numpy": "2.6.0",
+  "model": "minishlab/potion-base-8M",
+  "model_sha256": {
+    "tokenizer.json": "e67e803f624fb4d67dea1c730d06e1067e1b14d830e2c2202569e3ef0f70bb50",
+    "model.safetensors": "f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2",
+    "config.json": "2a6ac0e9aaa356a68a5688070db78fc3a464fefe85d2f06a1905ce3718687553"
+  },
+  "datasets": {
+    "locomo10.json": {
+      "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+      "source": "https://raw.githubusercontent.com/snap-research/locomo/3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376/data/locomo10.json"
+    },
+    "longmemeval_s_cleaned.json": {
+      "sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+      "source": "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/98d7416c24c778c2fee6e6f3006e7a073259d48f/longmemeval_s_cleaned.json"
+    },
+    "errors.json": {
+      "sha256": "f298ef46263fada20688a1d672be37d4f488c6da3b19343eea55ae5c1b5fe55e",
+      "source": "https://github.com/dial481/locomo-audit/blob/main/errors.json"
+    }
+  },
+  "config": {
+    "context_tokens": 4000,
+    "retrieval_top_k": 200,
+    "pool": 200,
+    "archival_ratio": "auto",
+    "counter": "ApproxCounter",
+    "embedding": "potion-base-8M",
+    "locomo_guard_memories": true,
+    "lme_guard_memories": false,
+    "timezone": "UTC",
+    "workers_locomo": 8,
+    "workers_lme": 2,
+    "OPENBLAS_NUM_THREADS": 1,
+    "OMP_NUM_THREADS": 1,
+    "TOKENIZERS_PARALLELISM": false,
+    "locomo_context_sample_per_conversation_category": 3,
+    "context_sample_seed": 20261231,
+    "lme_limit": 24
+  },
+  "actual_cost_usd": 0,
+  "paid_calls": 0
+}
