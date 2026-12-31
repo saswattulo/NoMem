@@ -513,6 +513,22 @@ Dates are when the decision was made. "PR" numbers refer to
   either cap loses only their oldest pin or weakest contradiction link, not
   the write itself. *Not done here:* rate-limiting write keys by volume
   (audit §2.8) — caps bound storage growth, not request-rate CPU cost.
+- **2026-12-31: `docker-compose.yml` requires `NOMEM_API_KEY`; the README/
+  `docs/server.md` Docker quickstarts pass it explicitly.** Caught while
+  preparing the 0.10.0 release that ships the insecure-bind refusal above:
+  the published image's default command binds `0.0.0.0` inside the
+  container's own network namespace (needed for the published port to work
+  at all), which the refusal now treats as non-loopback — so the exact
+  `docker run`/`docker compose up` one-liners in the docs would crash-loop
+  the container with no key configured. Fixed by making
+  `docker-compose.yml` read `${NOMEM_API_KEY:?...}` (compose itself refuses
+  to start with a clear message if it's unset) and updating both
+  quickstarts to pass `-e NOMEM_API_KEY=...`, with `--allow-insecure`
+  documented as the explicit opt-out for a local-only try. *Also added:*
+  Postgres-backed cases for the per-user cap tests above
+  (`tests/test_postgres.py`) — `tests/test_growth_caps.py` only covered
+  `SQLiteStore`, so the `postgres` CI job ran green without ever exercising
+  `PostgresStore`'s own eviction code.
 - **2026-12-22: A message's cached token count is checked against the active
   `TokenCounter`'s signature before it is trusted; a mismatch falls back to
   recomputing live instead of silently exceeding `max_tokens`.** Each

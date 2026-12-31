@@ -1,7 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 (2026-12-31)
 
+- **Fix:** the Docker quickstart in `README.md`/`docs/server.md` and the
+  default `docker-compose.yml` stopped working once servers refuse an
+  insecure bind (see below) — the published image always binds `0.0.0.0`
+  inside its network namespace so the port mapping works, which the new
+  check now treats as non-loopback, so a plain `docker run`/`docker compose
+  up` with no key crash-looped. `docker-compose.yml` now requires
+  `NOMEM_API_KEY` (compose refuses to start the container with a clear
+  message if it's unset, rather than the container doing so); the README
+  and `docs/server.md` quickstarts now pass `-e NOMEM_API_KEY=...` and
+  mention `--allow-insecure` for a local-only try without a key.
+- **Tests:** added Postgres-backed cases for the per-user fact/conflict
+  caps below (`tests/test_postgres.py`) — the existing
+  `tests/test_growth_caps.py` only exercised `SQLiteStore`, so the `postgres`
+  CI job ran the whole suite but never actually exercised
+  `PostgresStore.upsert_fact`/`add_conflict` eviction.
 - **`guard_memories` now defaults to `True` in `NoMem`** (it already defaulted
   to `True` in `MemoryService`). A stored prompt-injection audit found the
   guard genuinely off by default in the library, and only the retrieved

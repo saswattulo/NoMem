@@ -12,16 +12,22 @@ Both store everything in one SQLite file (`--db`, default `nomem.db`).
 ## Docker
 
 ```bash
-docker run -p 8420:8420 -v nomem-data:/data ghcr.io/saswattulo/nomem:latest
+docker run -p 8420:8420 -v nomem-data:/data -e NOMEM_API_KEY=changeme \
+  ghcr.io/saswattulo/nomem:latest
 ```
 
 Published from `Dockerfile` on every release (see [`docker-compose.yml`](https://github.com/saswattulo/NoMem/blob/main/docker-compose.yml)
-for local use). The image runs `nomem serve` by default; override the
-command to run `mcp` instead, e.g. with `--transport sse --host 0.0.0.0` to
-reach it over the network rather than stdio. The SQLite file lives in `/data`
+for local use, which reads `NOMEM_API_KEY` from your shell or a `.env` file
+and refuses to start without it). The container always binds `0.0.0.0`
+inside its network namespace so the published port works, and nomem treats
+that as a non-loopback bind: `NOMEM_API_KEY` (or `NOMEM_KEYS`) is required
+to start it at all, not just recommended once you leave localhost. For a
+local-only try without a key, override the command with `--allow-insecure`,
+e.g. `... ghcr.io/saswattulo/nomem:latest serve --host 0.0.0.0 --port 8420 --allow-insecure`.
+The image runs `nomem serve` by default; override the command to run `mcp`
+instead, e.g. with `--transport sse --host 0.0.0.0` to reach it over the
+network rather than stdio. The SQLite file lives in `/data`
 (`NOMEM_DB=/data/nomem.db`); mount a volume there to keep it across restarts.
-Set `NOMEM_API_KEY` (or `NOMEM_KEYS`) before binding to anything but
-localhost.
 
 ## HTTP API
 

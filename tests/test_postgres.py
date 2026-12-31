@@ -250,3 +250,28 @@ def test_tenant_keys_are_isolated_on_postgres(pg):
     svc.erase_user(globex.store_user("alice", write=True))
     assert [h["content"] for h in svc.search("bank PIN", user_id=acme.store_user(None))] == [
         "My bank PIN is 4921."]
+
+
+def test_pinned_facts_are_capped_per_user_on_postgres(pg, monkeypatch):
+    import nomem.pg_store as PG
+
+    monkeypatch.setattr(PG, "MAX_PINNED_FACTS_PER_USER", 3)
+    store = pg()
+    for i in range(5):
+        store.upsert_fact("alice", f"k{i}", f"v{i}")
+    facts = store.get_facts("alice")
+    assert len(facts) == 3
+    assert set(facts) == {"k2", "k3", "k4"}
+
+
+def test_conflicts_are_capped_per_user_on_postgres(pg, monkeypatch):
+    import nomem.pg_store as PG
+
+    monkeypatch.setattr(PG, "MAX_CONFLICTS_PER_USER", 3)
+    store = pg()
+    for i in range(5):
+        store.add_conflict("alice", older_id=i * 2 + 1, newer_id=i * 2 + 2,
+                            kind="slot", detail=f"conflict {i}", confidence=0.5 + i * 0.01)
+    rows = store.conflicts("alice")
+    assert len(rows) == 3
+    assert {r["detail"] for r in rows} == {"conflict 2", "conflict 3", "conflict 4"}
