@@ -161,7 +161,7 @@ mem = NoMem.deep_retrieval(retrieval_top_k=50)  # override any preset field the 
 A convenience constructor for the best-measured LoCoMo configuration found
 in a 2026-12-21 budget/retrieval-depth sweep (J 78.5, F1 56.3, vs 74.9 J /
 54.4 F1 for the 1k default); see
-[`research/2026-12-21-locomo-budget-qa-sweep.md`](../research/2026-12-21-locomo-budget-qa-sweep.md)
+[`research/2026-12-21-locomo-budget-qa-sweep.md`](https://github.com/saswattulo/NoMem/blob/main/research/2026-12-21-locomo-budget-qa-sweep.md)
 for the full comparison across configs, including why 8k budgets measured
 *worse*. Any keyword argument `NoMem(...)` accepts can be passed to
 override a preset field; everything not named stays at the preset's value,
