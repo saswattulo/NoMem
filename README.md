@@ -98,14 +98,22 @@ const ctx = await nomem.context({ query: "where do I live?" });
 ### Docker
 
 ```bash
-docker run -p 8420:8420 -v nomem-data:/data ghcr.io/saswattulo/nomem:latest
+docker run -p 8420:8420 -v nomem-data:/data -e NOMEM_API_KEY=changeme \
+  ghcr.io/saswattulo/nomem:latest
 ```
 
-or `docker compose up` from a checkout. The image stores its SQLite file in
-`/data` (override with `NOMEM_DB`) and defaults to `nomem serve`; pass a
-different command to run the MCP server instead, e.g.
+or `NOMEM_API_KEY=changeme docker compose up` from a checkout (compose
+refuses to start without it). The container always binds `0.0.0.0` inside
+its network namespace so the published port works, which nomem now treats
+as a non-loopback bind: it refuses to start with no key configured, so
+`-e NOMEM_API_KEY=...` is required, not just recommended once you leave
+localhost. For a local-only try without a key, add `--allow-insecure` to the
+command instead, e.g.
+`docker run -p 8420:8420 ghcr.io/saswattulo/nomem:latest serve --host 0.0.0.0 --port 8420 --allow-insecure`.
+The image stores its SQLite file in `/data` (override with `NOMEM_DB`) and
+defaults to `nomem serve`; pass a different command to run the MCP server
+instead, e.g.
 `docker run -v nomem-data:/data ghcr.io/saswattulo/nomem:latest mcp --transport stdio`.
-Set `NOMEM_API_KEY` before exposing it beyond localhost.
 
 ## Results
 

@@ -6,8 +6,12 @@ services:
       - "8420:8420"
     volumes:
       - nomem-data:/data
-    # environment:
-    #   NOMEM_API_KEY: change-me   # required once this leaves localhost
+    environment:
+      # The container always binds 0.0.0.0 so the published port works, so
+      # nomem now refuses to start with no key configured. Set this in your
+      # shell or a .env file; compose refuses to start the container if it's
+      # unset, rather than leave the API open.
+      NOMEM_API_KEY: ${NOMEM_API_KEY:?set NOMEM_API_KEY (docs/server.md#docker)}
 
 volumes:
   nomem-data:
