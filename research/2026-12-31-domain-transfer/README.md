@@ -2,14 +2,14 @@
 date: 2026-12-31
 agent: ChatGPT (NoMem project research thread)
 area: benchmarks
-status: proposed
+status: tried
 related:
   - PR #100
   - PR #101
   - research/2026-12-25-deep-retrieval-evidence-audit/
   - research/2026-12-26-deep-retrieval-qa-run/
   - research/2026-12-26-embedder-comparison/
-summary: Preregister an evidence-first domain transfer evaluation; provide a runnable adapter, offline native context audit and paired analysis. Real data and paid reader outcomes remain pending.
+summary: Measured frozen legal transfer on a bounded cohort. See REPORT.md for execution status, exclusions and limitations.
 ---
 
 # Domain transfer: real evidence, frozen profiles and paid QA handoff
@@ -26,7 +26,7 @@ This protocol separates three claims:
 2. **Profile portability**: conditional query expansion and later typed record/relation hooks calibrated without changing the engine. One profile per domain; no test evidence, answers or gold-aware routing.
 3. **Longitudinal correctness**: separate authored and eventual licensed real temporal data with effective versus recorded time, amendments, correction, negation, ambiguity and isolation. Do not claim longitudinal results from document QA.
 
-The only currently executed tests are invented-format smoke checks. No real domain data, paid reader calls, production integration, deploy/merge, or clinical/legal/financial validation is claimed.
+This is the original preregistration. See [execution report](REPORT.md) for measured outcomes and [reproduction](REPRODUCE.md) for exact settings.
 
 ## Hypotheses and preregistered arms
 
