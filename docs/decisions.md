@@ -451,6 +451,29 @@ Dates are when the decision was made. "PR" numbers refer to
 
 ## Storage, scale and privacy
 
+- **2026-12-31: Servers refuse to bind a non-loopback host with no key, and a
+  write key can no longer grow one user's pinned facts or conflict table
+  without limit.** Same audit as the guard-default change (see the "Check
+  NoMem security and score audit" thread). Two findings, confirmed directly
+  against the code: `nomem serve --host 0.0.0.0` with no `--api-key`/`--keys`
+  only printed a warning and still started (so every caller became admin on
+  an open network); and `remember()`/`POST /v1/facts` and contradiction
+  detection had no cap at all, so a compromised or careless write key could
+  grow a user's `facts` or `conflicts` table without limit. Fixed by:
+  `serve()`, `mcp_server.run()` (`sse`/`streamable-http`) and
+  `inspector.serve()` raising `nomem.auth.InsecureBind` instead of warning,
+  unless an `api_key`/`KeyRing` is configured or `allow_insecure=True` is
+  passed explicitly (CLI: `--allow-insecure`); and `upsert_fact()`/
+  `add_conflict()` in both `SQLiteStore` and `PostgresStore` evicting the
+  least-recently-updated fact or lowest-confidence conflict once a user is
+  at `MAX_PINNED_FACTS_PER_USER` (500) / `MAX_CONFLICTS_PER_USER` (2,000).
+  *Why eviction and not a hard refusal:* consistent with the rest of
+  NoMem's budget philosophy (a context never errors out over budget, it
+  drops the lowest-priority item) and keeps `remember()`/conflict detection
+  from ever raising for an ordinary caller; a user genuinely running past
+  either cap loses only their oldest pin or weakest contradiction link, not
+  the write itself. *Not done here:* rate-limiting write keys by volume
+  (audit §2.8) — caps bound storage growth, not request-rate CPU cost.
 - **2026-12-22: A message's cached token count is checked against the active
   `TokenCounter`'s signature before it is trusted; a mismatch falls back to
   recomputing live instead of silently exceeding `max_tokens`.** Each
