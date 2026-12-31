@@ -1,0 +1,1180 @@
+{
+  "arms": {
+    "R": {
+      "input_sha256": "e29d152530453b84d033df67aa7708f5d08aa6bc253aeb39ed44af9286f6ee43",
+      "profile_sha256": null,
+      "python": "3.12.14",
+      "seed": 20261231,
+      "counter": "OpenAICounter(encoding=o200k_base)",
+      "mode": "rules",
+      "peak_rss_kib": 118244,
+      "model": null,
+      "split": "dev",
+      "budget": 4000,
+      "scope": "user",
+      "corpora": 8,
+      "api_calls": 0,
+      "api_cost_usd": 0,
+      "queries": 25,
+      "positive": 10,
+      "no_gold": 15,
+      "r1": 0.1,
+      "r5": 0.2,
+      "r20": 0.3,
+      "r200": 0.9666666666666667,
+      "context_recall": 0.2,
+      "all_evidence": 0.2,
+      "pooled_context_recall": 0.15384615384615385,
+      "mean_tokens": 3571.72,
+      "p50_context_ms": 5384.268390999978,
+      "p95_context_ms": 6524.630313999978,
+      "p95_search_ms": 10.667662000059863,
+      "expanded": 0,
+      "gaps": {
+        "packing": 7,
+        "candidate": 1,
+        "complete": 2
+      },
+      "location_recall": 0.5,
+      "location_complete": 0.48,
+      "location_r200": 0.9066666666666666,
+      "ingest_total_ms": 967.2510850000435,
+      "spans_per_second": 2415.0916305251753,
+      "search_p50_ms": 7.901782999852003,
+      "first_p50": 5335.598342500134,
+      "later_p50": 5384.268390999978,
+      "label": {
+        "numeric": {
+          "queries": 22,
+          "positive": 9,
+          "no_gold": 13,
+          "r1": 0.0,
+          "r5": 0.1111111111111111,
+          "r20": 0.2222222222222222,
+          "r200": 0.9629629629629629,
+          "context_recall": 0.1111111111111111,
+          "all_evidence": 0.1111111111111111,
+          "pooled_context_recall": 0.08333333333333333,
+          "mean_tokens": 3569.2727272727275,
+          "p50_context_ms": 5525.988782000127,
+          "p95_context_ms": 6524.630313999978,
+          "p95_search_ms": 10.431567000068753,
+          "expanded": 0,
+          "gaps": {
+            "packing": 7,
+            "candidate": 1,
+            "complete": 1
+          },
+          "location_recall": 0.4772727272727273,
+          "location_complete": 0.45454545454545453,
+          "location_r200": 0.8939393939393939
+        },
+        "other": {
+          "queries": 3,
+          "positive": 1,
+          "no_gold": 2,
+          "r1": 1.0,
+          "r5": 1.0,
+          "r20": 1.0,
+          "r200": 1.0,
+          "context_recall": 1.0,
+          "all_evidence": 1,
+          "pooled_context_recall": 1.0,
+          "mean_tokens": 3589.6666666666665,
+          "p50_context_ms": 5119.626307999852,
+          "p95_context_ms": 5384.268390999978,
+          "p95_search_ms": 10.667662000059863,
+          "expanded": 0,
+          "gaps": {
+            "complete": 1
+          },
+          "location_recall": 0.6666666666666666,
+          "location_complete": 0.6666666666666666,
+          "location_r200": 1.0
+        }
+      },
+      "evidence_count": {
+        "0": {
+          "queries": 15,
+          "positive": 0,
+          "no_gold": 15,
+          "r1": null,
+          "r5": null,
+          "r20": null,
+          "r200": null,
+          "context_recall": null,
+          "all_evidence": null,
+          "pooled_context_recall": null,
+          "mean_tokens": 3564,
+          "p50_context_ms": 5119.626307999852,
+          "p95_context_ms": 6607.728062999968,
+          "p95_search_ms": 10.431567000068753,
+          "expanded": 0,
+          "gaps": {},
+          "location_recall": 0.7,
+          "location_complete": 0.6666666666666666,
+          "location_r200": 0.8666666666666667
+        },
+        "1": {
+          "queries": 8,
+          "positive": 8,
+          "no_gold": 0,
+          "r1": 0.125,
+          "r5": 0.25,
+          "r20": 0.375,
+          "r200": 1.0,
+          "context_recall": 0.25,
+          "all_evidence": 0.25,
+          "pooled_context_recall": 0.25,
+          "mean_tokens": 3586.125,
+          "p50_context_ms": 5525.988782000127,
+          "p95_context_ms": 5931.402268000056,
+          "p95_search_ms": 10.998405999998795,
+          "expanded": 0,
+          "gaps": {
+            "packing": 6,
+            "complete": 2
+          },
+          "location_recall": 0.25,
+          "location_complete": 0.25,
+          "location_r200": 1.0
+        },
+        "2": {
+          "queries": 1,
+          "positive": 1,
+          "no_gold": 0,
+          "r1": 0.0,
+          "r5": 0.0,
+          "r20": 0.0,
+          "r200": 1.0,
+          "context_recall": 0.0,
+          "all_evidence": 0,
+          "pooled_context_recall": 0.0,
+          "mean_tokens": 3600,
+          "p50_context_ms": 3605.070871999942,
+          "p95_context_ms": 3605.070871999942,
+          "p95_search_ms": 9.731419999980062,
+          "expanded": 0,
+          "gaps": {
+            "packing": 1
+          },
+          "location_recall": 0.0,
+          "location_complete": 0,
+          "location_r200": 1.0
+        },
+        "3+": {
+          "queries": 1,
+          "positive": 1,
+          "no_gold": 0,
+          "r1": 0.0,
+          "r5": 0.0,
+          "r20": 0.0,
+          "r200": 0.6666666666666666,
+          "context_recall": 0.0,
+          "all_evidence": 0,
+          "pooled_context_recall": 0.0,
+          "mean_tokens": 3544,
+          "p50_context_ms": 6017.075169000009,
+          "p95_context_ms": 6017.075169000009,
+          "p95_search_ms": 8.569418999968548,
+          "expanded": 0,
+          "gaps": {
+            "candidate": 1
+          },
+          "location_recall": 0.0,
+          "location_complete": 0,
+          "location_r200": 0.6666666666666666
+        }
+      }
+    },
+    "H": {
+      "input_sha256": "e29d152530453b84d033df67aa7708f5d08aa6bc253aeb39ed44af9286f6ee43",
+      "profile_sha256": null,
+      "python": "3.12.14",
+      "seed": 20261231,
+      "counter": "OpenAICounter(encoding=o200k_base)",
+      "mode": "hash",
+      "peak_rss_kib": 124816,
+      "model": null,
+      "split": "dev",
+      "budget": 4000,
+      "scope": "user",
+      "corpora": 8,
+      "api_calls": 0,
+      "api_cost_usd": 0,
+      "queries": 25,
+      "positive": 10,
+      "no_gold": 15,
+      "r1": 0.1,
+      "r5": 0.2,
+      "r20": 0.3,
+      "r200": 0.8666666666666667,
+      "context_recall": 0.2,
+      "all_evidence": 0.2,
+      "pooled_context_recall": 0.15384615384615385,
+      "mean_tokens": 3571.6,
+      "p50_context_ms": 4814.354876999914,
+      "p95_context_ms": 5720.008592000113,
+      "p95_search_ms": 10.39581600002748,
+      "expanded": 0,
+      "gaps": {
+        "packing": 6,
+        "candidate": 2,
+        "complete": 2
+      },
+      "location_recall": 0.5,
+      "location_complete": 0.48,
+      "location_r200": 0.8666666666666667,
+      "ingest_total_ms": 11056.04645800031,
+      "spans_per_second": 211.2871005810253,
+      "search_p50_ms": 8.36480499992831,
+      "first_p50": 4790.257344999873,
+      "later_p50": 4814.354876999914,
+      "label": {
+        "numeric": {
+          "queries": 22,
+          "positive": 9,
+          "no_gold": 13,
+          "r1": 0.0,
+          "r5": 0.1111111111111111,
+          "r20": 0.2222222222222222,
+          "r200": 0.8518518518518519,
+          "context_recall": 0.1111111111111111,
+          "all_evidence": 0.1111111111111111,
+          "pooled_context_recall": 0.08333333333333333,
+          "mean_tokens": 3570.318181818182,
+          "p50_context_ms": 4757.1814639999275,
+          "p95_context_ms": 5720.008592000113,
+          "p95_search_ms": 10.39581600002748,
+          "expanded": 0,
+          "gaps": {
+            "packing": 6,
+            "candidate": 2,
+            "complete": 1
+          },
+          "location_recall": 0.4318181818181818,
+          "location_complete": 0.4090909090909091,
+          "location_r200": 0.8484848484848485
+        },
+        "other": {
+          "queries": 3,
+          "positive": 1,
+          "no_gold": 2,
+          "r1": 1.0,
+          "r5": 1.0,
+          "r20": 1.0,
+          "r200": 1.0,
+          "context_recall": 1.0,
+          "all_evidence": 1,
+          "pooled_context_recall": 1.0,
+          "mean_tokens": 3581,
+          "p50_context_ms": 4814.354876999914,
+          "p95_context_ms": 5488.2511979999435,
+          "p95_search_ms": 9.432457999992039,
+          "expanded": 0,
+          "gaps": {
+            "complete": 1
+          },
+          "location_recall": 1.0,
+          "location_complete": 1,
+          "location_r200": 1.0
+        }
+      },
+      "evidence_count": {
+        "0": {
+          "queries": 15,
+          "positive": 0,
+          "no_gold": 15,
+          "r1": null,
+          "r5": null,
+          "r20": null,
+          "r200": null,
+          "context_recall": null,
+          "all_evidence": null,
+          "pooled_context_recall": null,
+          "mean_tokens": 3563.866666666667,
+          "p50_context_ms": 4477.631534000011,
+          "p95_context_ms": 5815.541730999939,
+          "p95_search_ms": 12.629153000034421,
+          "expanded": 0,
+          "gaps": {},
+          "location_recall": 0.7,
+          "location_complete": 0.6666666666666666,
+          "location_r200": 0.8666666666666667
+        },
+        "1": {
+          "queries": 8,
+          "positive": 8,
+          "no_gold": 0,
+          "r1": 0.125,
+          "r5": 0.25,
+          "r20": 0.375,
+          "r200": 1.0,
+          "context_recall": 0.25,
+          "all_evidence": 0.25,
+          "pooled_context_recall": 0.25,
+          "mean_tokens": 3581.625,
+          "p50_context_ms": 4769.665611499931,
+          "p95_context_ms": 5161.481417999994,
+          "p95_search_ms": 10.39581600002748,
+          "expanded": 0,
+          "gaps": {
+            "packing": 6,
+            "complete": 2
+          },
+          "location_recall": 0.25,
+          "location_complete": 0.25,
+          "location_r200": 1.0
+        },
+        "2": {
+          "queries": 1,
+          "positive": 1,
+          "no_gold": 0,
+          "r1": 0.0,
+          "r5": 0.0,
+          "r20": 0.0,
+          "r200": 0.0,
+          "context_recall": 0.0,
+          "all_evidence": 0,
+          "pooled_context_recall": 0.0,
+          "mean_tokens": 3595,
+          "p50_context_ms": 5542.546266000045,
+          "p95_context_ms": 5542.546266000045,
+          "p95_search_ms": 9.800783999935447,
+          "expanded": 0,
+          "gaps": {
+            "candidate": 1
+          },
+          "location_recall": 0.0,
+          "location_complete": 0,
+          "location_r200": 0.0
+        },
+        "3+": {
+          "queries": 1,
+          "positive": 1,
+          "no_gold": 0,
+          "r1": 0.0,
+          "r5": 0.0,
+          "r20": 0.0,
+          "r200": 0.6666666666666666,
+          "context_recall": 0.0,
+          "all_evidence": 0,
+          "pooled_context_recall": 0.0,
+          "mean_tokens": 3584,
+          "p50_context_ms": 4936.700174999942,
+          "p95_context_ms": 4936.700174999942,
+          "p95_search_ms": 10.020651999866459,
+          "expanded": 0,
+          "gaps": {
+            "candidate": 1
+          },
+          "location_recall": 0.0,
+          "location_complete": 0,
+          "location_r200": 0.6666666666666666
+        }
+      }
+    },
+    "P": {
+      "input_sha256": "e29d152530453b84d033df67aa7708f5d08aa6bc253aeb39ed44af9286f6ee43",
+      "profile_sha256": null,
+      "python": "3.12.14",
+      "seed": 20261231,
+      "counter": "OpenAICounter(encoding=o200k_base)",
+      "mode": "potion",
+      "peak_rss_kib": 223740,
+      "model": "potion",
+      "split": "dev",
+      "budget": 4000,
+      "scope": "user",
+      "corpora": 8,
+      "api_calls": 0,
+      "api_cost_usd": 0,
+      "queries": 25,
+      "positive": 10,
+      "no_gold": 15,
+      "r1": 0.1,
+      "r5": 0.2,
+      "r20": 0.3,
+      "r200": 0.9333333333333333,
+      "context_recall": 0.3,
+      "all_evidence": 0.3,
+      "pooled_context_recall": 0.23076923076923078,
+      "mean_tokens": 3583.48,
+      "p50_context_ms": 4802.371527000105,
+      "p95_context_ms": 5896.772302000045,
+      "p95_search_ms": 11.89479399999982,
+      "expanded": 0,
+      "gaps": {
+        "packing": 6,
+        "complete": 3,
+        "candidate": 1
+      },
+      "location_recall": 0.54,
+      "location_complete": 0.52,
+      "location_r200": 0.9266666666666666,
+      "ingest_total_ms": 2189.090763999502,
+      "spans_per_second": 1067.1097052787763,
+      "search_p50_ms": 8.593451000024288,
+      "first_p50": 4514.418925499967,
+      "later_p50": 4847.057862999918,
+      "label": {
+        "numeric": {
+          "queries": 22,
+          "positive": 9,
+          "no_gold": 13,
+          "r1": 0.0,
+          "r5": 0.1111111111111111,
+          "r20": 0.2222222222222222,
+          "r200": 0.9259259259259259,
+          "context_recall": 0.2222222222222222,
+          "all_evidence": 0.2222222222222222,
+          "pooled_context_recall": 0.16666666666666666,
+          "mean_tokens": 3583.590909090909,
+          "p50_context_ms": 4824.7146950000115,
+          "p95_context_ms": 5896.772302000045,
+          "p95_search_ms": 11.89479399999982,
+          "expanded": 0,
+          "gaps": {
+            "packing": 6,
+            "complete": 2,
+            "candidate": 1
+          },
+          "location_recall": 0.4772727272727273,
+          "location_complete": 0.45454545454545453,
+          "location_r200": 0.9166666666666666
+        },
+        "other": {
+          "queries": 3,
+          "positive": 1,
+          "no_gold": 2,
+          "r1": 1.0,
+          "r5": 1.0,
+          "r20": 1.0,
+          "r200": 1.0,
+          "context_recall": 1.0,
+          "all_evidence": 1,
+          "pooled_context_recall": 1.0,
+          "mean_tokens": 3582.6666666666665,
+          "p50_context_ms": 4517.763703000128,
+          "p95_context_ms": 4962.444255000037,
+          "p95_search_ms": 8.593451000024288,
+          "expanded": 0,
+          "gaps": {
+            "complete": 1
+          },
+          "location_recall": 1.0,
+          "location_complete": 1,
+          "location_r200": 1.0
+        }
+      },
+      "evidence_count": {
+        "0": {
+          "queries": 15,
+          "positive": 0,
+          "no_gold": 15,
+          "r1": null,
+          "r5": null,
+          "r20": null,
+          "r200": null,
+          "context_recall": null,
+          "all_evidence": null,
+          "pooled_context_recall": null,
+          "mean_tokens": 3578.3333333333335,
+          "p50_context_ms": 4509.372882999969,
+          "p95_context_ms": 6153.31161600011,
+          "p95_search_ms": 12.659489000043322,
+          "expanded": 0,
+          "gaps": {},
+          "location_recall": 0.7,
+          "location_complete": 0.6666666666666666,
+          "location_r200": 0.9
+        },
+        "1": {
+          "queries": 8,
+          "positive": 8,
+          "no_gold": 0,
+          "r1": 0.125,
+          "r5": 0.25,
+          "r20": 0.375,
+          "r200": 1.0,
+          "context_recall": 0.375,
+          "all_evidence": 0.375,
+          "pooled_context_recall": 0.375,
+          "mean_tokens": 3591.125,
+          "p50_context_ms": 4719.808352499967,
+          "p95_context_ms": 5027.087336000022,
+          "p95_search_ms": 10.496513999896706,
+          "expanded": 0,
+          "gaps": {
+            "packing": 5,
+            "complete": 3
+          },
+          "location_recall": 0.375,
+          "location_complete": 0.375,
+          "location_r200": 1.0
+        },
+        "2": {
+          "queries": 1,
+          "positive": 1,
+          "no_gold": 0,
+          "r1": 0.0,
+          "r5": 0.0,
+          "r20": 0.0,
+          "r200": 1.0,
+          "context_recall": 0.0,
+          "all_evidence": 0,
+          "pooled_context_recall": 0.0,
+          "mean_tokens": 3597,
+          "p50_context_ms": 5166.906376000043,
+          "p95_context_ms": 5166.906376000043,
+          "p95_search_ms": 10.0603119999505,
+          "expanded": 0,
+          "gaps": {
+            "packing": 1
+          },
+          "location_recall": 0.0,
+          "location_complete": 0,
+          "location_r200": 1.0
+        },
+        "3+": {
+          "queries": 1,
+          "positive": 1,
+          "no_gold": 0,
+          "r1": 0.0,
+          "r5": 0.0,
+          "r20": 0.0,
+          "r200": 0.3333333333333333,
+          "context_recall": 0.0,
+          "all_evidence": 0,
+          "pooled_context_recall": 0.0,
+          "mean_tokens": 3586,
+          "p50_context_ms": 4951.622657000144,
+          "p95_context_ms": 4951.622657000144,
+          "p95_search_ms": 7.985920999999507,
+          "expanded": 0,
+          "gaps": {
+            "candidate": 1
+          },
+          "location_recall": 0.0,
+          "location_complete": 0,
+          "location_r200": 0.6666666666666666
+        }
+      }
+    },
+    "V": {
+      "input_sha256": "e29d152530453b84d033df67aa7708f5d08aa6bc253aeb39ed44af9286f6ee43",
+      "profile_sha256": "bc49c7699129850025f4692948ba4e5dbfbea92ce19c5a54758934d56567c99f",
+      "python": "3.12.14",
+      "seed": 20261231,
+      "counter": "OpenAICounter(encoding=o200k_base)",
+      "mode": "potion",
+      "peak_rss_kib": 223948,
+      "model": "potion",
+      "split": "dev",
+      "budget": 4000,
+      "scope": "user",
+      "corpora": 8,
+      "api_calls": 0,
+      "api_cost_usd": 0,
+      "queries": 25,
+      "positive": 10,
+      "no_gold": 15,
+      "r1": 0.1,
+      "r5": 0.3,
+      "r20": 0.4,
+      "r200": 0.9666666666666667,
+      "context_recall": 0.4,
+      "all_evidence": 0.4,
+      "pooled_context_recall": 0.3076923076923077,
+      "mean_tokens": 3581.68,
+      "p50_context_ms": 4679.642571999921,
+      "p95_context_ms": 5843.234378000034,
+      "p95_search_ms": 10.89597700001832,
+      "expanded": 10,
+      "gaps": {
+        "complete": 4,
+        "packing": 5,
+        "candidate": 1
+      },
+      "location_recall": 0.62,
+      "location_complete": 0.6,
+      "location_r200": 0.9266666666666666,
+      "ingest_total_ms": 2081.5807210001367,
+      "spans_per_second": 1122.2240754024772,
+      "search_p50_ms": 8.665501999985281,
+      "first_p50": 4647.770362999836,
+      "later_p50": 4750.441935999788,
+      "label": {
+        "numeric": {
+          "queries": 22,
+          "positive": 9,
+          "no_gold": 13,
+          "r1": 0.0,
+          "r5": 0.2222222222222222,
+          "r20": 0.3333333333333333,
+          "r200": 0.9629629629629629,
+          "context_recall": 0.3333333333333333,
+          "all_evidence": 0.3333333333333333,
+          "pooled_context_recall": 0.25,
+          "mean_tokens": 3582.8636363636365,
+          "p50_context_ms": 4628.661989499733,
+          "p95_context_ms": 5843.234378000034,
+          "p95_search_ms": 10.89597700001832,
+          "expanded": 9,
+          "gaps": {
+            "complete": 3,
+            "packing": 5,
+            "candidate": 1
+          },
+          "location_recall": 0.5681818181818182,
+          "location_complete": 0.5454545454545454,
+          "location_r200": 0.9166666666666666
+        },
+        "other": {
+          "queries": 3,
+          "positive": 1,
+          "no_gold": 2,
+          "r1": 1.0,
+          "r5": 1.0,
+          "r20": 1.0,
+          "r200": 1.0,
+          "context_recall": 1.0,
+          "all_evidence": 1,
+          "pooled_context_recall": 1.0,
+          "mean_tokens": 3573,
+          "p50_context_ms": 4975.632371999836,
+          "p95_context_ms": 5304.943576999904,
+          "p95_search_ms": 8.610341000348853,
+          "expanded": 1,
+          "gaps": {
+            "complete": 1
+          },
+          "location_recall": 1.0,
+          "location_complete": 1,
+          "location_r200": 1.0
+        }
+      },
+      "evidence_count": {
+        "0": {
+          "queries": 15,
+          "positive": 0,
+          "no_gold": 15,
+          "r1": null,
+          "r5": null,
+          "r20": null,
+          "r200": null,
+          "context_recall": null,
+          "all_evidence": null,
+          "pooled_context_recall": null,
+          "mean_tokens": 3577,
+          "p50_context_ms": 4886.151674999837,
+          "p95_context_ms": 5997.468197000217,
+          "p95_search_ms": 11.18618200007404,
+          "expanded": 4,
+          "gaps": {},
+          "location_recall": 0.7666666666666667,
+          "location_complete": 0.7333333333333333,
+          "location_r200": 0.9
+        },
+        "1": {
+          "queries": 8,
+          "positive": 8,
+          "no_gold": 0,
+          "r1": 0.125,
+          "r5": 0.375,
+          "r20": 0.5,
+          "r200": 1.0,
+          "context_recall": 0.5,
+          "all_evidence": 0.5,
+          "pooled_context_recall": 0.5,
+          "mean_tokens": 3588,
+          "p50_context_ms": 4642.671455499794,
+          "p95_context_ms": 4901.203821999843,
+          "p95_search_ms": 10.89597700001832,
+          "expanded": 5,
+          "gaps": {
+            "complete": 4,
+            "packing": 4
+          },
+          "location_recall": 0.5,
+          "location_complete": 0.5,
+          "location_r200": 1.0
+        },
+        "2": {
+          "queries": 1,
+          "positive": 1,
+          "no_gold": 0,
+          "r1": 0.0,
+          "r5": 0.0,
+          "r20": 0.0,
+          "r200": 1.0,
+          "context_recall": 0.0,
+          "all_evidence": 0,
+          "pooled_context_recall": 0.0,
+          "mean_tokens": 3597,
+          "p50_context_ms": 5185.88399500004,
+          "p95_context_ms": 5185.88399500004,
+          "p95_search_ms": 10.580195999864372,
+          "expanded": 0,
+          "gaps": {
+            "packing": 1
+          },
+          "location_recall": 0.0,
+          "location_complete": 0,
+          "location_r200": 1.0
+        },
+        "3+": {
+          "queries": 1,
+          "positive": 1,
+          "no_gold": 0,
+          "r1": 0.0,
+          "r5": 0.0,
+          "r20": 0.0,
+          "r200": 0.6666666666666666,
+          "context_recall": 0.0,
+          "all_evidence": 0,
+          "pooled_context_recall": 0.0,
+          "mean_tokens": 3586,
+          "p50_context_ms": 4641.425824999715,
+          "p95_context_ms": 4641.425824999715,
+          "p95_search_ms": 7.6878490003764455,
+          "expanded": 1,
+          "gaps": {
+            "candidate": 1
+          },
+          "location_recall": 0.0,
+          "location_complete": 0,
+          "location_r200": 0.6666666666666666
+        }
+      }
+    },
+    "S": {
+      "input_sha256": "e29d152530453b84d033df67aa7708f5d08aa6bc253aeb39ed44af9286f6ee43",
+      "profile_sha256": null,
+      "python": "3.12.14",
+      "seed": 20261231,
+      "counter": "OpenAICounter(encoding=o200k_base)",
+      "mode": "sentence",
+      "peak_rss_kib": 692704,
+      "model": "bge",
+      "split": "dev",
+      "budget": 4000,
+      "scope": "user",
+      "corpora": 8,
+      "api_calls": 0,
+      "api_cost_usd": 0,
+      "queries": 25,
+      "positive": 10,
+      "no_gold": 15,
+      "r1": 0.1,
+      "r5": 0.2,
+      "r20": 0.3,
+      "r200": 0.9333333333333333,
+      "context_recall": 0.3,
+      "all_evidence": 0.3,
+      "pooled_context_recall": 0.23076923076923078,
+      "mean_tokens": 3576.52,
+      "p50_context_ms": 4718.721193999954,
+      "p95_context_ms": 5977.862344999721,
+      "p95_search_ms": 71.06350699996256,
+      "expanded": 0,
+      "gaps": {
+        "packing": 6,
+        "complete": 3,
+        "candidate": 1
+      },
+      "location_recall": 0.54,
+      "location_complete": 0.52,
+      "location_r200": 0.9466666666666667,
+      "ingest_total_ms": 1945024.8448320008,
+      "spans_per_second": 1.2010129362649706,
+      "search_p50_ms": 41.47684000008667,
+      "first_p50": 4078.9958295001725,
+      "later_p50": 4747.258938999948,
+      "label": {
+        "numeric": {
+          "queries": 22,
+          "positive": 9,
+          "no_gold": 13,
+          "r1": 0.0,
+          "r5": 0.1111111111111111,
+          "r20": 0.2222222222222222,
+          "r200": 0.9259259259259259,
+          "context_recall": 0.2222222222222222,
+          "all_evidence": 0.2222222222222222,
+          "pooled_context_recall": 0.16666666666666666,
+          "mean_tokens": 3576.0454545454545,
+          "p50_context_ms": 4683.447372999808,
+          "p95_context_ms": 5977.862344999721,
+          "p95_search_ms": 71.06350699996256,
+          "expanded": 0,
+          "gaps": {
+            "packing": 6,
+            "complete": 2,
+            "candidate": 1
+          },
+          "location_recall": 0.4772727272727273,
+          "location_complete": 0.45454545454545453,
+          "location_r200": 0.9393939393939394
+        },
+        "other": {
+          "queries": 3,
+          "positive": 1,
+          "no_gold": 2,
+          "r1": 1.0,
+          "r5": 1.0,
+          "r20": 1.0,
+          "r200": 1.0,
+          "context_recall": 1.0,
+          "all_evidence": 1,
+          "pooled_context_recall": 1.0,
+          "mean_tokens": 3580,
+          "p50_context_ms": 4718.721193999954,
+          "p95_context_ms": 4899.150930999895,
+          "p95_search_ms": 42.26409300008527,
+          "expanded": 0,
+          "gaps": {
+            "complete": 1
+          },
+          "location_recall": 1.0,
+          "location_complete": 1,
+          "location_r200": 1.0
+        }
+      },
+      "evidence_count": {
+        "0": {
+          "queries": 15,
+          "positive": 0,
+          "no_gold": 15,
+          "r1": null,
+          "r5": null,
+          "r20": null,
+          "r200": null,
+          "context_recall": null,
+          "all_evidence": null,
+          "pooled_context_recall": null,
+          "mean_tokens": 3567.2,
+          "p50_context_ms": 4486.975068999982,
+          "p95_context_ms": 6146.460569000283,
+          "p95_search_ms": 108.2808930000283,
+          "expanded": 0,
+          "gaps": {},
+          "location_recall": 0.7,
+          "location_complete": 0.6666666666666666,
+          "location_r200": 0.9333333333333333
+        },
+        "1": {
+          "queries": 8,
+          "positive": 8,
+          "no_gold": 0,
+          "r1": 0.125,
+          "r5": 0.25,
+          "r20": 0.375,
+          "r200": 1.0,
+          "context_recall": 0.375,
+          "all_evidence": 0.375,
+          "pooled_context_recall": 0.375,
+          "mean_tokens": 3590,
+          "p50_context_ms": 4683.447372999808,
+          "p95_context_ms": 5039.800675000151,
+          "p95_search_ms": 54.11058699974092,
+          "expanded": 0,
+          "gaps": {
+            "packing": 5,
+            "complete": 3
+          },
+          "location_recall": 0.375,
+          "location_complete": 0.375,
+          "location_r200": 1.0
+        },
+        "2": {
+          "queries": 1,
+          "positive": 1,
+          "no_gold": 0,
+          "r1": 0.0,
+          "r5": 0.0,
+          "r20": 0.0,
+          "r200": 1.0,
+          "context_recall": 0.0,
+          "all_evidence": 0,
+          "pooled_context_recall": 0.0,
+          "mean_tokens": 3593,
+          "p50_context_ms": 5023.914484000215,
+          "p95_context_ms": 5023.914484000215,
+          "p95_search_ms": 57.35690199981036,
+          "expanded": 0,
+          "gaps": {
+            "packing": 1
+          },
+          "location_recall": 0.0,
+          "location_complete": 0,
+          "location_r200": 1.0
+        },
+        "3+": {
+          "queries": 1,
+          "positive": 1,
+          "no_gold": 0,
+          "r1": 0.0,
+          "r5": 0.0,
+          "r20": 0.0,
+          "r200": 0.3333333333333333,
+          "context_recall": 0.0,
+          "all_evidence": 0,
+          "pooled_context_recall": 0.0,
+          "mean_tokens": 3592,
+          "p50_context_ms": 4867.476258000352,
+          "p95_context_ms": 4867.476258000352,
+          "p95_search_ms": 34.40544900013265,
+          "expanded": 0,
+          "gaps": {
+            "candidate": 1
+          },
+          "location_recall": 0.0,
+          "location_complete": 0,
+          "location_r200": 0.6666666666666666
+        }
+      }
+    }
+  },
+  "paired": {
+    "all": {
+      "r5": {
+        "delta": 0.1,
+        "ci95": [
+          0.0,
+          0.14285714285714285
+        ],
+        "clusters": 3
+      },
+      "r20": {
+        "delta": 0.1,
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "clusters": 3
+      },
+      "r200": {
+        "delta": 0.03333333333333333,
+        "ci95": [
+          0.0,
+          0.047619047619047616
+        ],
+        "clusters": 3
+      },
+      "context_recall": {
+        "delta": 0.1,
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "clusters": 3
+      },
+      "all_evidence": {
+        "delta": 0.1,
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "clusters": 3
+      },
+      "tokens": {
+        "delta": -1.8,
+        "ci95": [
+          -5.75,
+          0.125
+        ],
+        "clusters": 3
+      },
+      "location_recall": {
+        "delta": 0.08,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "clusters": 3
+      },
+      "location_complete": {
+        "delta": 0.08,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "clusters": 3
+      },
+      "location_r200": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 3
+      },
+      "n": 25,
+      "positive": 10,
+      "changes": {
+        "tie": 9,
+        "improved": 1
+      }
+    },
+    "expanded": {
+      "r5": {
+        "delta": 0.16666666666666666,
+        "ci95": [
+          0.0,
+          0.25
+        ],
+        "clusters": 2
+      },
+      "r20": {
+        "delta": 0.16666666666666666,
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "clusters": 2
+      },
+      "r200": {
+        "delta": 0.05555555555555555,
+        "ci95": [
+          0.0,
+          0.08333333333333333
+        ],
+        "clusters": 2
+      },
+      "context_recall": {
+        "delta": 0.16666666666666666,
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "clusters": 2
+      },
+      "all_evidence": {
+        "delta": 0.16666666666666666,
+        "ci95": [
+          0.0,
+          0.5
+        ],
+        "clusters": 2
+      },
+      "tokens": {
+        "delta": -4.5,
+        "ci95": [
+          -9.2,
+          0.25
+        ],
+        "clusters": 3
+      },
+      "location_recall": {
+        "delta": 0.2,
+        "ci95": [
+          0.0,
+          0.4
+        ],
+        "clusters": 3
+      },
+      "location_complete": {
+        "delta": 0.2,
+        "ci95": [
+          0.0,
+          0.4
+        ],
+        "clusters": 3
+      },
+      "location_r200": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 3
+      },
+      "n": 10,
+      "positive": 6,
+      "changes": {
+        "tie": 5,
+        "improved": 1
+      }
+    },
+    "unchanged": {
+      "r5": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 2
+      },
+      "r20": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 2
+      },
+      "r200": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 2
+      },
+      "context_recall": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 2
+      },
+      "all_evidence": {
+        "delta": 0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 2
+      },
+      "tokens": {
+        "delta": 0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 3
+      },
+      "location_recall": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 3
+      },
+      "location_complete": {
+        "delta": 0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 3
+      },
+      "location_r200": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clusters": 3
+      },
+      "n": 15,
+      "positive": 4,
+      "changes": {
+        "tie": 4
+      }
+    }
+  }
+}

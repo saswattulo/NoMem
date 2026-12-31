@@ -9,7 +9,7 @@ related:
   - research/2026-12-25-deep-retrieval-evidence-audit/
   - research/2026-12-26-deep-retrieval-qa-run/
   - research/2026-12-26-embedder-comparison/
-summary: Measured frozen legal transfer on a bounded cohort. See REPORT.md for execution status, exclusions and limitations.
+summary: Measured bounded legal and finance evidence transfer. Neither profile passed. BioASQ blocked by registration. No paid QA.
 ---
 
 # Domain transfer: real evidence, frozen profiles and paid QA handoff
@@ -143,4 +143,4 @@ Paid calls require explicit spending authorization in the execution session. Che
 
 ### Local validation in research-design session
 
-Four dependency-free invented-fixture unittest cases passed: adapter/native retrieval and no-gold semantics; alias ambiguity; group leakage rejection; invalid span rejection. The full invented-fixture CLI path (adapter → rules and hash runs → paired comparison) also completed successfully. No actual dataset or neural model was available in this test. Full native test suite and real adapters/paid QA still pending. The draft is a handoff, not a new domain-agnostic capability claim.
+At handoff, four dependency-free invented-fixture unittest cases passed: adapter/native retrieval and no-gold semantics; alias ambiguity; group leakage rejection; invalid span rejection. The full invented-fixture CLI path (adapter → rules and hash runs → paired comparison) also completed successfully. These initial checks preceded the real runs documented in REPORT.md.

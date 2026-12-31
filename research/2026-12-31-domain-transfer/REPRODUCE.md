@@ -39,3 +39,4 @@ python publish_metrics.py "$D"
 ```
 
 No BioASQ data included. For authorized Task 14b training JSON (questions.json), provide articles.json and distractors.json keyed by canonical PubMed ID with complete licensed texts. Run `python sources.py bio "$D"`. The adapter splits article components before adding distinct distractors, rejects missing sources by component, and requires unique normalized snippet matches. Source completeness and response schema require validation on the actual release before evaluation.
+Group IDs are ordinal codes preserving sorted cluster order so the seeded bootstrap reproduces compare.py exactly. Hashing group names before sorting changed finite-draw interval endpoints in the initial export. The final export corrects that ordering without rerunning retrieval.

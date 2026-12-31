@@ -162,7 +162,8 @@ for domain in sys.argv[2:] or ["legal", "finance"]:
                     "date",
                     "other",
                 ]
-                for k in ["group", "corpus_id", "qid"]:
+                x["group"] = f"g{sorted(g).index(x['group']):04d}"
+                for k in ["corpus_id", "qid"]:
                     x[k] = hashlib.sha256((name + k + x[k]).encode()).hexdigest()[:16]
             arms[arm] = rows
             metrics[arm] = {
