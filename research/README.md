@@ -86,6 +86,11 @@ next.
 
 ## What's here
 
+- [`2026-12-31-iterative-retrieval/`](2026-12-31-iterative-retrieval/)
+  — bounded deterministic multi-hop expansion at 4K/K200, full LoCoMo
+  retrieval plus stratified context pilot and a 24-item LongMemEval-S cross-check.
+  Small R@200 gain but context/rank regression; exact configurations parked.
+
 - [`2026-12-05-llm-free-robustness-findings.md`](2026-12-05-llm-free-robustness-findings.md)
   — ranked web-research report on LLM-free robustness techniques (multi-hop,
   temporal, contradiction/knowledge-update, preference/aggregation,

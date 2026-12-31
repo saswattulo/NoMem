@@ -1,0 +1,10 @@
+completed 1/10 group=1 {'messages': 369, 'skipped': 0, 'questions': 81, 'context_questions': 9} elapsed=221.2s
+completed 2/10 group=7 {'messages': 681, 'skipped': 0, 'questions': 191, 'context_questions': 12} elapsed=357.0s
+completed 3/10 group=3 {'messages': 629, 'skipped': 0, 'questions': 199, 'context_questions': 12} elapsed=368.0s
+completed 4/10 group=5 {'messages': 675, 'skipped': 0, 'questions': 123, 'context_questions': 12} elapsed=377.2s
+completed 5/10 group=0 {'messages': 419, 'skipped': 2, 'questions': 150, 'context_questions': 12} elapsed=377.8s
+completed 6/10 group=4 {'messages': 680, 'skipped': 0, 'questions': 178, 'context_questions': 12} elapsed=380.2s
+completed 7/10 group=2 {'messages': 663, 'skipped': 0, 'questions': 152, 'context_questions': 12} elapsed=385.7s
+completed 8/10 group=9 {'messages': 568, 'skipped': 2, 'questions': 156, 'context_questions': 12} elapsed=588.5s
+completed 9/10 group=6 {'messages': 689, 'skipped': 0, 'questions': 150, 'context_questions': 12} elapsed=604.9s
+completed 10/10 group=8 {'messages': 509, 'skipped': 3, 'questions': 153, 'context_questions': 12} elapsed=649.8s

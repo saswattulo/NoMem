@@ -1,0 +1,1819 @@
+{
+  "n_rows": 96,
+  "metrics": {
+    "baseline": {
+      "all": {
+        "questions": 24,
+        "evidence": 44,
+        "recall_at_5": 76.38888888888889,
+        "recall_at_20": 92.36111111111111,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 44.4681,
+        "search_p95_ms": 198.1491,
+        "mean_search_calls": 1,
+        "expansion_rate": 0,
+        "context_questions": 24,
+        "context_recall": 90.27777777777779,
+        "full_context": 83.33333333333334,
+        "pooled_context_recall": 90.9090909090909,
+        "context_p50_ms": 131.6654,
+        "context_p95_ms": 906.3254,
+        "mean_tokens": 3774.0833333333335,
+        "max_tokens": 3994,
+        "session_r5": 92.36111111111111
+      },
+      "knowledge-update": {
+        "questions": 4,
+        "evidence": 8,
+        "recall_at_5": 87.5,
+        "recall_at_20": 87.5,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 57.5293,
+        "search_p95_ms": 61.983,
+        "mean_search_calls": 1,
+        "expansion_rate": 0,
+        "context_questions": 4,
+        "context_recall": 87.5,
+        "full_context": 75.0,
+        "pooled_context_recall": 87.5,
+        "context_p50_ms": 315.6886,
+        "context_p95_ms": 398.4721,
+        "mean_tokens": 3771.75,
+        "max_tokens": 3934,
+        "session_r5": 87.5
+      },
+      "temporal-reasoning": {
+        "questions": 7,
+        "evidence": 14,
+        "recall_at_5": 83.33333333333334,
+        "recall_at_20": 95.23809523809523,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 44.4681,
+        "search_p95_ms": 285.0345,
+        "mean_search_calls": 1,
+        "expansion_rate": 0,
+        "context_questions": 7,
+        "context_recall": 95.23809523809523,
+        "full_context": 85.71428571428571,
+        "pooled_context_recall": 92.85714285714286,
+        "context_p50_ms": 131.6654,
+        "context_p95_ms": 520.1124,
+        "mean_tokens": 3624.4285714285716,
+        "max_tokens": 3840,
+        "session_r5": 95.23809523809523
+      },
+      "multi-session": {
+        "questions": 6,
+        "evidence": 14,
+        "recall_at_5": 58.333333333333336,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 45.2372,
+        "search_p95_ms": 143.8728,
+        "mean_search_calls": 1,
+        "expansion_rate": 0,
+        "context_questions": 6,
+        "context_recall": 91.66666666666666,
+        "full_context": 83.33333333333334,
+        "pooled_context_recall": 92.85714285714286,
+        "context_p50_ms": 194.0323,
+        "context_p95_ms": 1081.5895,
+        "mean_tokens": 3932.5,
+        "max_tokens": 3994,
+        "session_r5": 100.0
+      },
+      "single-session-assistant": {
+        "questions": 2,
+        "evidence": 2,
+        "recall_at_5": 100.0,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 31.2454,
+        "search_p95_ms": 31.2454,
+        "mean_search_calls": 1,
+        "expansion_rate": 0,
+        "context_questions": 2,
+        "context_recall": 100.0,
+        "full_context": 100,
+        "pooled_context_recall": 100.0,
+        "context_p50_ms": 117.8595,
+        "context_p95_ms": 117.8595,
+        "mean_tokens": 3790,
+        "max_tokens": 3980,
+        "session_r5": 100.0
+      },
+      "single-session-preference": {
+        "questions": 1,
+        "evidence": 1,
+        "recall_at_5": 0.0,
+        "recall_at_20": 0.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 146.0839,
+        "search_p95_ms": 146.0839,
+        "mean_search_calls": 1,
+        "expansion_rate": 0,
+        "context_questions": 1,
+        "context_recall": 0.0,
+        "full_context": 0,
+        "pooled_context_recall": 0.0,
+        "context_p50_ms": 607.4644,
+        "context_p95_ms": 607.4644,
+        "mean_tokens": 3579,
+        "max_tokens": 3579,
+        "session_r5": 0.0
+      },
+      "single-session-user": {
+        "questions": 4,
+        "evidence": 5,
+        "recall_at_5": 87.5,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 23.0727,
+        "search_p95_ms": 198.1491,
+        "mean_search_calls": 1,
+        "expansion_rate": 0,
+        "context_questions": 4,
+        "context_recall": 100.0,
+        "full_context": 100,
+        "pooled_context_recall": 100.0,
+        "context_p50_ms": 109.2947,
+        "context_p95_ms": 164.2492,
+        "mean_tokens": 3841.5,
+        "max_tokens": 3968,
+        "session_r5": 100.0
+      }
+    },
+    "entity2": {
+      "all": {
+        "questions": 24,
+        "evidence": 44,
+        "recall_at_5": 76.38888888888889,
+        "recall_at_20": 92.36111111111111,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 40.561,
+        "search_p95_ms": 130.911,
+        "mean_search_calls": 2.9583333333333335,
+        "expansion_rate": 100,
+        "context_questions": 24,
+        "context_recall": 90.27777777777779,
+        "full_context": 83.33333333333334,
+        "pooled_context_recall": 90.9090909090909,
+        "context_p50_ms": 146.0778,
+        "context_p95_ms": 791.5971,
+        "mean_tokens": 3759.7083333333335,
+        "max_tokens": 3993,
+        "session_r5": 92.36111111111111
+      },
+      "knowledge-update": {
+        "questions": 4,
+        "evidence": 8,
+        "recall_at_5": 87.5,
+        "recall_at_20": 87.5,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 65.2534,
+        "search_p95_ms": 130.911,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 4,
+        "context_recall": 87.5,
+        "full_context": 75.0,
+        "pooled_context_recall": 87.5,
+        "context_p50_ms": 401.8037,
+        "context_p95_ms": 402.8845,
+        "mean_tokens": 3783.5,
+        "max_tokens": 3937,
+        "session_r5": 87.5
+      },
+      "temporal-reasoning": {
+        "questions": 7,
+        "evidence": 14,
+        "recall_at_5": 83.33333333333334,
+        "recall_at_20": 95.23809523809523,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 39.6065,
+        "search_p95_ms": 82.1487,
+        "mean_search_calls": 2.857142857142857,
+        "expansion_rate": 100,
+        "context_questions": 7,
+        "context_recall": 95.23809523809523,
+        "full_context": 85.71428571428571,
+        "pooled_context_recall": 92.85714285714286,
+        "context_p50_ms": 146.0778,
+        "context_p95_ms": 426.5399,
+        "mean_tokens": 3621,
+        "max_tokens": 3854,
+        "session_r5": 95.23809523809523
+      },
+      "multi-session": {
+        "questions": 6,
+        "evidence": 14,
+        "recall_at_5": 58.333333333333336,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 49.2026,
+        "search_p95_ms": 141.3872,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 6,
+        "context_recall": 91.66666666666666,
+        "full_context": 83.33333333333334,
+        "pooled_context_recall": 92.85714285714286,
+        "context_p50_ms": 465.1524,
+        "context_p95_ms": 986.3904,
+        "mean_tokens": 3931.8333333333335,
+        "max_tokens": 3993,
+        "session_r5": 100.0
+      },
+      "single-session-assistant": {
+        "questions": 2,
+        "evidence": 2,
+        "recall_at_5": 100.0,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 103.3101,
+        "search_p95_ms": 103.3101,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 2,
+        "context_recall": 100.0,
+        "full_context": 100,
+        "pooled_context_recall": 100.0,
+        "context_p50_ms": 210.4295,
+        "context_p95_ms": 210.4295,
+        "mean_tokens": 3786.5,
+        "max_tokens": 3977,
+        "session_r5": 100.0
+      },
+      "single-session-preference": {
+        "questions": 1,
+        "evidence": 1,
+        "recall_at_5": 0.0,
+        "recall_at_20": 0.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 40.561,
+        "search_p95_ms": 40.561,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 1,
+        "context_recall": 0.0,
+        "full_context": 0,
+        "pooled_context_recall": 0.0,
+        "context_p50_ms": 123.9374,
+        "context_p95_ms": 123.9374,
+        "mean_tokens": 3588,
+        "max_tokens": 3588,
+        "session_r5": 0.0
+      },
+      "single-session-user": {
+        "questions": 4,
+        "evidence": 5,
+        "recall_at_5": 87.5,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 33.2745,
+        "search_p95_ms": 43.7495,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 4,
+        "context_recall": 100.0,
+        "full_context": 100,
+        "pooled_context_recall": 100.0,
+        "context_p50_ms": 75.4855,
+        "context_p95_ms": 116.8798,
+        "mean_tokens": 3750,
+        "max_tokens": 3965,
+        "session_r5": 100.0
+      }
+    },
+    "hybrid2": {
+      "all": {
+        "questions": 24,
+        "evidence": 44,
+        "recall_at_5": 76.38888888888889,
+        "recall_at_20": 92.36111111111111,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 48.5983,
+        "search_p95_ms": 174.2962,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 24,
+        "context_recall": 91.66666666666666,
+        "full_context": 87.5,
+        "pooled_context_recall": 93.18181818181819,
+        "context_p50_ms": 198.0381,
+        "context_p95_ms": 730.0251,
+        "mean_tokens": 3777.75,
+        "max_tokens": 3990,
+        "session_r5": 92.36111111111111
+      },
+      "knowledge-update": {
+        "questions": 4,
+        "evidence": 8,
+        "recall_at_5": 87.5,
+        "recall_at_20": 87.5,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 95.9774,
+        "search_p95_ms": 104.0739,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 4,
+        "context_recall": 87.5,
+        "full_context": 75.0,
+        "pooled_context_recall": 87.5,
+        "context_p50_ms": 636.2532,
+        "context_p95_ms": 694.3335,
+        "mean_tokens": 3781.75,
+        "max_tokens": 3937,
+        "session_r5": 87.5
+      },
+      "temporal-reasoning": {
+        "questions": 7,
+        "evidence": 14,
+        "recall_at_5": 83.33333333333334,
+        "recall_at_20": 95.23809523809523,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 42.6436,
+        "search_p95_ms": 155.6569,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 7,
+        "context_recall": 100.0,
+        "full_context": 100,
+        "pooled_context_recall": 100.0,
+        "context_p50_ms": 123.5502,
+        "context_p95_ms": 536.6808,
+        "mean_tokens": 3622.285714285714,
+        "max_tokens": 3840,
+        "session_r5": 95.23809523809523
+      },
+      "multi-session": {
+        "questions": 6,
+        "evidence": 14,
+        "recall_at_5": 58.333333333333336,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 83.6696,
+        "search_p95_ms": 174.2962,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 6,
+        "context_recall": 91.66666666666666,
+        "full_context": 83.33333333333334,
+        "pooled_context_recall": 92.85714285714286,
+        "context_p50_ms": 256.65,
+        "context_p95_ms": 1322.1391,
+        "mean_tokens": 3929.1666666666665,
+        "max_tokens": 3990,
+        "session_r5": 100.0
+      },
+      "single-session-assistant": {
+        "questions": 2,
+        "evidence": 2,
+        "recall_at_5": 100.0,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 120.625,
+        "search_p95_ms": 120.625,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 2,
+        "context_recall": 100.0,
+        "full_context": 100,
+        "pooled_context_recall": 100.0,
+        "context_p50_ms": 337.4657,
+        "context_p95_ms": 337.4657,
+        "mean_tokens": 3788.5,
+        "max_tokens": 3977,
+        "session_r5": 100.0
+      },
+      "single-session-preference": {
+        "questions": 1,
+        "evidence": 1,
+        "recall_at_5": 0.0,
+        "recall_at_20": 0.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 42.4693,
+        "search_p95_ms": 42.4693,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 1,
+        "context_recall": 0.0,
+        "full_context": 0,
+        "pooled_context_recall": 0.0,
+        "context_p50_ms": 171.4027,
+        "context_p95_ms": 171.4027,
+        "mean_tokens": 3583,
+        "max_tokens": 3583,
+        "session_r5": 0.0
+      },
+      "single-session-user": {
+        "questions": 4,
+        "evidence": 5,
+        "recall_at_5": 87.5,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 44.8803,
+        "search_p95_ms": 261.0253,
+        "mean_search_calls": 3,
+        "expansion_rate": 100,
+        "context_questions": 4,
+        "context_recall": 100.0,
+        "full_context": 100,
+        "pooled_context_recall": 100.0,
+        "context_p50_ms": 109.6076,
+        "context_p95_ms": 730.0251,
+        "mean_tokens": 3862,
+        "max_tokens": 3975,
+        "session_r5": 100.0
+      }
+    },
+    "hybrid3": {
+      "all": {
+        "questions": 24,
+        "evidence": 44,
+        "recall_at_5": 76.38888888888889,
+        "recall_at_20": 90.27777777777779,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 119.7527,
+        "search_p95_ms": 291.7666,
+        "mean_search_calls": 4.833333333333333,
+        "expansion_rate": 100,
+        "context_questions": 24,
+        "context_recall": 90.27777777777779,
+        "full_context": 83.33333333333334,
+        "pooled_context_recall": 90.9090909090909,
+        "context_p50_ms": 264.8769,
+        "context_p95_ms": 694.2318,
+        "mean_tokens": 3773,
+        "max_tokens": 3977,
+        "session_r5": 92.36111111111111
+      },
+      "knowledge-update": {
+        "questions": 4,
+        "evidence": 8,
+        "recall_at_5": 87.5,
+        "recall_at_20": 87.5,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 165.373,
+        "search_p95_ms": 291.7666,
+        "mean_search_calls": 4,
+        "expansion_rate": 100,
+        "context_questions": 4,
+        "context_recall": 87.5,
+        "full_context": 75.0,
+        "pooled_context_recall": 87.5,
+        "context_p50_ms": 457.687,
+        "context_p95_ms": 694.2318,
+        "mean_tokens": 3781.75,
+        "max_tokens": 3937,
+        "session_r5": 87.5
+      },
+      "temporal-reasoning": {
+        "questions": 7,
+        "evidence": 14,
+        "recall_at_5": 83.33333333333334,
+        "recall_at_20": 95.23809523809523,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 119.7527,
+        "search_p95_ms": 230.7528,
+        "mean_search_calls": 5,
+        "expansion_rate": 100,
+        "context_questions": 7,
+        "context_recall": 95.23809523809523,
+        "full_context": 85.71428571428571,
+        "pooled_context_recall": 92.85714285714286,
+        "context_p50_ms": 220.0061,
+        "context_p95_ms": 492.1205,
+        "mean_tokens": 3624.4285714285716,
+        "max_tokens": 3854,
+        "session_r5": 95.23809523809523
+      },
+      "multi-session": {
+        "questions": 6,
+        "evidence": 14,
+        "recall_at_5": 58.333333333333336,
+        "recall_at_20": 91.66666666666666,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 145.3684,
+        "search_p95_ms": 294.9011,
+        "mean_search_calls": 5,
+        "expansion_rate": 100,
+        "context_questions": 6,
+        "context_recall": 91.66666666666666,
+        "full_context": 83.33333333333334,
+        "pooled_context_recall": 92.85714285714286,
+        "context_p50_ms": 348.6235,
+        "context_p95_ms": 1266.3985,
+        "mean_tokens": 3920.5,
+        "max_tokens": 3963,
+        "session_r5": 100.0
+      },
+      "single-session-assistant": {
+        "questions": 2,
+        "evidence": 2,
+        "recall_at_5": 100.0,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 84.3911,
+        "search_p95_ms": 84.3911,
+        "mean_search_calls": 5,
+        "expansion_rate": 100,
+        "context_questions": 2,
+        "context_recall": 100.0,
+        "full_context": 100,
+        "pooled_context_recall": 100.0,
+        "context_p50_ms": 137.0225,
+        "context_p95_ms": 137.0225,
+        "mean_tokens": 3787.5,
+        "max_tokens": 3977,
+        "session_r5": 100.0
+      },
+      "single-session-preference": {
+        "questions": 1,
+        "evidence": 1,
+        "recall_at_5": 0.0,
+        "recall_at_20": 0.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 45.034,
+        "search_p95_ms": 45.034,
+        "mean_search_calls": 5,
+        "expansion_rate": 100,
+        "context_questions": 1,
+        "context_recall": 0.0,
+        "full_context": 0,
+        "pooled_context_recall": 0.0,
+        "context_p50_ms": 321.1483,
+        "context_p95_ms": 321.1483,
+        "mean_tokens": 3587,
+        "max_tokens": 3587,
+        "session_r5": 0.0
+      },
+      "single-session-user": {
+        "questions": 4,
+        "evidence": 5,
+        "recall_at_5": 87.5,
+        "recall_at_20": 100.0,
+        "recall_at_200": 100.0,
+        "full_retrieval": 100,
+        "pooled_retrieval_recall": 100.0,
+        "search_p50_ms": 137.4673,
+        "search_p95_ms": 276.8145,
+        "mean_search_calls": 5,
+        "expansion_rate": 100,
+        "context_questions": 4,
+        "context_recall": 100.0,
+        "full_context": 100,
+        "pooled_context_recall": 100.0,
+        "context_p50_ms": 264.8769,
+        "context_p95_ms": 683.8804,
+        "mean_tokens": 3842.25,
+        "max_tokens": 3975,
+        "session_r5": 100.0
+      }
+    }
+  },
+  "paired": {
+    "entity2": {
+      "all": {
+        "r5": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 24,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 24,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 24,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 24,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "knowledge-update": {
+        "r5": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "multi-session": {
+        "r5": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "single-session-assistant": {
+        "r5": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "single-session-preference": {
+        "r5": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "single-session-user": {
+        "r5": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "temporal-reasoning": {
+        "r5": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      }
+    },
+    "hybrid2": {
+      "all": {
+        "r5": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 24,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 24,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 24,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 1.3888888888888888,
+          "cluster_bootstrap_95": [
+            0.0,
+            4.166666666666667
+          ],
+          "wins": 1,
+          "losses": 0,
+          "ties": 23,
+          "fully_covered_gained": 1,
+          "fully_covered_lost": 0
+        }
+      },
+      "knowledge-update": {
+        "r5": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "multi-session": {
+        "r5": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "single-session-assistant": {
+        "r5": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "single-session-preference": {
+        "r5": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "single-session-user": {
+        "r5": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "temporal-reasoning": {
+        "r5": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 4.761904761904762,
+          "cluster_bootstrap_95": [
+            0.0,
+            14.285714285714286
+          ],
+          "wins": 1,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 1,
+          "fully_covered_lost": 0
+        }
+      }
+    },
+    "hybrid3": {
+      "all": {
+        "r5": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 24,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": -2.083333333333333,
+          "cluster_bootstrap_95": [
+            -6.25,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1,
+          "ties": 23,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 1
+        },
+        "r200": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 24,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 24,
+          "groups": 24,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 24,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "knowledge-update": {
+        "r5": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "multi-session": {
+        "r5": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": -8.333333333333332,
+          "cluster_bootstrap_95": [
+            -25.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 1,
+          "ties": 5,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 1
+        },
+        "r200": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 6,
+          "groups": 6,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 6,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "single-session-assistant": {
+        "r5": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 2,
+          "groups": 2,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 2,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "single-session-preference": {
+        "r5": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 1,
+          "groups": 1,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": null,
+          "wins": 0,
+          "losses": 0,
+          "ties": 1,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "single-session-user": {
+        "r5": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 4,
+          "groups": 4,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 4,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      },
+      "temporal-reasoning": {
+        "r5": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r20": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "r200": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        },
+        "context": {
+          "n": 7,
+          "groups": 7,
+          "delta_pp": 0.0,
+          "cluster_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "wins": 0,
+          "losses": 0,
+          "ties": 7,
+          "fully_covered_gained": 0,
+          "fully_covered_lost": 0
+        }
+      }
+    }
+  }
+}
