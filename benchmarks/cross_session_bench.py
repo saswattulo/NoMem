@@ -84,7 +84,7 @@ def locomo(budget: int = 1000, embedder=None) -> dict:
         conv = sample["conversation"]
         sessions = list(_locomo_sessions(conv))
         counts.append(len(sessions))
-        kw = dict(max_tokens=budget, counter=ApproxCounter(), user_id=f"u{ci}", embedder=embedder)
+        kw = dict(max_tokens=budget, counter=ApproxCounter(), user_id=f"u{ci}", embedder=embedder, guard_memories=False)
         # one-session
         one = NoMem(session_id="all", **kw)
         one_by = {d: one.add("user", text, timestamp=ts) for _, turns in sessions for d, text, ts in turns}
@@ -124,7 +124,7 @@ def longmemeval(limit: int = 100, budget: int = 1000, embedder=None) -> dict:
     per_user_sessions = []
     t0 = time.perf_counter()
     for qi, item in enumerate(items):
-        kw = dict(max_tokens=budget, counter=ApproxCounter(), user_id=f"u{qi}", embedder=embedder)
+        kw = dict(max_tokens=budget, counter=ApproxCounter(), user_id=f"u{qi}", embedder=embedder, guard_memories=False)
         one = NoMem(session_id="all", **kw)
         store = SQLiteStore(":memory:")
         ev_one, ev_split, last = [], [], None

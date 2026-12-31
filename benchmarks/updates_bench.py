@@ -393,7 +393,7 @@ def _linked(mem: NoMem, a, b) -> list[dict]:
 
 
 def run(mem_kwargs=None, verbose: bool = False, locomo: bool = True) -> dict:
-    mem_kwargs = mem_kwargs or {}
+    mem_kwargs = {"guard_memories": False, **(mem_kwargs or {})}
     out = {"tuned": evaluate(UPDATES, CONTROLS, mem_kwargs, verbose),
            "dev": evaluate(HELDOUT_UPDATES, HELDOUT_CONTROLS, mem_kwargs, verbose),
            "dev2": evaluate(HELDOUT2_UPDATES, HELDOUT2_CONTROLS, mem_kwargs, verbose),
