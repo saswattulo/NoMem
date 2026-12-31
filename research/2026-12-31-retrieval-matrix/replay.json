@@ -1,0 +1,826 @@
+[
+  {
+    "split": "design",
+    "case": 0,
+    "date": "2023-12-31",
+    "expected": [],
+    "current": [
+      "delhi"
+    ],
+    "interval": [],
+    "replay": [],
+    "replay_norm": []
+  },
+  {
+    "split": "design",
+    "case": 0,
+    "date": "2024-01-01",
+    "expected": [
+      "pune"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "pune"
+    ],
+    "replay": [
+      "pune"
+    ],
+    "replay_norm": [
+      "pune"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 0,
+    "date": "2024-02-29",
+    "expected": [
+      "pune"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "pune"
+    ],
+    "replay": [
+      "pune"
+    ],
+    "replay_norm": [
+      "pune"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 0,
+    "date": "2024-03-01",
+    "expected": [
+      "delhi"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "delhi"
+    ],
+    "replay": [
+      "delhi"
+    ],
+    "replay_norm": [
+      "delhi"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 0,
+    "date": "2024-04-01",
+    "expected": [
+      "delhi"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "delhi"
+    ],
+    "replay": [
+      "delhi"
+    ],
+    "replay_norm": [
+      "delhi"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 1,
+    "date": "2024-01-15",
+    "expected": [
+      "pune"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "pune"
+    ],
+    "replay": [
+      "pune"
+    ],
+    "replay_norm": [
+      "pune"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 1,
+    "date": "2024-02-15",
+    "expected": [
+      "mumbai"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "mumbai"
+    ],
+    "replay": [
+      "mumbai"
+    ],
+    "replay_norm": [
+      "mumbai"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 1,
+    "date": "2024-03-01",
+    "expected": [
+      "delhi"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "delhi"
+    ],
+    "replay": [
+      "delhi"
+    ],
+    "replay_norm": [
+      "delhi"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 2,
+    "date": "2024-01-15",
+    "expected": [
+      "pune"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "pune"
+    ],
+    "replay": [
+      "pune"
+    ],
+    "replay_norm": [
+      "pune"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 2,
+    "date": "2024-02-15",
+    "expected": [
+      "jaipur"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "jaipur"
+    ],
+    "replay": [
+      "jaipur"
+    ],
+    "replay_norm": [
+      "jaipur"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 2,
+    "date": "2024-03-01",
+    "expected": [
+      "delhi"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "delhi"
+    ],
+    "replay": [
+      "delhi"
+    ],
+    "replay_norm": [
+      "delhi"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 3,
+    "date": "2024-01-15",
+    "expected": [
+      "delhi"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [],
+    "replay": [
+      "delhi"
+    ],
+    "replay_norm": [
+      "delhi"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 3,
+    "date": "2024-03-01",
+    "expected": [
+      "delhi"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "delhi"
+    ],
+    "replay": [
+      "delhi"
+    ],
+    "replay_norm": [
+      "delhi"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 4,
+    "date": "2024-02-02",
+    "expected": [
+      "pune"
+    ],
+    "current": [
+      "pune"
+    ],
+    "interval": [
+      "pune"
+    ],
+    "replay": [
+      "pune"
+    ],
+    "replay_norm": [
+      "pune"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 5,
+    "date": "2024-02-01",
+    "expected": [
+      "acme"
+    ],
+    "current": [
+      "globex"
+    ],
+    "interval": [
+      "acme"
+    ],
+    "replay": [
+      "acme"
+    ],
+    "replay_norm": [
+      "acme"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 5,
+    "date": "2024-04-01",
+    "expected": [
+      "globex"
+    ],
+    "current": [
+      "globex"
+    ],
+    "interval": [
+      "globex"
+    ],
+    "replay": [
+      "globex"
+    ],
+    "replay_norm": [
+      "globex"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 5,
+    "date": "2024-05-01",
+    "expected": [
+      "globex"
+    ],
+    "current": [
+      "globex"
+    ],
+    "interval": [
+      "globex"
+    ],
+    "replay": [
+      "globex"
+    ],
+    "replay_norm": [
+      "globex"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 6,
+    "date": "2024-02-01",
+    "expected": [
+      "acme"
+    ],
+    "current": [],
+    "interval": [
+      "acme"
+    ],
+    "replay": [
+      "acme"
+    ],
+    "replay_norm": [
+      "acme"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 6,
+    "date": "2024-04-01",
+    "expected": [],
+    "current": [],
+    "interval": [],
+    "replay": [],
+    "replay_norm": []
+  },
+  {
+    "split": "design",
+    "case": 7,
+    "date": "2024-01-15",
+    "expected": [
+      "pune"
+    ],
+    "current": [],
+    "interval": [
+      "pune"
+    ],
+    "replay": [
+      "pune"
+    ],
+    "replay_norm": [
+      "pune"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 7,
+    "date": "2024-03-01",
+    "expected": [],
+    "current": [],
+    "interval": [],
+    "replay": [],
+    "replay_norm": []
+  },
+  {
+    "split": "design",
+    "case": 8,
+    "date": "2024-01-15",
+    "expected": [
+      "pune"
+    ],
+    "current": [
+      "pune again"
+    ],
+    "interval": [
+      "pune"
+    ],
+    "replay": [
+      "pune"
+    ],
+    "replay_norm": [
+      "pune"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 8,
+    "date": "2024-02-15",
+    "expected": [
+      "delhi"
+    ],
+    "current": [
+      "pune again"
+    ],
+    "interval": [
+      "delhi"
+    ],
+    "replay": [
+      "delhi"
+    ],
+    "replay_norm": [
+      "delhi"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 8,
+    "date": "2024-03-15",
+    "expected": [
+      "pune"
+    ],
+    "current": [
+      "pune again"
+    ],
+    "interval": [
+      "pune again"
+    ],
+    "replay": [
+      "pune again"
+    ],
+    "replay_norm": [
+      "pune"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 9,
+    "date": "2024-03-01",
+    "expected": [
+      "pune"
+    ],
+    "current": [
+      "pune"
+    ],
+    "interval": [
+      "pune"
+    ],
+    "replay": [
+      "pune"
+    ],
+    "replay_norm": [
+      "pune"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 10,
+    "date": "2024-02-01",
+    "expected": [
+      "delhi"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "delhi"
+    ],
+    "replay": [
+      "delhi"
+    ],
+    "replay_norm": [
+      "delhi"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 11,
+    "date": "2024-02-01",
+    "expected": [
+      "pune"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "pune"
+    ],
+    "replay": [
+      "pune"
+    ],
+    "replay_norm": [
+      "pune"
+    ]
+  },
+  {
+    "split": "design",
+    "case": 11,
+    "date": "2024-03-15",
+    "expected": [],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "pune"
+    ],
+    "replay": [],
+    "replay_norm": []
+  },
+  {
+    "split": "design",
+    "case": 11,
+    "date": "2024-04-15",
+    "expected": [
+      "delhi"
+    ],
+    "current": [
+      "delhi"
+    ],
+    "interval": [
+      "delhi"
+    ],
+    "replay": [
+      "delhi"
+    ],
+    "replay_norm": [
+      "delhi"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 0,
+    "date": "2024-02-01",
+    "expected": [
+      "kochi"
+    ],
+    "current": [
+      "kochi"
+    ],
+    "interval": [],
+    "replay": [
+      "kochi"
+    ],
+    "replay_norm": [
+      "kochi"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 0,
+    "date": "2024-05-02",
+    "expected": [
+      "kochi"
+    ],
+    "current": [
+      "kochi"
+    ],
+    "interval": [
+      "kochi"
+    ],
+    "replay": [
+      "kochi"
+    ],
+    "replay_norm": [
+      "kochi"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 1,
+    "date": "2024-02-01",
+    "expected": [
+      "kochi"
+    ],
+    "current": [
+      "surat"
+    ],
+    "interval": [
+      "kochi"
+    ],
+    "replay": [
+      "kochi"
+    ],
+    "replay_norm": [
+      "kochi"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 1,
+    "date": "2024-04-01",
+    "expected": [],
+    "current": [
+      "surat"
+    ],
+    "interval": [
+      "kochi"
+    ],
+    "replay": [],
+    "replay_norm": []
+  },
+  {
+    "split": "new",
+    "case": 1,
+    "date": "2024-06-01",
+    "expected": [
+      "surat"
+    ],
+    "current": [
+      "surat"
+    ],
+    "interval": [
+      "surat"
+    ],
+    "replay": [
+      "surat"
+    ],
+    "replay_norm": [
+      "surat"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 2,
+    "date": "2024-03-01",
+    "expected": [
+      "bhopal"
+    ],
+    "current": [
+      "jaipur again"
+    ],
+    "interval": [
+      "bhopal"
+    ],
+    "replay": [
+      "bhopal"
+    ],
+    "replay_norm": [
+      "bhopal"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 2,
+    "date": "2024-05-01",
+    "expected": [
+      "jaipur"
+    ],
+    "current": [
+      "jaipur again"
+    ],
+    "interval": [
+      "jaipur again"
+    ],
+    "replay": [
+      "jaipur again"
+    ],
+    "replay_norm": [
+      "jaipur"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 3,
+    "date": "2024-02-05",
+    "expected": [
+      "new delhi"
+    ],
+    "current": [
+      "new delhi"
+    ],
+    "interval": [
+      "new delhi"
+    ],
+    "replay": [
+      "new delhi"
+    ],
+    "replay_norm": [
+      "new delhi"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 4,
+    "date": "2024-01-15",
+    "expected": [
+      "acme"
+    ],
+    "current": [
+      "globex"
+    ],
+    "interval": [
+      "acme"
+    ],
+    "replay": [
+      "acme"
+    ],
+    "replay_norm": [
+      "acme"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 4,
+    "date": "2024-02-15",
+    "expected": [
+      "globex"
+    ],
+    "current": [
+      "globex"
+    ],
+    "interval": [
+      "globex"
+    ],
+    "replay": [
+      "globex"
+    ],
+    "replay_norm": [
+      "globex"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 5,
+    "date": "2024-04-01",
+    "expected": [
+      "new hope"
+    ],
+    "current": [
+      "new hope"
+    ],
+    "interval": [
+      "new hope"
+    ],
+    "replay": [
+      "new hope"
+    ],
+    "replay_norm": [
+      "new hope"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 6,
+    "date": "2024-04-01",
+    "expected": [
+      "kottayam"
+    ],
+    "current": [
+      "kottayam"
+    ],
+    "interval": [
+      "kottayam"
+    ],
+    "replay": [
+      "kottayam"
+    ],
+    "replay_norm": [
+      "kottayam"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 7,
+    "date": "2024-01-10",
+    "expected": [
+      "agra"
+    ],
+    "current": [
+      "indore"
+    ],
+    "interval": [
+      "agra"
+    ],
+    "replay": [
+      "agra"
+    ],
+    "replay_norm": [
+      "agra"
+    ]
+  },
+  {
+    "split": "new",
+    "case": 7,
+    "date": "2024-02-10",
+    "expected": [],
+    "current": [
+      "indore"
+    ],
+    "interval": [],
+    "replay": [],
+    "replay_norm": []
+  },
+  {
+    "split": "new",
+    "case": 7,
+    "date": "2024-03-10",
+    "expected": [
+      "indore"
+    ],
+    "current": [
+      "indore"
+    ],
+    "interval": [
+      "indore"
+    ],
+    "replay": [
+      "indore"
+    ],
+    "replay_norm": [
+      "indore"
+    ]
+  }
+]

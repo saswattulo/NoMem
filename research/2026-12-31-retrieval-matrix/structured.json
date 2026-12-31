@@ -1,0 +1,2038 @@
+{
+  "point_in_time": [
+    {
+      "case": 0,
+      "attribute": "location",
+      "at": "2023-12-31",
+      "expected": [],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 0,
+      "attribute": "location",
+      "at": "2024-01-01",
+      "expected": [
+        "pune"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "pune"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 0,
+      "attribute": "location",
+      "at": "2024-02-29",
+      "expected": [
+        "pune"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "pune"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 0,
+      "attribute": "location",
+      "at": "2024-03-01",
+      "expected": [
+        "delhi"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "delhi"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 0,
+      "attribute": "location",
+      "at": "2024-04-01",
+      "expected": [
+        "delhi"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "delhi"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 1,
+      "attribute": "location",
+      "at": "2024-01-15",
+      "expected": [
+        "pune"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "pune"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 1,
+      "attribute": "location",
+      "at": "2024-02-15",
+      "expected": [
+        "mumbai"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "mumbai"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 1,
+      "attribute": "location",
+      "at": "2024-03-01",
+      "expected": [
+        "delhi"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "delhi"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 2,
+      "attribute": "location",
+      "at": "2024-01-15",
+      "expected": [
+        "pune"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "pune"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 2,
+      "attribute": "location",
+      "at": "2024-02-15",
+      "expected": [
+        "jaipur"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "jaipur"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 2,
+      "attribute": "location",
+      "at": "2024-03-01",
+      "expected": [
+        "delhi"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "delhi"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 3,
+      "attribute": "location",
+      "at": "2024-01-15",
+      "expected": [
+        "delhi"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [],
+      "current_correct": true,
+      "event_correct": false
+    },
+    {
+      "case": 3,
+      "attribute": "location",
+      "at": "2024-03-01",
+      "expected": [
+        "delhi"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "delhi"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 4,
+      "attribute": "location",
+      "at": "2024-02-02",
+      "expected": [
+        "pune"
+      ],
+      "current_only": [
+        "pune"
+      ],
+      "event_time": [
+        "pune"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 5,
+      "attribute": "employer",
+      "at": "2024-02-01",
+      "expected": [
+        "acme"
+      ],
+      "current_only": [
+        "globex"
+      ],
+      "event_time": [
+        "acme"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 5,
+      "attribute": "employer",
+      "at": "2024-04-01",
+      "expected": [
+        "globex"
+      ],
+      "current_only": [
+        "globex"
+      ],
+      "event_time": [
+        "globex"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 5,
+      "attribute": "employer",
+      "at": "2024-05-01",
+      "expected": [
+        "globex"
+      ],
+      "current_only": [
+        "globex"
+      ],
+      "event_time": [
+        "globex"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 6,
+      "attribute": "employer",
+      "at": "2024-02-01",
+      "expected": [
+        "acme"
+      ],
+      "current_only": [],
+      "event_time": [
+        "acme"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 6,
+      "attribute": "employer",
+      "at": "2024-04-01",
+      "expected": [],
+      "current_only": [],
+      "event_time": [],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 7,
+      "attribute": "location",
+      "at": "2024-01-15",
+      "expected": [
+        "pune"
+      ],
+      "current_only": [],
+      "event_time": [
+        "pune"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 7,
+      "attribute": "location",
+      "at": "2024-03-01",
+      "expected": [],
+      "current_only": [],
+      "event_time": [],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 8,
+      "attribute": "location",
+      "at": "2024-01-15",
+      "expected": [
+        "pune"
+      ],
+      "current_only": [
+        "pune again"
+      ],
+      "event_time": [
+        "pune"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 8,
+      "attribute": "location",
+      "at": "2024-02-15",
+      "expected": [
+        "delhi"
+      ],
+      "current_only": [
+        "pune again"
+      ],
+      "event_time": [
+        "delhi"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 8,
+      "attribute": "location",
+      "at": "2024-03-15",
+      "expected": [
+        "pune"
+      ],
+      "current_only": [
+        "pune again"
+      ],
+      "event_time": [
+        "pune again"
+      ],
+      "current_correct": false,
+      "event_correct": false
+    },
+    {
+      "case": 9,
+      "attribute": "location",
+      "at": "2024-03-01",
+      "expected": [
+        "pune"
+      ],
+      "current_only": [
+        "pune"
+      ],
+      "event_time": [
+        "pune"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 10,
+      "attribute": "location",
+      "at": "2024-02-01",
+      "expected": [
+        "delhi"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "delhi"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    },
+    {
+      "case": 11,
+      "attribute": "location",
+      "at": "2024-02-01",
+      "expected": [
+        "pune"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "pune"
+      ],
+      "current_correct": false,
+      "event_correct": true
+    },
+    {
+      "case": 11,
+      "attribute": "location",
+      "at": "2024-03-15",
+      "expected": [],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "pune"
+      ],
+      "current_correct": false,
+      "event_correct": false
+    },
+    {
+      "case": 11,
+      "attribute": "location",
+      "at": "2024-04-15",
+      "expected": [
+        "delhi"
+      ],
+      "current_only": [
+        "delhi"
+      ],
+      "event_time": [
+        "delhi"
+      ],
+      "current_correct": true,
+      "event_correct": true
+    }
+  ],
+  "conflicts": [
+    {
+      "case": 0,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "slot"
+      ]
+    },
+    {
+      "case": 1,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "slot"
+      ]
+    },
+    {
+      "case": 2,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "frame"
+      ]
+    },
+    {
+      "case": 3,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "slot"
+      ]
+    },
+    {
+      "case": 4,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "slot"
+      ]
+    },
+    {
+      "case": 5,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "slot"
+      ]
+    },
+    {
+      "case": 6,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "slot"
+      ]
+    },
+    {
+      "case": 7,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "update"
+      ]
+    },
+    {
+      "case": 8,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "frame"
+      ]
+    },
+    {
+      "case": 9,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "slot"
+      ]
+    },
+    {
+      "case": 10,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "slot"
+      ]
+    },
+    {
+      "case": 11,
+      "expected": true,
+      "flagged": true,
+      "kinds": [
+        "slot"
+      ]
+    },
+    {
+      "case": 12,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 13,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 14,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 15,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 16,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 17,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 18,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 19,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 20,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 21,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 22,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    },
+    {
+      "case": 23,
+      "expected": false,
+      "flagged": false,
+      "kinds": []
+    }
+  ],
+  "event_anchors": [
+    {
+      "case": 0,
+      "expected": "2024-03-12",
+      "native": null,
+      "candidate": "2024-03-12",
+      "native_correct": false,
+      "candidate_correct": true
+    },
+    {
+      "case": 1,
+      "expected": "2024-03-01",
+      "native": null,
+      "candidate": "2024-03-01",
+      "native_correct": false,
+      "candidate_correct": true
+    },
+    {
+      "case": 2,
+      "expected": "2024-01-06",
+      "native": null,
+      "candidate": "2024-01-06",
+      "native_correct": false,
+      "candidate_correct": true
+    },
+    {
+      "case": 3,
+      "expected": "2024-02-29",
+      "native": null,
+      "candidate": "2024-02-29",
+      "native_correct": false,
+      "candidate_correct": true
+    },
+    {
+      "case": 4,
+      "expected": "2024-06-18",
+      "native": null,
+      "candidate": "2024-06-18",
+      "native_correct": false,
+      "candidate_correct": true
+    },
+    {
+      "case": 5,
+      "expected": "2024-04-16",
+      "native": null,
+      "candidate": "2024-04-16",
+      "native_correct": false,
+      "candidate_correct": true
+    },
+    {
+      "case": 6,
+      "expected": "2024-05-04",
+      "native": null,
+      "candidate": "2024-05-04",
+      "native_correct": false,
+      "candidate_correct": true
+    },
+    {
+      "case": 7,
+      "expected": "2024-02-01",
+      "native": null,
+      "candidate": "2024-02-01",
+      "native_correct": false,
+      "candidate_correct": true
+    },
+    {
+      "case": 8,
+      "expected": "2024-01-30",
+      "native": null,
+      "candidate": "2024-01-30",
+      "native_correct": false,
+      "candidate_correct": true
+    },
+    {
+      "case": 9,
+      "expected": "2024-09-29",
+      "native": null,
+      "candidate": "2024-09-29",
+      "native_correct": false,
+      "candidate_correct": true
+    },
+    {
+      "case": 10,
+      "expected": null,
+      "native": null,
+      "candidate": null,
+      "native_correct": true,
+      "candidate_correct": true
+    },
+    {
+      "case": 11,
+      "expected": null,
+      "native": null,
+      "candidate": null,
+      "native_correct": true,
+      "candidate_correct": true
+    },
+    {
+      "case": 12,
+      "expected": null,
+      "native": null,
+      "candidate": null,
+      "native_correct": true,
+      "candidate_correct": true
+    },
+    {
+      "case": 13,
+      "expected": null,
+      "native": null,
+      "candidate": null,
+      "native_correct": true,
+      "candidate_correct": true
+    },
+    {
+      "case": 14,
+      "expected": null,
+      "native": null,
+      "candidate": null,
+      "native_correct": true,
+      "candidate_correct": true
+    },
+    {
+      "case": 15,
+      "expected": null,
+      "native": null,
+      "candidate": null,
+      "native_correct": true,
+      "candidate_correct": true
+    },
+    {
+      "case": 16,
+      "expected": null,
+      "native": null,
+      "candidate": null,
+      "native_correct": true,
+      "candidate_correct": true
+    },
+    {
+      "case": 17,
+      "expected": null,
+      "native": null,
+      "candidate": null,
+      "native_correct": true,
+      "candidate_correct": true
+    },
+    {
+      "case": 18,
+      "expected": null,
+      "native": null,
+      "candidate": null,
+      "native_correct": true,
+      "candidate_correct": true
+    },
+    {
+      "case": 19,
+      "expected": null,
+      "native": null,
+      "candidate": null,
+      "native_correct": true,
+      "candidate_correct": true
+    }
+  ],
+  "languages": [
+    {
+      "language": "en",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "en",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "en",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "en",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 3
+    },
+    {
+      "language": "en",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "en",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "en",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "en",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "en",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "en",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 3
+    },
+    {
+      "language": "en",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "en",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "en",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "en",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "en",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "en",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 3
+    },
+    {
+      "language": "en",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "en",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "es",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "es",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "es",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "es",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "es",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "es",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "es",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "es",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "es",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "es",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "es",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "es",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "es",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "es",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "hi",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "hi",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "hi",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": null
+    },
+    {
+      "language": "hi",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": null
+    },
+    {
+      "language": "hi",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": null
+    },
+    {
+      "language": "hi",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "hi",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "hi",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": null
+    },
+    {
+      "language": "hi",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": null
+    },
+    {
+      "language": "hi",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": null
+    },
+    {
+      "language": "hi",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "hi",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "hi",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 3
+    },
+    {
+      "language": "hi",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "hi",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "hi",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "hi",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "or",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "or",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "or",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "or",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 4
+    },
+    {
+      "language": "or",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 2
+    },
+    {
+      "language": "or",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "or",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": null
+    },
+    {
+      "language": "or",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": null
+    },
+    {
+      "language": "or",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": null
+    },
+    {
+      "language": "or",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "or",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "or",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "or",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 4
+    },
+    {
+      "language": "or",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 2
+    },
+    {
+      "language": "or",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "or",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": null
+    },
+    {
+      "language": "or",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": null
+    },
+    {
+      "language": "or",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "or",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "or",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "or",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "or",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 4
+    },
+    {
+      "language": "or",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 2
+    },
+    {
+      "language": "or",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "or",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": null
+    },
+    {
+      "language": "or",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": null
+    },
+    {
+      "language": "or",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": null
+    },
+    {
+      "language": "de",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "de",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "de",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "de",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "de",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "de",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "de",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "de",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "de",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "de",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "de",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "de",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "de",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "de",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "zh",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "zh",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": null
+    },
+    {
+      "language": "zh",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": null
+    },
+    {
+      "language": "zh",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": null
+    },
+    {
+      "language": "zh",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "zh",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": null
+    },
+    {
+      "language": "zh",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": null
+    },
+    {
+      "language": "zh",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": null
+    },
+    {
+      "language": "zh",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "zh",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "zh",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": null
+    },
+    {
+      "language": "zh",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": null
+    },
+    {
+      "language": "zh",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": null
+    },
+    {
+      "language": "ar",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "ar",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "ar",
+      "arm": "rules",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "ar",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "ar",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "ar",
+      "arm": "rules",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "ar",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": null
+    },
+    {
+      "language": "ar",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": null
+    },
+    {
+      "language": "ar",
+      "arm": "rules",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": null
+    },
+    {
+      "language": "ar",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 1
+    },
+    {
+      "language": "ar",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "ar",
+      "arm": "hashing",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "ar",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "ar",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "ar",
+      "arm": "hashing",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 3
+    },
+    {
+      "language": "ar",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": null
+    },
+    {
+      "language": "ar",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": null
+    },
+    {
+      "language": "ar",
+      "arm": "hashing",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": null
+    },
+    {
+      "language": "ar",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 0,
+      "rank": 2
+    },
+    {
+      "language": "ar",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "ar",
+      "arm": "potion",
+      "variant": "same",
+      "attribute": 2,
+      "rank": 1
+    },
+    {
+      "language": "ar",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 0,
+      "rank": 3
+    },
+    {
+      "language": "ar",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 1,
+      "rank": 1
+    },
+    {
+      "language": "ar",
+      "arm": "potion",
+      "variant": "paraphrase",
+      "attribute": 2,
+      "rank": 2
+    },
+    {
+      "language": "ar",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 0,
+      "rank": 4
+    },
+    {
+      "language": "ar",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 1,
+      "rank": 2
+    },
+    {
+      "language": "ar",
+      "arm": "potion",
+      "variant": "english_cross",
+      "attribute": 2,
+      "rank": 4
+    }
+  ]
+}

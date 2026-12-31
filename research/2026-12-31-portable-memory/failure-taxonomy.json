@@ -1,0 +1,26 @@
+{
+  "temporal": {
+    "questions": 321,
+    "all_in_context": 300,
+    "all_candidates_but_packing_miss": 11,
+    "at_least_one_candidate_missing": 10
+  },
+  "single-hop": {
+    "questions": 841,
+    "all_in_context": 801,
+    "all_candidates_but_packing_miss": 16,
+    "at_least_one_candidate_missing": 24
+  },
+  "multi-hop": {
+    "questions": 282,
+    "at_least_one_candidate_missing": 89,
+    "all_in_context": 143,
+    "all_candidates_but_packing_miss": 50
+  },
+  "open-domain": {
+    "questions": 89,
+    "all_in_context": 48,
+    "at_least_one_candidate_missing": 27,
+    "all_candidates_but_packing_miss": 14
+  }
+}
