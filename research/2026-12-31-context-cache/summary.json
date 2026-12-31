@@ -1,0 +1,110 @@
+{
+  "source_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "counter": "approx",
+  "q_count": 39,
+  "parity_comparisons": 117,
+  "api_calls": 0,
+  "api_cost_usd": 0,
+  "metrics": {
+    "native": {
+      "n": 39,
+      "p50_ms": 1384.3668260000186,
+      "p95_ms": 1907.0395620000086,
+      "mean_ms": 1401.453101794874,
+      "total_ms": 54656.670970000094,
+      "mean_tokens": 3970.923076923077,
+      "mean_evidence_recall": 0.7905982905982906,
+      "cache_hits": {
+        "lines": 0,
+        "counts": 0
+      },
+      "cache_misses": {
+        "lines": 0,
+        "counts": 0
+      },
+      "cache_evictions": {
+        "lines": 0,
+        "counts": 0
+      },
+      "max_peak_chars": {
+        "lines": 0,
+        "counts": 0
+      }
+    },
+    "lines": {
+      "n": 39,
+      "p50_ms": 162.95797499999765,
+      "p95_ms": 301.29841300001203,
+      "mean_ms": 177.614079487181,
+      "total_ms": 6926.949100000058,
+      "mean_tokens": 3970.923076923077,
+      "mean_evidence_recall": 0.7905982905982906,
+      "cache_hits": {
+        "lines": 2565519,
+        "counts": 0
+      },
+      "cache_misses": {
+        "lines": 7666,
+        "counts": 0
+      },
+      "cache_evictions": {
+        "lines": 0,
+        "counts": 0
+      },
+      "max_peak_chars": {
+        "lines": 84886,
+        "counts": 0
+      }
+    },
+    "counts": {
+      "n": 39,
+      "p50_ms": 1357.819477999982,
+      "p95_ms": 2036.0519220000128,
+      "mean_ms": 1428.9705603076925,
+      "total_ms": 55729.85185200001,
+      "mean_tokens": 3970.923076923077,
+      "mean_evidence_recall": 0.7905982905982906,
+      "cache_hits": {
+        "lines": 0,
+        "counts": 4521
+      },
+      "cache_misses": {
+        "lines": 0,
+        "counts": 35149
+      },
+      "cache_evictions": {
+        "lines": 0,
+        "counts": 32358
+      },
+      "max_peak_chars": {
+        "lines": 0,
+        "counts": 1048576
+      }
+    },
+    "combined": {
+      "n": 39,
+      "p50_ms": 163.76630900001032,
+      "p95_ms": 266.093271999992,
+      "mean_ms": 185.61209838461662,
+      "total_ms": 7238.871837000048,
+      "mean_tokens": 3970.923076923077,
+      "mean_evidence_recall": 0.7905982905982906,
+      "cache_hits": {
+        "lines": 2565519,
+        "counts": 4521
+      },
+      "cache_misses": {
+        "lines": 7666,
+        "counts": 35149
+      },
+      "cache_evictions": {
+        "lines": 0,
+        "counts": 32358
+      },
+      "max_peak_chars": {
+        "lines": 84886,
+        "counts": 1048576
+      }
+    }
+  }
+}
