@@ -78,7 +78,7 @@ def test_broken_reranker_falls_back_to_first_pass():
 
 
 def test_build_context_uses_reranker():
-    mem = NoMem(max_tokens=60, reranker=FakeReranker("zebra"))
+    mem = NoMem(max_tokens=60, reranker=FakeReranker("zebra"), guard_memories=False)
     for i in range(40):
         mem.add_user(f"note {i}: the garden needs water and the garden fence is fine today")
     mem.add_user("we talked about the garden once, and the target word is zebra")

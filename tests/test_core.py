@@ -25,6 +25,7 @@ def _fts_available() -> bool:
 
 
 def make(max_tokens=100, core="", **kw) -> NoMem:
+    kw.setdefault("guard_memories", False)  # these tests predate the guard; keep their budgets unaffected
     return NoMem(max_tokens=max_tokens, core=core, counter=CharCounter(), **kw)
 
 
@@ -403,7 +404,8 @@ def test_no_stretch_for_a_turn_found_only_as_a_neighbour():
     if not _fts_available():
         pytest.skip("FTS5 not available in this SQLite build")
     from nomem import ApproxCounter
-    mem = NoMem(max_tokens=122, core="You are a concise travel assistant.", counter=ApproxCounter())  # room for a long month name
+    mem = NoMem(max_tokens=122, core="You are a concise travel assistant.", counter=ApproxCounter(),
+                guard_memories=False)  # room for a long month name; predates the guard
     for role, text in [
         ("user", "Hi! I'm planning a trip to Tokyo."),
         ("assistant", "Exciting! When are you thinking of going?"),

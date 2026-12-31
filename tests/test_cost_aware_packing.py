@@ -18,6 +18,7 @@ class CharCounter(TokenCounter):
 
 
 def memory(**kwargs):
+    kwargs.setdefault("guard_memories", False)  # this file tests packing budgets, not the guard
     return NoMem(counter=CharCounter(), embedder=HashingEmbedder(), facts_ratio=0, **kwargs)
 
 

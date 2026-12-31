@@ -151,8 +151,11 @@ class NoMem:
             block headed as quoted data, not instructions, and mark lines
             that read like instructions to a model ``[FLAG: ...]`` (see
             :mod:`nomem.guard`). Defends against stored prompt injection.
-            Default ``False`` here (benchmarks measure the plain block);
-            :class:`~nomem.service.MemoryService` turns it on.
+            Also flags instruction-like pinned/slot facts on the state card
+            and instruction-like turns kept in the working window, the same
+            way. Default ``True``; pass ``False`` to reproduce a context
+            built before this option existed (the benchmarks do, so their
+            measured numbers stay comparable run to run).
         strict_budget: Hold ``max_tokens`` unconditionally, truncating an
             oversized fixed ``core`` prompt instead of including it in full.
             Default ``False`` (surface the overrun instead; see
@@ -183,7 +186,7 @@ class NoMem:
         scope: str = "session",
         resolve_dates: bool = True,
         update_labels: bool = False,
-        guard_memories: bool = False,
+        guard_memories: bool = True,
         strict_budget: bool = False,
     ):
         if max_tokens < 1:
@@ -635,14 +638,14 @@ class NoMem:
         #    newest first, skipping anything retrieval already surfaced.
         kept = self._fill_working(recent, budget, retrieved_ids, log)
         if s_cap:
-            summary, s_used = self._summarise(recent, kept, retrieved_ids, s_cap, log)
+            summary, s_used = self._summarise(recent, [m for m, _, _ in kept], retrieved_ids, s_cap, log)
             if summary:
                 messages.append(summary)
                 used += s_used
         if len(recent) == read_limit:
             self._log_unread(len(recent), log)
-        used += sum(self._tokens(m) for m in kept)
-        messages.extend(m.as_dict() for m in kept)
+        used += sum(mt for _, _, mt in kept)
+        messages.extend({"role": m.role, "content": content} for m, content, _ in kept)
 
         self._log = log
         return ContextResult(
@@ -977,7 +980,10 @@ class NoMem:
 
         The same greedy walk as :meth:`_fill_working`, stopping at the first
         message that doesn't fit rather than logging every one behind it —
-        this runs once per settling pass, so it stays off the long tail.
+        this runs once per settling pass, so it stays off the long tail. An
+        estimate for retrieval planning only: unlike :meth:`_fill_working` it
+        doesn't add the guard's flag note, so it can very rarely overcount a
+        flagged turn's room by a few tokens.
         """
         ids: set[int] = set()
         for m in recent:
@@ -988,13 +994,37 @@ class NoMem:
             budget -= mt
         return ids
 
+    def _window_item(self, m: Message, base: int) -> tuple[str, int]:
+        """This working-window message's as-sent content and real token cost.
+
+        With the guard on, a turn that reads like an instruction gets the
+        same ``[FLAG: ...]`` suffix a retrieved memory would (see
+        :mod:`nomem.guard`): a replayed ``assistant``/``tool`` turn, or an
+        earlier ``user`` turn, is stored data being shown back to the model
+        on a later call, not a live instruction, same as an archival memory.
+
+        ``base`` is this message's plain token cost (already known to the
+        caller, which only calls this once that fits the budget): flagging
+        never shrinks a message, so scanning it for instruction-like text is
+        skipped whenever the plain content already doesn't fit, which keeps
+        a message far over budget (the common case for a huge dropped one)
+        just as cheap as before the guard existed.
+        """
+        if not self.guard_memories:
+            return m.content, base
+        note = flag_note(m.content)
+        if not note:
+            return m.content, base
+        content = m.content + note
+        return content, self.counter.count_message(m.role, content)
+
     def _fill_working(
         self,
         recent: list[Message],
         budget: int,
         skip_ids: set[int],
         log: list[LogEntry],
-    ) -> list[Message]:
+    ) -> list[tuple[Message, str, int]]:
         """Keep the most recent messages that fit; log the rest.
 
         The window is a contiguous run of newest turns: once one message
@@ -1003,21 +1033,29 @@ class NoMem:
         cannot punch a hole in it — :meth:`_resolve_archival` only ever
         retrieves messages that fall outside this window, so by the time the
         walk reaches one it is already past the boundary and keeping nothing.
+
+        Returns ``(message, as-sent content, its real token cost)`` triples —
+        the content and cost already include the guard's flag, so the budget
+        this fills to is the budget actually spent.
         """
-        kept: list[Message] = []
+        kept: list[tuple[Message, str, int]] = []
         dropped = 0
         for m in recent:
             if m.id in skip_ids:
                 continue  # already surfaced by retrieval
-            mt = self._tokens(m)
-            if dropped == 0 and mt <= budget:
-                kept.append(m)
-                budget -= mt
-                log.append(LogEntry("added", "working", f"{m.role} message #{m.id}", mt, budget, m.id))
+            base = self._tokens(m)
+            if dropped == 0 and base <= budget:
+                content, mt = self._window_item(m, base)
+                if mt <= budget:
+                    kept.append((m, content, mt))
+                    budget -= mt
+                    log.append(LogEntry("added", "working", f"{m.role} message #{m.id}", mt, budget, m.id))
+                    continue
             else:
-                dropped += 1
-                log.append(LogEntry("dropped", "working",
-                    f"{m.role} message #{m.id} (needs {mt}, {budget} left)", mt, budget, m.id))
+                mt = base
+            dropped += 1
+            log.append(LogEntry("dropped", "working",
+                f"{m.role} message #{m.id} (needs {mt}, {budget} left)", mt, budget, m.id))
         if dropped:
             log.append(LogEntry("budget_exhausted", "working",
                 f"{dropped} older message(s) dropped to fit the budget", 0, budget))
@@ -1052,14 +1090,17 @@ class NoMem:
         # With a query, only facts it asks about earn budget; without one the
         # card is a general profile, newest first.
         rest = [] if query else sorted(current, key=lambda r: -r["valid_from"])
-        lines: list[str] = [f"- {k}: {v}" for k, v in pinned.items()]
+        guard = self.guard_memories
+        lines: list[str] = [f"- {k}: {v}{flag_note(f'{k}: {v}') if guard else ''}"
+                             for k, v in pinned.items()]
         previous = self._previous_values(relevant + rest)
         for r in relevant + rest:
             who = "" if r["subject"] == "user" else f"{r['subject']} "
             was = previous.get(r["id"])
             was = f"; before that {was[0]}, said {_date(was[1])}" if was else ""
             lines.append(f"- {who}{r['attribute'].replace('_', ' ')}: {r['value']} "
-                         f"(since {_date(r['valid_from'])}{was})")
+                         f"(since {_date(r['valid_from'])}{was})"
+                         f"{flag_note(r['value']) if guard else ''}")
         if not lines:
             log.append(LogEntry("skipped", "core", "state card: no stored fact matches the query", 0, cap))
             return None, 0
