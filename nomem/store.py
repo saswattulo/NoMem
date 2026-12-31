@@ -175,6 +175,16 @@ CREATE VIRTUAL TABLE IF NOT EXISTS near_fts USING fts5(
 # the turns around it (or them into it) blurs both (LongMemEval, step 14).
 NEAR_CHARS = 400
 
+# A write key can call remember()/pin a fact, or flood contradiction
+# detection, as often as it likes: bound how much of either one user can
+# accumulate, so a compromised or careless write key can grow neither table
+# without limit. Pinning past the cap evicts the least recently updated
+# fact; a new conflict past the cap evicts the lowest-confidence one.
+# Comfortably above any real profile or contradiction-heavy conversation;
+# chosen to bound storage/CPU growth, not to limit ordinary use.
+MAX_PINNED_FACTS_PER_USER = 500
+MAX_CONFLICTS_PER_USER = 2_000
+
 
 # A small English stop-word set so keyword retrieval matches on meaningful
 # terms, not filler like "what" or "my". Kept intentionally short.
@@ -893,7 +903,12 @@ class SQLiteStore:
 
     def add_conflict(self, user_id: str, older_id: int, newer_id: int, kind: str, detail: str,
                      confidence: float, attribute: Optional[str] = None) -> None:
-        """Link two contradicting memories. The stronger evidence wins a repeat."""
+        """Link two contradicting memories. The stronger evidence wins a repeat.
+
+        Bounded per user at :data:`MAX_CONFLICTS_PER_USER`: once at the cap,
+        the lowest-confidence row is evicted to make room, so one user's
+        contradiction table can't grow without limit.
+        """
         self.conn.execute(
             "INSERT INTO conflicts (user_id, older_id, newer_id, kind, attribute, detail, confidence)"
             " VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(older_id, newer_id) DO UPDATE SET"
@@ -901,6 +916,15 @@ class SQLiteStore:
             " confidence = excluded.confidence WHERE excluded.confidence > conflicts.confidence",
             (user_id, older_id, newer_id, kind, attribute, detail, confidence),
         )
+        n = self.conn.execute(
+            "SELECT COUNT(*) AS n FROM conflicts WHERE user_id = ?", (user_id,)).fetchone()["n"]
+        if n > MAX_CONFLICTS_PER_USER:
+            self.conn.execute(
+                "DELETE FROM conflicts WHERE user_id = ? AND id NOT IN ("
+                " SELECT id FROM conflicts WHERE user_id = ?"
+                " ORDER BY confidence DESC, id DESC LIMIT ?)",
+                (user_id, user_id, MAX_CONFLICTS_PER_USER),
+            )
 
     def conflicts(self, user_id: str, ids: Optional[list[int]] = None) -> list[dict]:
         """Conflicts touching any of ``ids`` (all of the user's when ``None``)."""
@@ -955,11 +979,25 @@ class SQLiteStore:
     # -- facts (core) ----------------------------------------------------
 
     def upsert_fact(self, user_id: str, key: str, value: str) -> None:
+        """Pin a fact. Bounded per user at :data:`MAX_PINNED_FACTS_PER_USER`:
+
+        once at the cap, pinning a new key evicts the least recently updated
+        one, so one user's pinned-fact table can't grow without limit.
+        """
         self.conn.execute(
             "INSERT INTO facts (user_id, key, value, updated_at) VALUES (?, ?, ?, ?) "
             "ON CONFLICT(user_id, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
             (user_id, key, value, time.time()),
         )
+        n = self.conn.execute(
+            "SELECT COUNT(*) AS n FROM facts WHERE user_id = ?", (user_id,)).fetchone()["n"]
+        if n > MAX_PINNED_FACTS_PER_USER:
+            self.conn.execute(
+                "DELETE FROM facts WHERE user_id = ? AND key NOT IN ("
+                " SELECT key FROM facts WHERE user_id = ?"
+                " ORDER BY updated_at DESC, key DESC LIMIT ?)",
+                (user_id, user_id, MAX_PINNED_FACTS_PER_USER),
+            )
         self.conn.commit()
 
     def get_facts(self, user_id: str) -> dict[str, str]:

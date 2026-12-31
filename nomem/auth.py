@@ -45,6 +45,18 @@ TENANT_SEP = "::"
 _TENANT = re.compile(r"[A-Za-z0-9_.\-]{1,64}")
 _MODES = {"read-write": True, "rw": True, "read-only": False, "ro": False}
 
+#: Hosts a server binds to that only this machine can reach.
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
+
+
+def is_loopback(host: str) -> bool:
+    """Whether ``host`` only accepts connections from this machine."""
+    return host in LOOPBACK_HOSTS
+
+
+class InsecureBind(ValueError):
+    """Refused to listen beyond localhost with no key and no explicit opt-in."""
+
 
 class Forbidden(PermissionError):
     """The key may not do this (HTTP 403)."""

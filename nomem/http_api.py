@@ -45,7 +45,7 @@ from typing import Callable, Optional, Union
 from urllib.parse import parse_qs, unquote, urlparse
 
 from . import validate as V
-from .auth import ADMIN, ApiKey, Forbidden, KeyRing
+from .auth import ADMIN, ApiKey, Forbidden, InsecureBind, KeyRing, is_loopback
 from .service import MemoryService, ServiceBusy
 
 MAX_BODY = 1024 * 1024  # 1 MB; --max-body to change
@@ -294,11 +294,22 @@ def make_handler(service: MemoryService, api_key: Union[None, str, KeyRing] = No
 
 def serve(service: MemoryService, host: str = "127.0.0.1", port: int = 8420,
           api_key: Union[None, str, KeyRing] = None, verbose: bool = False,
-          max_body: int = MAX_BODY, timeout: float = REQUEST_TIMEOUT) -> None:
-    """Serve ``service`` until interrupted."""
+          max_body: int = MAX_BODY, timeout: float = REQUEST_TIMEOUT,
+          allow_insecure: bool = False) -> None:
+    """Serve ``service`` until interrupted.
+
+    Refuses to start on a non-loopback ``host`` with no key configured
+    (every caller would be admin) unless ``allow_insecure=True``: pass it,
+    or an ``api_key``/``KeyRing``, to serve beyond localhost deliberately.
+    """
     from . import __version__
 
-    httpd = ThreadingHTTPServer((host, port), make_handler(service, api_key, __version__,
+    ring = _keyring(api_key)
+    if not is_loopback(host) and not ring and not allow_insecure:
+        raise InsecureBind(
+            f"refusing to listen on {host!r} with no API key configured (every caller "
+            "would be admin); pass api_key=..., a KeyRing, or allow_insecure=True")
+    httpd = ThreadingHTTPServer((host, port), make_handler(service, ring, __version__,
                                                            max_body, timeout))
     httpd.daemon_threads = True
     httpd.verbose = verbose

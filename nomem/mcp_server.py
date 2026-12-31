@@ -13,6 +13,7 @@ import json
 from typing import Optional
 
 from . import validate as V
+from .auth import InsecureBind, is_loopback
 from .service import MemoryService
 
 ERASE_CONFIRM = "erase everything"
@@ -152,10 +153,19 @@ def build_server(service: MemoryService, user_id: str = "default", session_id: s
 
 def run(service: MemoryService, user_id: str = "default", session_id: str = "default",
         transport: str = "stdio", host: Optional[str] = None, port: Optional[int] = None,
-        allow_erase: bool = False, api_key: Optional[str] = None, allow_forget: bool = False) -> None:
+        allow_erase: bool = False, api_key: Optional[str] = None, allow_forget: bool = False,
+        allow_insecure: bool = False) -> None:
     """Run the server. Over ``sse`` or ``streamable-http``, ``api_key``
-    requires ``Authorization: Bearer <key>`` on every request, as ``nomem serve`` does."""
+    requires ``Authorization: Bearer <key>`` on every request, as ``nomem serve`` does.
+
+    Refuses to start over ``sse``/``streamable-http`` on a non-loopback
+    ``host`` with no ``api_key`` unless ``allow_insecure=True``.
+    """
     server = build_server(service, user_id, session_id, allow_erase, allow_forget)
+    if transport != "stdio" and not is_loopback(host or "127.0.0.1") and not api_key and not allow_insecure:
+        raise InsecureBind(
+            f"refusing to listen on {host!r} with no api_key configured (every caller "
+            "would have full access); pass api_key=... or allow_insecure=True")
     if transport != "stdio" and api_key:
         return _run_http(server, transport, host, port, api_key)
     kwargs = {}

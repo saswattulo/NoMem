@@ -18,8 +18,25 @@
   audit: pinned-fact overwrites remain last-write-wins with no provenance
   or versioning (only the new value's own content gets flagged on its own
   merits); split/encoded-payload and non-English instruction detection; and
-  the auth/network hardening items (tracked separately). See
-  `docs/decisions.md`.
+  the auth/network hardening items below. See `docs/decisions.md`.
+- **The HTTP API, MCP server (`sse`/`streamable-http`) and `nomem inspect`
+  now refuse to bind a non-loopback host with no key configured, instead of
+  only printing a warning.** A security audit found the servers warned but
+  still started, so an open network with no `--api-key`/`--keys` was one
+  flag away. `nomem.http_api.serve()`, `nomem.mcp_server.run()` and
+  `nomem.inspector.serve()` now raise `nomem.auth.InsecureBind` in that
+  case; `nomem serve`/`nomem mcp`/`nomem inspect` report it as a clean
+  `error: refusing to listen on ...` instead of a traceback. Pass
+  `--allow-insecure` (or `allow_insecure=True` from Python) to serve
+  beyond localhost deliberately without a key.
+- **A write key can no longer grow one user's pinned facts or
+  contradiction table without limit.** `remember()`/`POST /v1/facts` is
+  capped at 500 pinned facts per user (pinning past the cap evicts the
+  least recently updated one); contradiction detection is capped at 2,000
+  conflicts per user (a new one past the cap evicts the lowest-confidence
+  one). Both caps live in `nomem.store` (`MAX_PINNED_FACTS_PER_USER`,
+  `MAX_CONFLICTS_PER_USER`) and are enforced the same way in the Postgres
+  backend. See `docs/decisions.md`.
 - **Free (no-LLM) evidence audit of `deep_retrieval()` as it actually
   ships** (4k budget, `retrieval_top_k=200`, `pool=200`,
   `archival_ratio="auto"`): across all 1,533 answerable LoCoMo questions,

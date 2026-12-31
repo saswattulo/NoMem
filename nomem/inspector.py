@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable
 from urllib.parse import parse_qs, urlparse
 
+from .auth import InsecureBind, is_loopback
 from .service import MemoryService
 
 
@@ -115,13 +116,20 @@ def make_handler(service: MemoryService, version: str = ""):
     return Handler
 
 
-def serve(service: MemoryService, host: str = "127.0.0.1", port: int = 8421) -> None:
-    """Serve the inspector UI over ``service`` until interrupted."""
+def serve(service: MemoryService, host: str = "127.0.0.1", port: int = 8421,
+          allow_insecure: bool = False) -> None:
+    """Serve the inspector UI over ``service`` until interrupted.
+
+    There is no auth here at all (it's read-only, but still someone's whole
+    memory store), so a non-loopback ``host`` is refused unless
+    ``allow_insecure=True``.
+    """
     from . import __version__
 
-    if host not in ("127.0.0.1", "localhost", "::1"):
-        print(f"warning: memory inspector listening beyond localhost with no auth "
-              f"({host})", file=sys.stderr)
+    if not is_loopback(host) and not allow_insecure:
+        raise InsecureBind(
+            f"refusing to listen on {host!r}: the memory inspector has no auth at all; "
+            "pass allow_insecure=True to serve it beyond localhost deliberately")
     httpd = ThreadingHTTPServer((host, port), make_handler(service, __version__))
     httpd.daemon_threads = True
     print(f"NoMem inspector (read-only) on http://{host}:{port}  (Ctrl+C to stop)",
