@@ -1,0 +1,249 @@
+{
+  "release": "e084817b0b43c5903451e8b5cf1ad8fd97deef57",
+  "candidate": "0ed629f0ba3403e093e1eb8bc75010262b2e246f",
+  "service": {
+    "exact": {
+      "metrics": {
+        "base": {
+          "p50_ms": 176.67876750056166,
+          "p95_ms": 406.4895650008111,
+          "throughput": 19.73402617659199,
+          "peak_rss_kib": 109728
+        },
+        "off": {
+          "p50_ms": 165.53533299884293,
+          "p95_ms": 344.13652900548186,
+          "throughput": 21.573518467233754,
+          "peak_rss_kib": 110096
+        },
+        "on": {
+          "p50_ms": 131.04781500442186,
+          "p95_ms": 319.64552200224716,
+          "throughput": 25.212976236107064,
+          "peak_rss_kib": 110036
+        }
+      },
+      "runs": {
+        "base": [
+          {
+            "arm": "off",
+            "counter": "OpenAICounter(encoding=o200k_base)",
+            "workers": 4,
+            "requests": 96,
+            "p50_ms": 176.67876750056166,
+            "p95_ms": 406.4895650008111,
+            "mean_ms": 194.64444365621603,
+            "wall_s": 4.864694063995557,
+            "throughput": 19.73402617659199,
+            "peak_rss_kib": 110296,
+            "budget_violations": 0,
+            "scope_violations": 0,
+            "busy_errors": 0,
+            "api_cost_usd": 0
+          },
+          {
+            "arm": "off",
+            "counter": "OpenAICounter(encoding=o200k_base)",
+            "workers": 4,
+            "requests": 96,
+            "p50_ms": 198.16423149677576,
+            "p95_ms": 455.1821409986587,
+            "mean_ms": 217.8969387818294,
+            "wall_s": 5.395962417998817,
+            "throughput": 17.791080175017825,
+            "peak_rss_kib": 109728,
+            "budget_violations": 0,
+            "scope_violations": 0,
+            "busy_errors": 0,
+            "api_cost_usd": 0
+          },
+          {
+            "arm": "off",
+            "counter": "OpenAICounter(encoding=o200k_base)",
+            "workers": 4,
+            "requests": 96,
+            "p50_ms": 163.57848800180363,
+            "p95_ms": 321.62346199766034,
+            "mean_ms": 170.8131481353424,
+            "wall_s": 4.268353014995228,
+            "throughput": 22.491110660889735,
+            "peak_rss_kib": 109676,
+            "budget_violations": 0,
+            "scope_violations": 0,
+            "busy_errors": 0,
+            "api_cost_usd": 0
+          }
+        ],
+        "off": [
+          {
+            "arm": "off",
+            "counter": "OpenAICounter(encoding=o200k_base)",
+            "workers": 4,
+            "requests": 96,
+            "p50_ms": 198.0772924980556,
+            "p95_ms": 509.6994679988711,
+            "mean_ms": 225.96234795817813,
+            "wall_s": 5.645010694999655,
+            "throughput": 17.00616795731436,
+            "peak_rss_kib": 110040,
+            "budget_violations": 0,
+            "scope_violations": 0,
+            "busy_errors": 0,
+            "api_cost_usd": 0
+          },
+          {
+            "arm": "off",
+            "counter": "OpenAICounter(encoding=o200k_base)",
+            "workers": 4,
+            "requests": 96,
+            "p50_ms": 165.53533299884293,
+            "p95_ms": 344.13652900548186,
+            "mean_ms": 178.42346666634512,
+            "wall_s": 4.449900008003169,
+            "throughput": 21.573518467233754,
+            "peak_rss_kib": 110096,
+            "budget_violations": 0,
+            "scope_violations": 0,
+            "busy_errors": 0,
+            "api_cost_usd": 0
+          },
+          {
+            "arm": "off",
+            "counter": "OpenAICounter(encoding=o200k_base)",
+            "workers": 4,
+            "requests": 96,
+            "p50_ms": 152.72323799945298,
+            "p95_ms": 314.9759890002315,
+            "mean_ms": 162.63374770846895,
+            "wall_s": 4.073882064003556,
+            "throughput": 23.564746964141918,
+            "peak_rss_kib": 110224,
+            "budget_violations": 0,
+            "scope_violations": 0,
+            "busy_errors": 0,
+            "api_cost_usd": 0
+          }
+        ],
+        "on": [
+          {
+            "arm": "on",
+            "counter": "OpenAICounter(encoding=o200k_base)",
+            "workers": 4,
+            "requests": 96,
+            "p50_ms": 193.62867349627777,
+            "p95_ms": 389.48315599554917,
+            "mean_ms": 202.9584655938379,
+            "wall_s": 5.043796035999549,
+            "throughput": 19.033283525901997,
+            "peak_rss_kib": 110036,
+            "budget_violations": 0,
+            "scope_violations": 0,
+            "busy_errors": 0,
+            "api_cost_usd": 0
+          },
+          {
+            "arm": "on",
+            "counter": "OpenAICounter(encoding=o200k_base)",
+            "workers": 4,
+            "requests": 96,
+            "p50_ms": 131.04781500442186,
+            "p95_ms": 319.64552200224716,
+            "mean_ms": 147.60657656271783,
+            "wall_s": 3.807563180998841,
+            "throughput": 25.212976236107064,
+            "peak_rss_kib": 110012,
+            "budget_violations": 0,
+            "scope_violations": 0,
+            "busy_errors": 0,
+            "api_cost_usd": 0
+          },
+          {
+            "arm": "on",
+            "counter": "OpenAICounter(encoding=o200k_base)",
+            "workers": 4,
+            "requests": 96,
+            "p50_ms": 106.39846949925413,
+            "p95_ms": 209.2987930009258,
+            "mean_ms": 108.30167770836852,
+            "wall_s": 2.7438540579969413,
+            "throughput": 34.987283569331524,
+            "peak_rss_kib": 110044,
+            "budget_violations": 0,
+            "scope_violations": 0,
+            "busy_errors": 0,
+            "api_cost_usd": 0
+          }
+        ]
+      },
+      "exact_response_comparisons": 576,
+      "median_speedup_off_on": 1.26316744001613,
+      "throughput_ratio_off_on": 1.168700241196214,
+      "default_p95_ratio_vs_release": 0.8466060598746125
+    },
+    "measured_service_requests": 864,
+    "exact_response_comparisons": 576,
+    "rounds": 3,
+    "scope_violations": 0,
+    "budget_violations": 0,
+    "api_cost_usd": 0
+  },
+  "documents": {
+    "pairs": 9,
+    "builds": 18,
+    "filings": 6,
+    "counter": "OpenAICounter(encoding=o200k_base)",
+    "parity": 9,
+    "budget_violations": 0,
+    "scope_violations": 0,
+    "api_calls": 0,
+    "api_cost_usd": 0,
+    "off": {
+      "p50_ms": 6830.8820169986575,
+      "p95_ms": 7981.689855994773,
+      "mean_ms": 6885.851458221926
+    },
+    "on": {
+      "p50_ms": 2710.1090679934714,
+      "p95_ms": 3097.463603000506,
+      "mean_ms": 2748.6468586656783
+    }
+  },
+  "gates": {
+    "off_over_release_p50_ms": {
+      "ratio": 0.9369282757664511,
+      "maximum": 1.1,
+      "passed": true
+    },
+    "off_over_release_p95_ms": {
+      "ratio": 0.8466060598746125,
+      "maximum": 1.1,
+      "passed": true
+    },
+    "service_p50_speedup": {
+      "ratio": 1.26316744001613,
+      "minimum": 1.25,
+      "passed": true
+    },
+    "service_on_over_off_p95": {
+      "ratio": 0.9288334572502049,
+      "maximum": 1,
+      "passed": true
+    },
+    "service_on_over_off_peak_rss": {
+      "ratio": 0.9994550210725185,
+      "maximum": 1.2,
+      "passed": true
+    },
+    "document_p50_speedup": {
+      "ratio": 2.520519228422106,
+      "minimum": 1.25,
+      "passed": true
+    },
+    "document_on_over_off_p95": {
+      "ratio": 0.3880711552171007,
+      "maximum": 1,
+      "passed": true
+    }
+  },
+  "production_promotion": false
+}
