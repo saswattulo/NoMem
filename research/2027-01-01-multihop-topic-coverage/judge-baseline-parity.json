@@ -1,0 +1,13 @@
+{
+  "previous_pr": 103,
+  "previous_head": "c95d664ce9cf4c9c8c90109bcc802507a4e5dfb0",
+  "canonical_paired_questions": 282,
+  "baseline_context_digest_matches": 282,
+  "candidate_context_digest_matches_prior_baseline": 10,
+  "candidate_context_digest_matches_prior_hybrid3": 0,
+  "native_cached_output_parity_checks": 20,
+  "mock_pairs": 282,
+  "api_calls": 0,
+  "api_cost_usd": 0.0,
+  "raw_journal_available_here": false
+}
