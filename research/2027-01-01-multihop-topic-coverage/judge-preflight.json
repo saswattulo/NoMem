@@ -1,0 +1,14 @@
+{
+  "cohort": 282,
+  "prior_journal_sha256": "134e1a9f94bd953b2331461fcda8e4af814dab03b14619fc9f996382d90ee732",
+  "reusable_request_keys": 564,
+  "new_unique_reader_requests": 272,
+  "maximum_new_calls_estimate": 544,
+  "padded_input_tokens": 1581639,
+  "allocated_output_tokens": 139264,
+  "padded_cost_estimate_usd": 0.32080425,
+  "input_price_per_million": 0.15,
+  "output_price_per_million": 0.6,
+  "api_calls": 0,
+  "disclaimer": "Client-side conservative allocation, not provider-enforced cost ceiling."
+}

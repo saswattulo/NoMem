@@ -1,0 +1,109 @@
+{
+  "config": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "context_hash": "8694b1f970e9c422e94290d6aede2f4f4be30a053ba78c6b8a7ff01a3be790b6",
+    "answer_prompt_sha256": "55f2da1a41a2c12e5d2f9b6f637c4b26b3df69fcab54d9ecce9c3da3635cc870",
+    "judge_prompt_sha256": "bbe18264b54c98399c1052854adbc564d9c4953d1377a20b095b4c30ee29249b",
+    "output_cap": 256,
+    "prior_journal_sha256": "134e1a9f94bd953b2331461fcda8e4af814dab03b14619fc9f996382d90ee732"
+  },
+  "api_cost_usd": 0.18371115,
+  "api_usage": {
+    "calls": 319,
+    "prior_reused_requests": 585,
+    "input_tokens": 1216533,
+    "output_tokens": 2052,
+    "response_models": [
+      "gpt-4o-mini-2024-07-18"
+    ]
+  },
+  "metrics": {
+    "baseline": {
+      "questions": 282,
+      "J": 60.28368794326241,
+      "F1": 38.92878344036638,
+      "mean_counted_tokens": 3969.31914893617,
+      "mean_search_calls": 1,
+      "context_p50_ms": 108.82714450417552,
+      "context_p95_ms": 150.65105800022138,
+      "evidence_questions": 281,
+      "R200": 86.74949938201483,
+      "context_recall": 76.39563631931117,
+      "all_evidence": 51.245551601423486,
+      "candidate_gap": 89,
+      "packing_gap": 48,
+      "wrong_with_all_evidence": 40
+    },
+    "subject_union": {
+      "questions": 282,
+      "J": 62.056737588652474,
+      "F1": 39.23019962328072,
+      "mean_counted_tokens": 3969.304964539007,
+      "mean_search_calls": 1,
+      "context_p50_ms": 132.9708459925314,
+      "context_p95_ms": 187.0435489981901,
+      "evidence_questions": 281,
+      "R200": 87.79932144607177,
+      "context_recall": 79.29989429521177,
+      "all_evidence": 56.93950177935944,
+      "candidate_gap": 82,
+      "packing_gap": 39,
+      "wrong_with_all_evidence": 46
+    },
+    "paired": {
+      "J_delta_pp": 1.773049645390067,
+      "J_95ci_pp": [
+        -0.32362459546925565,
+        3.7974683544303796
+      ],
+      "conversations": 10,
+      "wrong_to_right": 8,
+      "right_to_wrong": 3
+    }
+  },
+  "evaluation_conversations_only": {
+    "baseline": {
+      "questions": 208,
+      "J": 59.61538461538461,
+      "F1": 35.75440872627768,
+      "mean_counted_tokens": 3968.466346153846,
+      "mean_search_calls": 1,
+      "context_p50_ms": 107.59609800152248,
+      "context_p95_ms": 150.27666399691952,
+      "evidence_questions": 207,
+      "R200": 85.2815265362939,
+      "context_recall": 74.668886570107,
+      "all_evidence": 45.893719806763286,
+      "candidate_gap": 75,
+      "packing_gap": 37,
+      "wrong_with_all_evidence": 25
+    },
+    "subject_union": {
+      "questions": 208,
+      "J": 62.019230769230774,
+      "F1": 36.23954019017106,
+      "mean_counted_tokens": 3969.125,
+      "mean_search_calls": 1,
+      "context_p50_ms": 130.28736249907524,
+      "context_p95_ms": 177.09292999643367,
+      "evidence_questions": 207,
+      "R200": 86.36848305803302,
+      "context_recall": 77.58883741339882,
+      "all_evidence": 52.17391304347826,
+      "candidate_gap": 69,
+      "packing_gap": 30,
+      "wrong_with_all_evidence": 31
+    },
+    "paired": {
+      "J_delta_pp": 2.4038461538461604,
+      "J_95ci_pp": [
+        0.5,
+        4.310344827586207
+      ],
+      "conversations": 7,
+      "wrong_to_right": 5,
+      "right_to_wrong": 0
+    }
+  }
+}
