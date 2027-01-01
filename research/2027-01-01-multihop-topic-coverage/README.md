@@ -2,13 +2,13 @@
 date: 2027-01-01
 author: Saswat Tulo
 area: retrieval
-status: research-only; offline gate passed; judged QA pending
+status: research-only, offline gate passed, judged QA gate missed
 related: [100, 101, 103]
 ---
 
 # Multi-hop evidence coverage via speaker-conditioned topic retrieval
 
-**Decision: advance subject_union to paired judged QA, not production.**
+**Keep subject_union research-only.** The evaluation gain was 2.40 percentage points against a 3-point minimum.
 Do not merge or enable new retrieval defaults. Previous recursive Hybrid3
 changed J from 60.28% to 60.64%, F1 fell, and complete evidence was unchanged.
 Many category-1 questions instead aggregate independent facts about one or
@@ -85,15 +85,34 @@ See [frozen protocol](PROTOCOL.md), [aggregate results](evidence-summary.json),
 the preregistered point-estimate gate and seven targeted synthetic tests
 passed (five retrieval, two judge journal/pair checks).
 
-## Next: exact same LoCoMo judge protocol, no duplicate paid baseline
+## Paired judged QA results
+
+[Aggregate results](judge-summary.json) · [Offline preflight](judge-preflight.json)
+
+| Multi-hop subset | Pairs | Judge accuracy baseline → candidate | Change (pp) | Cluster 95% interval (pp) | Token F1 baseline → candidate | Gains / losses |
+|---|---:|---:|---:|---:|---:|---:|
+| All ten conversations | 282 | 60.28 → 62.06% | +1.77 | −0.32 to +3.80 | 38.93 → 39.23 | 8 / 3 |
+| Evaluation, conversations 3–9 | 208 | 59.62 → 62.02% | +2.40 | +0.50 to +4.31 | 35.75 → 36.24 | 5 / 0 |
+
+Changes use unrounded scores. The evaluation gained five correct answers. Seven were needed for the 3 pp gate. Full-cohort accuracy and F1 both improved and all calls resolved with valid outputs. The gate still failed. The 5,000-resample conversation bootstrap has only seven evaluation clusters. These conversations have been benchmarked before. Independent fresh-domain and non-multi-hop validation remain necessary before promotion.
+
+| Evidence diagnostics | Candidate retrieval gaps | Packing gaps | Wrong with all evidence |
+|---|---:|---:|---:|
+| All, baseline → candidate | 89 → 82 | 48 → 39 | 40 → 46 |
+| Evaluation, baseline → candidate | 75 → 69 | 37 → 30 | 25 → 31 |
+
+Gap counts cover supported questions with incomplete packed evidence, split by whether retrieval already missed evidence. More questions had full evidence available, so raw wrong-with-all counts alone cannot establish a reader regression.
+
+The private run verified the PR103 journal and matched every baseline context digest, request pair, judge label and F1. Ten candidate contexts also matched baseline. Replaying both arms from journals reproduced all 564 scored rows. No baseline was repurchased. The run reused 585 distinct prior keys, including judge prompts identified after answer generation. It made 272 new reader and 47 new judge calls, all gpt-4o-mini-2024-07-18 with stop finishes. No unresolved requests. At $0.15/$0.60 per million input/output tokens, reported usage of 1,216,533 input and 2,052 output tokens costs $0.18371115 before credits or discounts, below the $0.32080425 preflight estimate and approved $0.35 cap. Context files include variable timing fields, so use per-context digests to compare builds.
+
+## Reproduction and original preflight notes
 
 **Paired contexts already prepared locally** for all 282 canonical category-1
 questions (564 contexts). Twenty native-vs-memoized full-response parity
 checks passed. All 282 native context digests exactly match the published
 PR103 baseline; 10 subject-union context digests also match the prior native
 arm. Canonical answer/judge prompt hashes match PR103; local mock reader/judge
-pipeline passed for all 282 pairs, not actual QA scoring. No prior private
-journal is present here. Reuse only exact request keys after verifying the
+pipeline passed for all 282 pairs, not actual QA scoring. The initial mock workspace lacked the private journal. Reuse only exact request keys after verifying the
 original private journal, original model, completion cap, actual returned
 snapshot, finish reason and full prompt identity. Never use aggregate
 scores as paired outcomes or copy old costs into new cost.
@@ -130,15 +149,8 @@ prompts/JSON judge and token F1, 256 completion-token cap, no automatic
 retries. Report full-category 282 paired J/F1 and evaluation conversations
 3..9 separately, conversation-cluster 95% interval and transitions,
 candidate/packing/wrong-with-full-evidence taxonomy, actual costs and
-reused vs fresh calls. Proposed QA gate: evaluation-partition J at least
+reused vs fresh calls. Predefined QA gate: evaluation-partition J at least
 +3 pp and nonnegative full-cohort J and F1, no unresolved/invalid calls.
 Do not infer overall LoCoMo J from multi-hop alone; fresh-domain and
 non-multi-hop QA validation required before any runtime promotion.
-The client-side spend reserve is not a provider-enforced cap. Exact
-cost preflight requires local tiktoken and original journal, not available
-in this workspace; preflight not executed here. Mock outputs must never
-be published as quality numbers. Keep contexts, answer/reference strings,
-responses, prior journals, credentials, and source data private. Commit
-only aggregate and metric-only results to the same draft PR.
-
-Current evidence and mock execution: **$0.00**. No real reader/judge calls.
+The client-side spend reserve is not a provider-enforced cap. Keep source data, contexts, responses, credentials and request journals private.
