@@ -1,9 +1,15 @@
-"""Scale benchmark: one user with 100,000 real messages — no LLM, no network.
+"""Scale benchmark: 100,000 real messages, one user or many — no LLM, no network.
 
-Builds a single-user store from the first N unique turns of LongMemEval's
-haystack sessions (real chat text, one NoMem session per haystack session,
-real dates), then answers LongMemEval questions against all of it with
-``scope="user"``, so each question's evidence sits among ~100k distractors.
+Builds a store from the first N unique turns of LongMemEval's haystack
+sessions (real chat text, one NoMem session per haystack session, real
+dates), then answers LongMemEval questions against it with ``scope="user"``,
+so each question's evidence sits among ~100k distractors. With ``--users 1``
+(the default) every message belongs to one user, so a question's evidence
+sits among all ~100k distractors in one vector index. With ``--users N>1``,
+sessions are round-robined across N user ids in the *same* SQLite file —
+each user's own distractor pool is about 1/N the size, but every query now
+also has to filter the shared store by ``user_id`` (FTS row filtering,
+per-user vector index lookup), the multi-tenant shape a real server sees.
 
 Each query phase runs in its own process (clean RSS) and reports:
 
@@ -19,6 +25,7 @@ Each query phase runs in its own process (clean RSS) and reports:
 Usage:
     python benchmarks/scale_bench.py                 # build 100k (once) + query exact and ivf
     python benchmarks/scale_bench.py --n 20000       # smaller store
+    python benchmarks/scale_bench.py --users 100     # same 100k messages, 100 users, one file
     python benchmarks/scale_bench.py --json benchmarks/scale_results.json
 
 Data: ``benchmarks/data/longmemeval_s_cleaned.json`` (see README). Building
@@ -85,7 +92,7 @@ def _embedder(mode: str = "auto"):
 
 # -- build -------------------------------------------------------------------
 
-def build(n: int, db: Path, meta: Path) -> dict:
+def build(n: int, db: Path, meta: Path, users: int = 1) -> dict:
     from nomem import ApproxCounter, NoMem
     from nomem.store import SQLiteStore
 
@@ -99,15 +106,21 @@ def build(n: int, db: Path, meta: Path) -> dict:
     seen: set[str] = set()
     sess_of: dict[str, list[int]] = {}
     evidence: dict[str, list[int]] = {}
+    user_of: dict[str, str] = {}  # session id -> user id
     count, rates, t0, last = 0, [], time.perf_counter(), time.perf_counter()
-    for item in data:
+    for item_idx, item in enumerate(data):
+        # One item is one LongMemEval haystack (one simulated user's full
+        # history), so every session in it shares one synthetic user id —
+        # otherwise a cross-session question would straddle several users.
+        uid = f"u{item_idx % users}" if users > 1 else "u"
         for sid, date, turns in zip(item["haystack_session_ids"], item["haystack_dates"], item["haystack_sessions"]):
             if count >= n:
                 break
             if sid in seen:
                 continue
             seen.add(sid)
-            mem = NoMem(db=store, embedder=emb, user_id="u", session_id=sid, counter=counter, scope="user",
+            user_of[sid] = uid
+            mem = NoMem(db=store, embedder=emb, user_id=uid, session_id=sid, counter=counter, scope="user",
                         guard_memories=False)
             base = _ts(date)
             ids = []
@@ -130,7 +143,9 @@ def build(n: int, db: Path, meta: Path) -> dict:
     ingest_s = time.perf_counter() - t0
     store.close()
 
-    # Questions whose every evidence session made it into the store whole.
+    # Questions whose every evidence session made it into the store whole,
+    # and whose evidence sessions all belong to the same user (true of every
+    # LongMemEval question here — each question's haystack is one user).
     questions = []
     for item in data:
         ans = item["answer_session_ids"]
@@ -138,11 +153,12 @@ def build(n: int, db: Path, meta: Path) -> dict:
             continue
         if all(s in sess_of for s in ans):
             ev = [i for s in ans for i in evidence.get(s, [])]
-            if ev and all(len(sess_of[s]) == len(t) for s, t in zip(item["haystack_session_ids"], item["haystack_sessions"]) if s in ans):
+            uids = {user_of[s] for s in ans}
+            if ev and len(uids) == 1 and all(len(sess_of[s]) == len(t) for s, t in zip(item["haystack_session_ids"], item["haystack_sessions"]) if s in ans):
                 questions.append({"id": item["question_id"], "type": item["question_type"],
                                   "question": item["question"], "date": _ts(item["question_date"]),
-                                  "evidence": ev})
-    out = {"messages": count, "sessions": len(sess_of), "ingest_s": round(ingest_s, 1),
+                                  "evidence": ev, "user_id": next(iter(uids))})
+    out = {"messages": count, "sessions": len(sess_of), "users": users, "ingest_s": round(ingest_s, 1),
            "ingest_msgs_per_s": round(count / ingest_s), "ingest_rates": rates,
            "disk_mb": round(db.stat().st_size / 1e6, 1),
            "disk_bytes_per_msg": round(db.stat().st_size / count),
@@ -162,30 +178,45 @@ def query(db: Path, meta: Path, mode: str, limit: int) -> dict:
     rss0 = _rss_mb()
     emb = _embedder(mode)
     store = SQLiteStore(str(db))
-    mem = NoMem(db=store, embedder=emb, user_id="u", session_id="bench", counter=ApproxCounter(),
-                scope="user", max_tokens=1000, guard_memories=False)
-    rss_model = _rss_mb()
+    counter = ApproxCounter()
+    mems: dict[str, "NoMem"] = {}
+    indexes: dict[str, object] = {}
+
+    def _mem(uid: str):
+        if uid not in mems:
+            mems[uid] = NoMem(db=store, embedder=emb, user_id=uid, session_id="bench", counter=counter,
+                               scope="user", max_tokens=1000, guard_memories=False)
+        return mems[uid]
+
+    def _index(uid: str):
+        if uid not in indexes:
+            emb.similar(store, uid, None, "warm", 10)  # loads vectors (+ builds IVF) for this user
+            indexes[uid] = emb.vector_index(store, uid, None)
+        return indexes[uid]
 
     t = time.perf_counter()
-    emb.similar(store, "u", None, qs[0]["question"], 10)  # loads vectors (+ builds IVF)
+    cold_index = _index(qs[0]["user_id"])
     cold = time.perf_counter() - t
-    index = emb.vector_index(store, "u", None)
+    rss_model = _rss_mb()
 
     vec_lat, rec10, rec100, s_lat, c_lat = [], [], [], [], []
     s_hit = c_hit = 0
     by_type: dict[str, list[int]] = {}
     for q in qs:
+        uid = q["user_id"]
         text = q["question"]
+        _index(uid)  # warm this user's index before timing, if not already
         t = time.perf_counter()
-        approx = emb.similar(store, "u", None, text, 100)
+        approx = emb.similar(store, uid, None, text, 100)
         vec_lat.append(time.perf_counter() - t)
-        exact = emb.similar(store, "u", None, text, 100, exact=True)
+        exact = emb.similar(store, uid, None, text, 100, exact=True)
         a = [i for i, _ in approx]
         e = [i for i, _ in exact]
         rec10.append(len(set(a[:10]) & set(e[:10])) / max(1, len(e[:10])))
         rec100.append(len(set(a) & set(e)) / max(1, len(e)))
 
         ev = set(q["evidence"])
+        mem = _mem(uid)
         t = time.perf_counter()
         hits = mem.search(text, 10)
         s_lat.append(time.perf_counter() - t)
@@ -200,10 +231,12 @@ def query(db: Path, meta: Path, mode: str, limit: int) -> dict:
         c_hit += bool(ev & got)
 
     n = len(qs)
+    all_indexes = [indexes[uid] for uid in {q["user_id"] for q in qs} if indexes.get(uid) is not None]
     out = {
         "mode": mode,
-        "index": ("ivf" if index is not None and index.uses_ivf() else "exact"),
-        "vectors": index.n if index is not None else 0,
+        "users_queried": len({q["user_id"] for q in qs}),
+        "index": ("ivf" if cold_index is not None and cold_index.uses_ivf() else "exact"),
+        "vectors_per_user_mean": round(statistics.mean(i.n for i in all_indexes)) if all_indexes else 0,
         "questions": n,
         "cold_first_query_s": round(cold, 2),
         "vector_recall_at10_vs_exact": round(statistics.mean(rec10), 4),
@@ -216,17 +249,18 @@ def query(db: Path, meta: Path, mode: str, limit: int) -> dict:
         "rss_mb": round(_rss_mb(), 1),
         "peak_rss_mb": round(_peak_mb(), 1),
         "rss_model_and_store_mb": round(rss_model - rss0, 1),
-        "vector_index_mb": round(index.nbytes() / 1e6, 1) if index is not None else 0,
+        "vector_index_mb_per_user_mean": round(statistics.mean(i.nbytes() for i in all_indexes) / 1e6, 2) if all_indexes else 0,
     }
-    if index is not None and index.uses_ivf():
-        out["ivf_nlist"] = len(index._centroids)
-        out["ivf_nprobe"] = index._nprobe(len(index._centroids))
+    if cold_index is not None and cold_index.uses_ivf():
+        out["ivf_nlist"] = len(cold_index._centroids)
+        out["ivf_nprobe"] = cold_index._nprobe(len(cold_index._centroids))
     return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=100_000, help="messages in the store")
+    ap.add_argument("--users", type=int, default=1, help="distinct users sharing one store (round-robin by haystack)")
     ap.add_argument("--questions", type=int, default=200)
     ap.add_argument("--modes", default="exact,ivf")
     ap.add_argument("--rebuild", action="store_true", help="rebuild the store even if it exists")
@@ -234,22 +268,24 @@ def main() -> None:
     ap.add_argument("--_query", help=argparse.SUPPRESS)
     args = ap.parse_args()
 
-    db = WORK / f"scale_{args.n}.db"
-    meta = WORK / f"scale_{args.n}.json"
+    suffix = f"_u{args.users}" if args.users > 1 else ""
+    db = WORK / f"scale_{args.n}{suffix}.db"
+    meta = WORK / f"scale_{args.n}{suffix}.json"
     if args._query:
         print(json.dumps(query(db, meta, args._query, args.questions)))
         return
     if not DATA.exists():
         sys.exit(f"missing {DATA}; see benchmarks/README.md")
     if args.rebuild or not (db.exists() and meta.exists()):
-        print(f"building a {args.n:,}-message store at {db} ...", flush=True)
-        build(args.n, db, meta)
+        print(f"building a {args.n:,}-message store ({args.users} user(s)) at {db} ...", flush=True)
+        build(args.n, db, meta, users=args.users)
     info = json.loads(meta.read_text())
     result = {k: v for k, v in info.items() if k != "questions"}
     result["runs"] = []
     for mode in args.modes.split(","):
-        p = subprocess.run([sys.executable, __file__, "--n", str(args.n), "--questions", str(args.questions),
-                            "--_query", mode], capture_output=True, text=True, env=os.environ)
+        p = subprocess.run([sys.executable, __file__, "--n", str(args.n), "--users", str(args.users),
+                            "--questions", str(args.questions), "--_query", mode],
+                           capture_output=True, text=True, env=os.environ)
         if p.returncode:
             sys.exit(p.stderr)
         run = json.loads(p.stdout.strip().splitlines()[-1])
