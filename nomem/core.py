@@ -36,6 +36,7 @@ from .conflicts import (ConflictConfig, detect as detect_conflicts, slot_conflic
                         snippet, speaker_key)
 from .models import ContextResult, LogEntry, Message, with_captions
 from .retrieval import Hit, RetrievalConfig, Retriever, slot_matches
+from ._render_cache import RenderMemo
 from .store import SQLiteStore, open_store, retry_busy
 from .textnorm import flags as text_flags
 from .tokens import TokenCounter, default_counter
@@ -156,6 +157,8 @@ class NoMem:
             way. Default ``True``; pass ``False`` to reproduce a context
             built before this option existed (the benchmarks do, so their
             measured numbers stay comparable run to run).
+        cache_rendered_lines: Opt-in bounded memo of archival line rendering,
+            scoped to a single locked context build. Defaults to False.
         strict_budget: Hold ``max_tokens`` unconditionally, truncating an
             oversized fixed ``core`` prompt instead of including it in full.
             Default ``False`` (surface the overrun instead; see
@@ -188,6 +191,7 @@ class NoMem:
         update_labels: bool = False,
         guard_memories: bool = True,
         strict_budget: bool = False,
+        cache_rendered_lines: bool = False,
     ):
         if max_tokens < 1:
             raise ValueError(f"max_tokens must be >= 1, got {max_tokens}")
@@ -224,6 +228,8 @@ class NoMem:
         # built from it as one transaction.
         self._lock = _store_lock(self.store)
         self._log: list[LogEntry] = []
+        self.cache_rendered_lines = cache_rendered_lines
+        self._render_memo: Optional[RenderMemo] = None
         self.counter = counter or default_counter()  # after self.store: the setter checks it
         self.annotate = annotate
         self.facts_ratio = facts_ratio
@@ -595,6 +601,20 @@ class NoMem:
         docs); the recent conversation is always this session's. A memory
         from another session is marked ``other session`` next to its date.
         """
+        # The outer @_locked protects this per-call state, including when a
+        # MemoryService shares instances/counters across threads. A nested
+        # build gets its own memo; restore the previous value on every exit.
+        previous = self._render_memo
+        memo = RenderMemo() if self.cache_rendered_lines and query else None
+        self._render_memo = memo
+        try:
+            return self._build_context(query, scope=scope)
+        finally:
+            if memo is not None:
+                memo.clear()
+            self._render_memo = previous
+
+    def _build_context(self, query: Optional[str], *, scope: Optional[str]) -> ContextResult:
         scope = self._scope(scope)
         log: list[LogEntry] = []
         messages: list[dict] = []
@@ -804,8 +824,10 @@ class NoMem:
                 "packing_strategy=cost: using rank order with configured reranker", 0, None))
             return [h.message for h in hits]
 
+        render_line = self._memoized_retrieved_line if self._render_memo is not None else self._retrieved_line
+
         def utility(hit: Hit) -> float:
-            line = self._retrieved_line(hit.message)
+            line = render_line(hit.message)
             return hit.score / max(10, self.counter.count(line + "\n")) ** 0.25
 
         log.append(LogEntry("retrieval", "archival",
@@ -1149,11 +1171,24 @@ class NoMem:
             items = sorted(items, key=lambda m: (m.created_at, m.id))
             labels = mention_labels(items, self._query or "")
         guard = self.guard_memories
-        lines = [self._retrieved_line(m, labels.get(m.id, ""), notes.get(m.id, ""))
+        render_line = self._memoized_retrieved_line if self._render_memo is not None else self._retrieved_line
+        lines = [render_line(m, labels.get(m.id, ""), notes.get(m.id, ""))
                  for m in items]
         if guard:
             return {"role": "system", "content": "\n".join([GUARD_HEADER, "<memories>", *lines, "</memories>"])}
         return {"role": "system", "content": "\n".join(["Relevant earlier context:", *lines])}
+
+    def _memoized_retrieved_line(self, m: Message, label: str = "", note: str = "") -> str:
+        memo = self._render_memo
+        if memo is None:
+            return self._retrieved_line(m, label, note)
+        timed = getattr(self, "_timed", None)
+        # Include all rendering inputs, especially selection-dependent labels
+        # and conflict notes. A line may be reused only when each input agrees.
+        key = (self.user_id, self.session_id, m.id, m.role, m.content,
+               m.created_at, m.session_id, label, note, self.resolve_dates,
+               self.guard_memories, timed is None or m.id in timed)
+        return memo.get(key, lambda: self._retrieved_line(m, label, note))
 
     def _retrieved_line(self, m: Message, label: str = "", note: str = "") -> str:
         """One rendered archival line, shared by packing estimates and the block."""
