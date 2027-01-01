@@ -1,0 +1,58 @@
+{
+  "baseline:all": {
+    "n": 66,
+    "groups": 10,
+    "native_median": 15.0,
+    "candidate_median": 9.0,
+    "median_paired_difference": -7.0,
+    "closer": 60,
+    "farther": 2,
+    "unchanged": 4,
+    "exploratory_cluster_ci_median_difference": [
+      -11,
+      -3
+    ]
+  },
+  "baseline:evaluation": {
+    "n": 42,
+    "groups": 7,
+    "native_median": 12.5,
+    "candidate_median": 7.0,
+    "median_paired_difference": -6.0,
+    "closer": 37,
+    "farther": 2,
+    "unchanged": 3,
+    "exploratory_cluster_ci_median_difference": [
+      -9,
+      -1
+    ]
+  },
+  "subject_union:all": {
+    "n": 75,
+    "groups": 10,
+    "native_median": 17,
+    "candidate_median": 10,
+    "median_paired_difference": -7,
+    "closer": 69,
+    "farther": 2,
+    "unchanged": 4,
+    "exploratory_cluster_ci_median_difference": [
+      -12,
+      -3
+    ]
+  },
+  "subject_union:evaluation": {
+    "n": 48,
+    "groups": 7,
+    "native_median": 14.5,
+    "candidate_median": 9.5,
+    "median_paired_difference": -6.5,
+    "closer": 43,
+    "farther": 2,
+    "unchanged": 3,
+    "exploratory_cluster_ci_median_difference": [
+      -10.0,
+      0
+    ]
+  }
+}
