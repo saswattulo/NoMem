@@ -1,0 +1,57 @@
+{
+  "counts": {
+    "dev_pages": 888,
+    "dev_source_words": 416941,
+    "dev_baseline_blocks": 2336,
+    "dev_layout_blocks": 3990,
+    "dev_table_blocks": 1165,
+    "dev_layout_repeated_words": 2001,
+    "dev_review_items": 16,
+    "dev_questions": 25,
+    "dev_auto_exact": 10,
+    "test_pages": 2754,
+    "test_source_words": 1493488,
+    "test_baseline_blocks": 8140,
+    "test_layout_blocks": 11485,
+    "test_table_blocks": 2477,
+    "test_layout_repeated_words": 3931,
+    "test_review_items": 25,
+    "test_questions": 21,
+    "test_auto_exact": 4
+  },
+  "input_revision": "cc39aeb4afdf33909ee1412188bf89035950c2eb",
+  "seed": 20261231,
+  "layout_sha256": "8ffb86095b6c8a62153ca0a064f7597dd6f4f70d6f03b8bcbe5999023723a0ff",
+  "prepare_sha256": "41132dabe7ea4689d1a6ef0d44fedcbcf984bc94d10c8b899403394e690d57af",
+  "tasks_sha256": "bd9f195cba00942a1160e5ee22edf1100d5d383a2b7debfb7a93360543a6c405",
+  "dev_sha256": "a5202f1e34a55e4957939b718103845c7c0224020551b36def15a6de83a486b9",
+  "test_sha256": "f1a836f86520420e2d216a8a66712f9765a086fcc2df4cbc0892dc94bbd66735",
+  "reviews_sha256": "cc5a92c4369f6443f3c797b8d36df32b89af104f1065d8a596a7a666d3d709ae",
+  "adjudication": {
+    "dev_verified_items": 16,
+    "dev_all_questions": 25,
+    "dev_gold_questions": 25,
+    "dev_coarse_questions": 25,
+    "test_verified_items": 25,
+    "test_all_questions": 21,
+    "test_gold_questions": 21,
+    "test_coarse_questions": 21
+  },
+  "code_sha": "feddf0812ce2c18e9721e2fb72c8a4cbb38676fb",
+  "evaluator_sha256": "2fe0d8b1cb2d8bae5a6c65a37367c852fb0108a4399f3eaedd5b94142e8fb991",
+  "python": "3.12.14",
+  "config_pins": {
+    "pinned_artifacts.json": "d182119f984195d5ea4cbb55ca3bd231fde386ba3ac806f73a2fe12cbbbc4eeb",
+    "pinned_finance.json": "aa668ba0e0fee134fc3999a12bcf932e87694dfc6dab3992aa4237b8903b9ea6"
+  },
+  "representations": {
+    "dev": {
+      "baseline": "a5eac9acb8debb96f08d2b8aee3c8064aea5c3a3c755852e06349951f87d2a34",
+      "layout": "068f9279a204b9009599c3e5d2573cc22e7f366829246ad05d3aa0477cb4a4d5"
+    },
+    "test": {
+      "baseline": "e196c8ad3dd933aab7ada4aad017a6eee06224b504fcd03fe94b00b87ee709f8",
+      "layout": "49b9eb4b58a229031077ae24718bf46c2001bf9d5c009341814bc9b0a1b7ef71"
+    }
+  }
+}
