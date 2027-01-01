@@ -1,0 +1,10 @@
+{
+  "fully_identified_cases": 120,
+  "exact_matches": 120,
+  "observations": 9324,
+  "ambiguous_cases": 360,
+  "ambiguous_abstentions": 360,
+  "incomplete_coverage_cases": 120,
+  "incomplete_coverage_abstentions": 120,
+  "api_cost_usd": 0
+}

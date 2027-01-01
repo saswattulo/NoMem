@@ -1,0 +1,714 @@
+{
+  "synthetic_order": {
+    "routing": {
+      "aggregation": {
+        "n": 112,
+        "correct": 96,
+        "aggregation": 96,
+        "native": 16
+      },
+      "count": {
+        "n": 96,
+        "correct": 96,
+        "count": 96
+      },
+      "relation": {
+        "n": 96,
+        "correct": 96,
+        "native": 96
+      },
+      "ambiguous": {
+        "n": 112,
+        "correct": 112,
+        "native": 112
+      }
+    },
+    "ordering": {
+      "aggregation": {
+        "native": {
+          "n": 112,
+          "median_gap": 15.0,
+          "mean_gap": 15.098214285714286,
+          "closer": 0,
+          "farther": 0,
+          "changed": 0,
+          "mean_inversions": 220.09821428571428
+        },
+        "chronological": {
+          "n": 112,
+          "median_gap": 18.0,
+          "mean_gap": 16.633928571428573,
+          "closer": 47,
+          "farther": 63,
+          "changed": 112,
+          "mean_inversions": 0
+        },
+        "speaker": {
+          "n": 112,
+          "median_gap": 4.0,
+          "mean_gap": 3.6339285714285716,
+          "closer": 112,
+          "farther": 0,
+          "changed": 112,
+          "mean_inversions": 217.63392857142858
+        },
+        "speaker_date": {
+          "n": 112,
+          "median_gap": 4.0,
+          "mean_gap": 3.544642857142857,
+          "closer": 109,
+          "farther": 1,
+          "changed": 112,
+          "mean_inversions": 150
+        },
+        "routed_stable": {
+          "n": 112,
+          "median_gap": 4.0,
+          "mean_gap": 5.357142857142857,
+          "closer": 96,
+          "farther": 0,
+          "changed": 96,
+          "mean_inversions": 209.28571428571428
+        },
+        "routed_date": {
+          "n": 112,
+          "median_gap": 4.0,
+          "mean_gap": 5.410714285714286,
+          "closer": 94,
+          "farther": 0,
+          "changed": 96,
+          "mean_inversions": 151.15178571428572
+        }
+      },
+      "count": {
+        "native": {
+          "n": 96,
+          "median_gap": 15.0,
+          "mean_gap": 15.104166666666666,
+          "closer": 0,
+          "farther": 0,
+          "changed": 0,
+          "mean_inversions": 211.35416666666666
+        },
+        "chronological": {
+          "n": 96,
+          "median_gap": 18.0,
+          "mean_gap": 17.40625,
+          "closer": 40,
+          "farther": 52,
+          "changed": 96,
+          "mean_inversions": 0
+        },
+        "speaker": {
+          "n": 96,
+          "median_gap": 3.0,
+          "mean_gap": 3.4895833333333335,
+          "closer": 95,
+          "farther": 0,
+          "changed": 96,
+          "mean_inversions": 214.53125
+        },
+        "speaker_date": {
+          "n": 96,
+          "median_gap": 4.0,
+          "mean_gap": 3.8020833333333335,
+          "closer": 93,
+          "farther": 1,
+          "changed": 96,
+          "mean_inversions": 149.0625
+        },
+        "routed_stable": {
+          "n": 96,
+          "median_gap": 18.0,
+          "mean_gap": 17.40625,
+          "closer": 40,
+          "farther": 52,
+          "changed": 96,
+          "mean_inversions": 0
+        },
+        "routed_date": {
+          "n": 96,
+          "median_gap": 18.0,
+          "mean_gap": 17.40625,
+          "closer": 40,
+          "farther": 52,
+          "changed": 96,
+          "mean_inversions": 0
+        }
+      },
+      "relation": {
+        "native": {
+          "n": 96,
+          "median_gap": 17.5,
+          "mean_gap": 16.572916666666668,
+          "closer": 0,
+          "farther": 0,
+          "changed": 0,
+          "mean_inversions": 214.23958333333334
+        },
+        "chronological": {
+          "n": 96,
+          "median_gap": 13.5,
+          "mean_gap": 14.479166666666666,
+          "closer": 60,
+          "farther": 34,
+          "changed": 96,
+          "mean_inversions": 0
+        },
+        "speaker": {
+          "n": 96,
+          "median_gap": 14.0,
+          "mean_gap": 14.770833333333334,
+          "closer": 53,
+          "farther": 36,
+          "changed": 96,
+          "mean_inversions": 216.23958333333334
+        },
+        "speaker_date": {
+          "n": 96,
+          "median_gap": 12.0,
+          "mean_gap": 14.03125,
+          "closer": 57,
+          "farther": 33,
+          "changed": 96,
+          "mean_inversions": 150.625
+        },
+        "routed_stable": {
+          "n": 96,
+          "median_gap": 17.5,
+          "mean_gap": 16.572916666666668,
+          "closer": 0,
+          "farther": 0,
+          "changed": 0,
+          "mean_inversions": 214.23958333333334
+        },
+        "routed_date": {
+          "n": 96,
+          "median_gap": 17.5,
+          "mean_gap": 16.572916666666668,
+          "closer": 0,
+          "farther": 0,
+          "changed": 0,
+          "mean_inversions": 214.23958333333334
+        }
+      },
+      "ambiguous": {
+        "native": {
+          "n": 112,
+          "median_gap": 17.0,
+          "mean_gap": 16.321428571428573,
+          "closer": 0,
+          "farther": 0,
+          "changed": 0,
+          "mean_inversions": 215.82142857142858
+        },
+        "chronological": {
+          "n": 112,
+          "median_gap": 16.0,
+          "mean_gap": 15.321428571428571,
+          "closer": 60,
+          "farther": 47,
+          "changed": 112,
+          "mean_inversions": 0
+        },
+        "speaker": {
+          "n": 112,
+          "median_gap": 13.5,
+          "mean_gap": 13.9375,
+          "closer": 73,
+          "farther": 32,
+          "changed": 112,
+          "mean_inversions": 216.6875
+        },
+        "speaker_date": {
+          "n": 112,
+          "median_gap": 13.0,
+          "mean_gap": 13.366071428571429,
+          "closer": 68,
+          "farther": 40,
+          "changed": 112,
+          "mean_inversions": 149.73214285714286
+        },
+        "routed_stable": {
+          "n": 112,
+          "median_gap": 17.0,
+          "mean_gap": 16.321428571428573,
+          "closer": 0,
+          "farther": 0,
+          "changed": 0,
+          "mean_inversions": 215.82142857142858
+        },
+        "routed_date": {
+          "n": 112,
+          "median_gap": 17.0,
+          "mean_gap": 16.321428571428573,
+          "closer": 0,
+          "farther": 0,
+          "changed": 0,
+          "mean_inversions": 215.82142857142858
+        }
+      }
+    }
+  },
+  "synthetic_events": {
+    "totals": {
+      "surface": {
+        "fixtures": 96,
+        "pairs": 208,
+        "gold_pairs": 56,
+        "predicted": 40,
+        "tp": 8,
+        "fp": 32,
+        "fn": 48,
+        "precision": 0.2,
+        "recall": 0.14285714285714285
+      },
+      "strong_id": {
+        "fixtures": 96,
+        "pairs": 208,
+        "gold_pairs": 56,
+        "predicted": 32,
+        "tp": 24,
+        "fp": 8,
+        "fn": 32,
+        "precision": 0.75,
+        "recall": 0.42857142857142855
+      },
+      "weak_date_surface": {
+        "fixtures": 96,
+        "pairs": 208,
+        "gold_pairs": 56,
+        "predicted": 16,
+        "tp": 8,
+        "fp": 8,
+        "fn": 48,
+        "precision": 0.5,
+        "recall": 0.14285714285714285
+      }
+    },
+    "families": {
+      "cross_speaker": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "different_kind": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "explicit_same": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "id_only_missing_subject": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "multiple_ids": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "no_id_paraphrase": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "polarity_uncertain": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "repeat_different_dates": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 0,
+          "predicted": 24,
+          "tp": 0,
+          "fp": 24,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "same_date_distinct": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 0,
+          "predicted": 8,
+          "tp": 0,
+          "fp": 8,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 0,
+          "predicted": 8,
+          "tp": 0,
+          "fp": 8,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "same_date_rementioned": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 8,
+          "predicted": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 8,
+          "gold_pairs": 8,
+          "predicted": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "same_id_two_polarities": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "same_record_conflicting_dates": {
+        "surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        },
+        "strong_id": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 16,
+          "tp": 8,
+          "fp": 8,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0
+        },
+        "weak_date_surface": {
+          "fixtures": 8,
+          "pairs": 24,
+          "gold_pairs": 8,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": null,
+          "recall": 0.0
+        }
+      }
+    }
+  },
+  "api_calls": 0,
+  "api_cost_usd": 0
+}

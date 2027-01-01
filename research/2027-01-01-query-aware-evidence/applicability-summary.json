@@ -1,0 +1,57 @@
+{
+  "questions_by_type": {
+    "knowledge-update": {
+      "questions": 78,
+      "native_fallback": 78,
+      "explicit_count_cue": 35,
+      "relational_cue": 0,
+      "first_person_cue": 76
+    },
+    "multi-session": {
+      "questions": 133,
+      "native_fallback": 133,
+      "explicit_count_cue": 77,
+      "relational_cue": 8,
+      "first_person_cue": 130
+    },
+    "single-session-assistant": {
+      "questions": 56,
+      "native_fallback": 56,
+      "explicit_count_cue": 5,
+      "relational_cue": 3,
+      "first_person_cue": 56
+    },
+    "single-session-preference": {
+      "questions": 30,
+      "native_fallback": 30,
+      "explicit_count_cue": 0,
+      "relational_cue": 0,
+      "first_person_cue": 30
+    },
+    "single-session-user": {
+      "questions": 70,
+      "native_fallback": 70,
+      "explicit_count_cue": 8,
+      "relational_cue": 2,
+      "first_person_cue": 68
+    },
+    "temporal-reasoning": {
+      "questions": 133,
+      "native_fallback": 133,
+      "explicit_count_cue": 55,
+      "relational_cue": 7,
+      "first_person_cue": 121
+    }
+  },
+  "total": {
+    "questions": 500,
+    "native_fallback": 500,
+    "explicit_count_cue": 180,
+    "relational_cue": 20,
+    "first_person_cue": 481
+  },
+  "uses_trusted_named_speaker_metadata": false,
+  "api_calls": 0,
+  "api_cost_usd": 0,
+  "limitation": "Applicability only; no contexts, evidence recall or judged QA evaluated."
+}
