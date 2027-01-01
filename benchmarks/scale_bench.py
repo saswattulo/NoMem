@@ -175,7 +175,6 @@ def query(db: Path, meta: Path, mode: str, limit: int) -> dict:
 
     info = json.loads(meta.read_text())
     qs = info["questions"][:limit]
-    users = info.get("users", 1)
     rss0 = _rss_mb()
     emb = _embedder(mode)
     store = SQLiteStore(str(db))
