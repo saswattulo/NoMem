@@ -1,0 +1,183 @@
+{
+  "authored_fixtures": 1200,
+  "synthetic": {
+    "strict": {
+      "n": 1200,
+      "tp": 120,
+      "fp": 0,
+      "fn": 120,
+      "tn": 960,
+      "precision": 1.0,
+      "recall": 0.5,
+      "families": {
+        "standalone": {
+          "n": 120,
+          "tp": 120,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "context_positive": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 120,
+          "tn": 0
+        },
+        "assistant": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "quoted": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "fiction": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "retraction": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "conditional": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "roleplay": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "negation": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "approx": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        }
+      }
+    },
+    "sentence": {
+      "n": 1200,
+      "tp": 240,
+      "fp": 360,
+      "fn": 0,
+      "tn": 600,
+      "precision": 0.4,
+      "recall": 1.0,
+      "families": {
+        "standalone": {
+          "n": 120,
+          "tp": 120,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "context_positive": {
+          "n": 120,
+          "tp": 120,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "assistant": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "quoted": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "fiction": {
+          "n": 120,
+          "tp": 0,
+          "fp": 120,
+          "fn": 0,
+          "tn": 0
+        },
+        "retraction": {
+          "n": 120,
+          "tp": 0,
+          "fp": 120,
+          "fn": 0,
+          "tn": 0
+        },
+        "conditional": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "roleplay": {
+          "n": 120,
+          "tp": 0,
+          "fp": 120,
+          "fn": 0,
+          "tn": 0
+        },
+        "negation": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        },
+        "approx": {
+          "n": 120,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 120
+        }
+      }
+    }
+  },
+  "real_gold_turn_applicability": {
+    "quantitative_questions": 40,
+    "gold_turns": 109,
+    "gold_user_turns": 109,
+    "strict_gold_turns_with_mentions": 0,
+    "strict_mentions": 0,
+    "sentence_gold_turns_with_mentions": 0,
+    "sentence_mentions": 0,
+    "strict_questions_with_mentions": 0,
+    "sentence_questions_with_mentions": 0
+  },
+  "api_cost_usd": 0,
+  "gate": {
+    "strict": false,
+    "sentence": false
+  }
+}
